@@ -51,7 +51,7 @@ export function SystemAdminLoginForm() {
       <FormInput
         {...register('email')}
         label="TÀI KHOẢN CENTRAL"
-        placeholder="admin@giaodan.io.vn"
+        placeholder="admin@sogiaodan.io.vn"
         type="email"
         error={errors.email?.message}
         disabled={isSubmitting}

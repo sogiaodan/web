@@ -79,8 +79,8 @@ The Web Frontend is hosted on **Vercel** with an automated Git-to-Deploy pipelin
 ### 🌳 Branch Strategy & Environments
 | Branch | Environment | Domain | Purpose |
 | :--- | :--- | :--- | :--- |
-| `main` | **Production** | [giaodan.io.vn](https://giaodan.io.vn) | Live application for end-users. |
-| `develop` | **Staging Preview** | [staging.giaodan.io.vn](https://staging.giaodan.io.vn) | Pre-release testing with Staging API. |
+| `main` | **Production** | [sogiaodan.io.vn](https://sogiaodan.io.vn) | Live application for end-users. |
+| `develop` | **Staging Preview** | [staging.sogiaodan.io.vn](https://staging.sogiaodan.io.vn) | Pre-release testing with Staging API. |
 | `feature/*` | **Preview** | Auto-generated `.vercel.app` URL | Individual feature testing. |
 
 ### 🛠️ Build Configuration (Vercel)
@@ -97,9 +97,9 @@ Configure under **Project Settings > Environment Variables**:
 
 | Variable | Value | Scope |
 | :--- | :--- | :--- |
-| `NEXT_PUBLIC_API_URL` | `https://api.giaodan.io.vn` | **Production** |
-| `NEXT_PUBLIC_API_URL` | `https://staging-api.giaodan.io.vn` | **Preview** |
-| `NEXT_PUBLIC_APP_URL` | `https://giaodan.io.vn` | **Production** |
+| `NEXT_PUBLIC_API_URL` | `https://api.sogiaodan.io.vn` | **Production** |
+| `NEXT_PUBLIC_API_URL` | `https://api-staging.sogiaodan.io.vn` | **Preview** |
+| `NEXT_PUBLIC_APP_URL` | `https://sogiaodan.io.vn` | **Production** |
 
 ### 🔄 Deployment Steps
 1. **Local Development:** Create a `feature/your-feature` branch from `develop`.
@@ -107,7 +107,7 @@ Configure under **Project Settings > Environment Variables**:
     - Vercel will automatically generate a **Preview URL** for code review.
 3. **Staging Deployment:** Once merged into `develop`, Vercel auto-deploys to the staging preview environment.
 4. **Production Deployment:** Create a PR from `develop` into `main`.
-    - Once merged, changes are live on `giaodan.io.vn`.
+    - Once merged, changes are live on `sogiaodan.io.vn`.
 
 > [!IMPORTANT]
 > **Vercel Connection:** If connecting the standalone `web` repo, the **Root Directory** is `./`. If connecting the parent `platform` repo, set it to `web/`. All builds run standard `npm run build` — no Cloudflare adapters or Edge Runtime required.

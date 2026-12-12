@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'vi_VN',
-    url: 'https://giaodan.io.vn',
+    url: 'https://sogiaodan.io.vn',
     siteName: 'Sổ Giáo Dân',
     title: 'Sổ Giáo Dân - Hệ thống quản lý giáo xứ hiện đại',
     description:
@@ -40,7 +40,7 @@ export const metadata: Metadata = {
     images: ['/images/hero-bg.webp'],
   },
   alternates: {
-    canonical: 'https://giaodan.io.vn',
+    canonical: 'https://sogiaodan.io.vn',
   },
 };
 
