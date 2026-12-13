@@ -3,9 +3,14 @@ import { stripQuery } from './utils';
 /**
  * Gateway / edge statuses that mean "the API could not be reached"
  * (server asleep, restarting during a deploy, tunnel down), not a bug in our
- * code: 502/503/504 and Cloudflare's 52x/530 origin errors.
+ * code: 502/503 and Cloudflare's 52x/530 origin errors.
+ *
+ * Timeouts are deliberately NOT included: 504 (gateway timeout) and 524
+ * (Cloudflare: origin took > 100s) mean the API received the request but was
+ * too slow, which usually points to a slow endpoint (a real bug). They stay
+ * error-level and grouped per endpoint so the slow endpoint is visible.
  */
-const API_UNREACHABLE_STATUSES = new Set([502, 503, 504, 520, 521, 522, 523, 524, 525, 526, 527, 530]);
+const API_UNREACHABLE_STATUSES = new Set([502, 503, 520, 521, 522, 523, 525, 526, 527, 530]);
 
 type ApiClientSource = 'api-client' | 'auth-api' | 'system-admin-api';
 
