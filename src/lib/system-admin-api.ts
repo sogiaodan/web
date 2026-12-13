@@ -21,7 +21,7 @@ import {
   BackupRecord,
   TriggerBackupResponse,
 } from '../types/system-admin';
-import { sanitizeForSentry } from './utils';
+import { stripQuery } from './utils';
 
 const BASE_URL = '/api/v1/system-admin';
 
@@ -55,28 +55,11 @@ async function apiFetch<T>(endpoint: string, options: RequestInit = {}): Promise
       import('@sentry/nextjs')
         .then(Sentry => {
           Sentry.withScope(scope => {
-            scope.setTag('endpoint', endpoint);
+            // Operational metadata only: bodies hold tenant/user data (PII) and must
+            // never be sent to Sentry.
+            scope.setTag('endpoint', stripQuery(endpoint));
             scope.setTag('method', options.method || 'GET');
-            
-            // Sanitize and attach the actual response payload if available
-            const sanitizedResponse = sanitizeForSentry(responseBody || message);
-            let responseStr = typeof sanitizedResponse === 'string' 
-              ? sanitizedResponse 
-              : JSON.stringify(sanitizedResponse);
-
-            if (responseStr.length > 2000) {
-              responseStr = responseStr.substring(0, 2000) + '... [TRUNCATED]';
-            }
-            scope.setExtra('response_body', responseStr);
-
-            if (options.body) {
-              try {
-                const bodyObj = typeof options.body === 'string' ? JSON.parse(options.body) : options.body;
-                scope.setExtra('request_body', sanitizeForSentry(bodyObj));
-              } catch {
-                scope.setExtra('request_body', '[NON_JSON_BODY]');
-              }
-            }
+            scope.setTag('status', String(rs.status));
             Sentry.captureException(new Error(`[system-admin-api] HTTP ${rs.status} on ${endpoint}`));
           });
         })

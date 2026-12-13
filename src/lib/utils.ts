@@ -19,38 +19,8 @@ export function formatDate(dateStr: string | null | undefined): string {
   }
 }
 
-export function sanitizeForSentry(obj: unknown): unknown {
-  if (!obj || typeof obj !== 'object') return obj;
-  
-  const SENSITIVE_KEYS = [
-    'password', 
-    'password_confirmation', 
-    'new_password', 
-    'token', 
-    'accessToken', 
-    'refreshToken', 
-    'secret',
-    'bank_account',
-    'bank_name',
-    'tax_code'
-  ];
-
-  const sanitized = Array.isArray(obj) 
-    ? [...obj] as unknown[] 
-    : { ...(obj as Record<string, unknown>) };
-
-  const target = sanitized as Record<string, unknown>;
-
-  for (const key in target) {
-    const val = target[key];
-    if (SENSITIVE_KEYS.includes(key.toLowerCase())) {
-      target[key] = '[REDACTED]';
-    } else if (typeof val === 'object' && val !== null) {
-      target[key] = sanitizeForSentry(val);
-    } else if (typeof val === 'string' && val.length > 2000) {
-      target[key] = val.substring(0, 2000) + '... [TRUNCATED]';
-    }
-  }
-
-  return target;
+// Drop the query string (e.g. ?search=<name>) so monitoring tags never carry user input.
+export function stripQuery(endpoint: string): string {
+  const i = endpoint.indexOf('?');
+  return i === -1 ? endpoint : endpoint.slice(0, i);
 }

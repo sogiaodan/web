@@ -69,5 +69,5 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   // Apply middleware to all routes except absolute statics
-  matcher: ['/((?!api|_next/static|_next/image|favicon.ico|manifest.json|robots.txt).*)'],
+  matcher: ['/((?!api|monitoring|_next/static|_next/image|favicon.ico|manifest.json|robots.txt).*)'],
 };
