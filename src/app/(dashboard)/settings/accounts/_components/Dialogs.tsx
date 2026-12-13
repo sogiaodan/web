@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { X, AlertTriangle, Copy, Check } from 'lucide-react';
 import { toast } from 'sonner';
 import { FormInput } from '@/components/ui/FormInput';
@@ -16,18 +16,17 @@ function generateTempPassword(): string {
 }
 
 export function CreateUserDialog({ isOpen, onClose, onSuccess }: { isOpen: boolean; onClose: () => void; onSuccess: () => void }) {
-  const [formData, setFormData] = useState({ name: '', email: '', phone_number: '', role: 'VIEWER', password: '' });
+  if (!isOpen) return null;
+  // The content mounts fresh on every open, so its state starts clean
+  // (new temp password, no errors) without resetting it in an effect.
+  return <CreateUserDialogContent onClose={onClose} onSuccess={onSuccess} />;
+}
+
+function CreateUserDialogContent({ onClose, onSuccess }: { onClose: () => void; onSuccess: () => void }) {
+  const [formData, setFormData] = useState(() => ({ name: '', email: '', phone_number: '', role: 'VIEWER', password: generateTempPassword() }));
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [copied, setCopied] = useState(false);
-
-  useEffect(() => {
-    if (isOpen) {
-      setFormData({ name: '', email: '', phone_number: '', role: 'VIEWER', password: generateTempPassword() });
-      setErrors({});
-      setCopied(false);
-    }
-  }, [isOpen]);
 
   const handleCopyPassword = () => {
     navigator.clipboard.writeText(formData.password).then(() => {
@@ -35,8 +34,6 @@ export function CreateUserDialog({ isOpen, onClose, onSuccess }: { isOpen: boole
       setTimeout(() => setCopied(false), 2000);
     });
   };
-
-  if (!isOpen) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -186,18 +183,16 @@ export function CreateUserDialog({ isOpen, onClose, onSuccess }: { isOpen: boole
 }
 
 export function EditUserDialog({ user, onClose, onSuccess }: { user: Account | null; onClose: () => void; onSuccess: () => void }) {
-  const [formData, setFormData] = useState({ name: '', email: '', phone_number: '', role: 'VIEWER' });
+  if (!user) return null;
+  // Keyed by the user so switching to another account remounts the content
+  // with that account's values instead of syncing state in an effect.
+  return <EditUserDialogContent key={user.id} user={user} onClose={onClose} onSuccess={onSuccess} />;
+}
+
+function EditUserDialogContent({ user, onClose, onSuccess }: { user: Account; onClose: () => void; onSuccess: () => void }) {
+  const [formData, setFormData] = useState<{ name: string; email: string; phone_number: string; role: string }>(() => ({ name: user.name, email: user.email, phone_number: user.phone_number || '', role: user.role }));
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
-
-  useEffect(() => {
-    if (user) {
-      setFormData({ name: user.name, email: user.email, phone_number: user.phone_number || '', role: user.role });
-      setErrors({});
-    }
-  }, [user]);
-
-  if (!user) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

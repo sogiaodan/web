@@ -59,11 +59,13 @@ export default function AccountPanel({ isOpen, onClose }: AccountPanelProps) {
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-  useEffect(() => {
-    if (isOpen) {
-      setMode('VIEW'); // Reset to View mode when opening
-    }
-  }, [isOpen]);
+  // Reset to View mode each time the panel opens. The panel stays mounted for
+  // its slide animation, so track the previous isOpen and adjust during render.
+  const [prevIsOpen, setPrevIsOpen] = useState(isOpen);
+  if (isOpen !== prevIsOpen) {
+    setPrevIsOpen(isOpen);
+    if (isOpen) setMode('VIEW');
+  }
 
   useEffect(() => {
     if (user && mode === 'EDIT') {
