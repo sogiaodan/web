@@ -21,7 +21,7 @@ import {
   BackupRecord,
   TriggerBackupResponse,
 } from '../types/system-admin';
-import { stripQuery } from './utils';
+import { reportApiFailure } from './report-api-failure';
 
 const BASE_URL = '/api/v1/system-admin';
 
@@ -52,20 +52,7 @@ async function apiFetch<T>(endpoint: string, options: RequestInit = {}): Promise
     }
     
     if (rs.status >= 500) {
-      import('@sentry/nextjs')
-        .then(Sentry => {
-          Sentry.withScope(scope => {
-            // Operational metadata only: bodies hold tenant/user data (PII) and must
-            // never be sent to Sentry.
-            scope.setTag('endpoint', stripQuery(endpoint));
-            scope.setTag('method', options.method || 'GET');
-            scope.setTag('status', String(rs.status));
-            Sentry.captureException(new Error(`[system-admin-api] HTTP ${rs.status} on ${endpoint}`));
-          });
-        })
-        .catch(() => {
-          // Best-effort error reporting: ignore failures to load Sentry (e.g. adblockers)
-        });
+      reportApiFailure('system-admin-api', rs.status, endpoint, options.method || 'GET');
     }
 
     const err = new Error(message) as Error & { status?: number };

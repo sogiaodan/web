@@ -36,8 +36,6 @@ export function DatePicker({
   max,
 }: DatePickerProps) {
   const [open, setOpen] = React.useState(false);
-  const [inputText, setInputText] = React.useState('');
-  const [inputError, setInputError] = React.useState('');
 
   // Parse the ISO value → Date object
   const selectedDate = React.useMemo(() => {
@@ -45,6 +43,26 @@ export function DatePicker({
     const parsed = parseISO(value);
     return isValid(parsed) ? parsed : undefined;
   }, [value]);
+
+  const [inputText, setInputText] = React.useState(() =>
+    selectedDate ? format(selectedDate, 'dd/MM/yyyy') : '',
+  );
+  const [inputError, setInputError] = React.useState('');
+
+  // Keep inputText in sync with external value changes (e.g. from calendar
+  // click). selectedDate derives from value, so tracking value is enough;
+  // adjusted during render instead of in an effect.
+  const [prevValue, setPrevValue] = React.useState(value);
+  if (value !== prevValue) {
+    setPrevValue(value);
+    if (selectedDate) {
+      setInputText(format(selectedDate, 'dd/MM/yyyy'));
+      setInputError('');
+    } else if (!value) {
+      setInputText('');
+      setInputError('');
+    }
+  }
 
   // Build maxDate at end-of-day so the max day itself is selectable
   const maxDate = React.useMemo(() => {
@@ -55,17 +73,6 @@ export function DatePicker({
     d.setHours(23, 59, 59, 999);
     return d;
   }, [max]);
-
-  // Keep inputText in sync with external value changes (e.g. from calendar click)
-  React.useEffect(() => {
-    if (selectedDate) {
-      setInputText(format(selectedDate, 'dd/MM/yyyy'));
-      setInputError('');
-    } else if (!value) {
-      setInputText('');
-      setInputError('');
-    }
-  }, [selectedDate, value]);
 
   const isDateDisabled = React.useCallback(
     (day: Date) => {

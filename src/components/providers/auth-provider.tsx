@@ -8,9 +8,15 @@ import {
   useRef,
   useMemo,
   useCallback,
+  useSyncExternalStore,
 } from "react";
 import { User, authApi } from "@/lib/auth-api";
 import { useRouter, usePathname } from "next/navigation";
+
+// True on the client after hydration, false during SSR and the hydration
+// render. Replaces a `setIsMounted(true)` effect (react-hooks/set-state-in-effect).
+const subscribeNoop = () => () => {};
+const useIsClient = () => useSyncExternalStore(subscribeNoop, () => true, () => false);
 
 interface AuthContextType {
   user: User | null;
@@ -34,31 +40,26 @@ export function AuthProvider({
 }) {
   const [user, setUser] = useState<User | null>(initialUser);
   const [isLoading, setIsLoading] = useState(!initialUser);
-  const [isMounted, setIsMounted] = useState(false);
+  const isMounted = useIsClient();
   const router = useRouter();
   const pathname = usePathname();
   const isCheckingRef = useRef(false);
   const redirectSentinel = useRef({ count: 0, lastTime: 0 });
   const pendingRedirect = useRef<string | null>(null);
 
-  const loadUser = useCallback(async (forceLoading = true) => {
+  // Loads/refreshes the session. It never sets state synchronously, so it is
+  // safe to call from an effect (react-hooks/set-state-in-effect):
+  // - initial load: isLoading already starts as true (useState(!initialUser))
+  //   and user is already null, so there is nothing to set up front;
+  // - background refreshes (popstate, refreshContext) keep the current user
+  //   if the network stalls.
+  const loadUser = useCallback(async () => {
     if (isCheckingRef.current) return;
     isCheckingRef.current = true;
 
-    // Use a local variable or ref to track if we've successfully loaded
-    // instead of relying on the closure user which could be stale.
-    if (forceLoading) {
-      setIsLoading(true);
-    }
-    
     // Safety timeout: stop loading if the request stalls.
-    // Only clear the user session if this is a forced load (initial mount when session is missing).
-    // Background refreshes (e.g. from popstate) should NOT clear the user if the network stalls.
     const timeout = setTimeout(() => {
       setIsLoading(false);
-      if (forceLoading) {
-        setUser(null);
-      }
       isCheckingRef.current = false;
     }, 5000);
 
@@ -95,13 +96,15 @@ export function AuthProvider({
   }, []);
 
   useEffect(() => {
-    setIsMounted(true);
-    
     if (!initialUser) {
-      loadUser(true);
+      // False positive: loadUser only sets state after `await authApi.getMe()`
+      // or in a timeout, never synchronously (see its comment). Async data
+      // fetching in an effect is the allowed pattern for this rule.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      loadUser();
     }
     
-    const handlePopState = () => loadUser(false);
+    const handlePopState = () => loadUser();
     window.addEventListener("popstate", handlePopState);
     
     const handleUnauthorized = () => {
@@ -179,7 +182,7 @@ export function AuthProvider({
     isLoading,
     login,
     logout,
-    refreshContext: () => loadUser(false),
+    refreshContext: () => loadUser(),
   }), [user, isLoading, login, logout, loadUser]);
 
   return (
