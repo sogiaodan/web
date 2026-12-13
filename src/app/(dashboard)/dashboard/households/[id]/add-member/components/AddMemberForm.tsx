@@ -378,12 +378,12 @@ export function AddMemberForm({ household }: { household: Household }) {
   const hideSpouseOption = !!household.spouse || isSelectedUserHead || isSelectedUserSpouse || isPersonAlreadyAuthoritative;
   const hideChildOption = isPersonAlreadyChild || isPersonOlderThanHead;
 
-  // Auto-correct relationship if CHILD is currently selected but no longer valid
-  React.useEffect(() => {
-    if (hideChildOption && formData.relationship_to_head === 'CHILD' && paramRel !== 'SPOUSE') {
-      set('relationship_to_head', 'PARENT'); // Switch to a valid neutral fallback
-    }
-  }, [hideChildOption, formData.relationship_to_head, paramRel]);
+  // Auto-correct relationship if CHILD is currently selected but no longer valid.
+  // Adjusted during render (not in an effect); the guard makes it converge in
+  // one extra render because the value is no longer 'CHILD' afterwards.
+  if (hideChildOption && formData.relationship_to_head === 'CHILD' && paramRel !== 'SPOUSE') {
+    set('relationship_to_head', 'PARENT'); // Switch to a valid neutral fallback
+  }
 
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-8 pb-20">

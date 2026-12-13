@@ -36,13 +36,20 @@ export function HouseholdSearchCombobox({
   const [selected, setSelected] = useState<HouseholdLookup | null>(null);
 
   const wrapperRef = useRef<HTMLDivElement>(null);
+  // Derived during render: a query shorter than 2 chars never shows results.
+  const visibleResults = query.length >= 2 ? results : [];
 
-  useEffect(() => {
+  // If value is cleared from outside (e.g. form reset), clear local state.
+  // Adjusted during render when the prop changes, instead of in an effect.
+  const [prevValue, setPrevValue] = useState(value);
+  if (value !== prevValue) {
+    setPrevValue(value);
     if (!value) {
       setSelected(null);
       setQuery('');
+      setResults([]);
     }
-  }, [value]);
+  }
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -55,10 +62,8 @@ export function HouseholdSearchCombobox({
   }, []);
 
   useEffect(() => {
-    if (!query || query.length < 2) {
-      setResults([]);
-      return;
-    }
+    // Short queries show no results (see visibleResults); nothing to fetch.
+    if (!query || query.length < 2) return;
 
     const fetchResults = async () => {
       setIsLoading(true);
@@ -144,6 +149,7 @@ export function HouseholdSearchCombobox({
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
+              if (e.target.value.length < 2) setResults([]);
               setIsOpen(true);
             }}
             onFocus={() => setIsOpen(true)}
@@ -159,11 +165,11 @@ export function HouseholdSearchCombobox({
 
       {!selected && isOpen && query.length >= 2 && (
         <div className="absolute z-50 w-full mt-1 bg-surface border border-outline rounded-sm shadow-xl max-h-60 overflow-y-auto">
-          {isLoading && results.length === 0 ? (
+          {isLoading && visibleResults.length === 0 ? (
             <div className="p-4 text-center text-sm text-[#78716C] font-body">Đang tìm kiếm...</div>
-          ) : results.length > 0 ? (
+          ) : visibleResults.length > 0 ? (
             <ul className="py-1 flex flex-col">
-              {results.map((household) => (
+              {visibleResults.map((household) => (
                 <li key={household.id}>
                   <button
                     type="button"

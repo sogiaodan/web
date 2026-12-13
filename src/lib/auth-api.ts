@@ -1,4 +1,4 @@
-import { stripQuery } from './utils';
+import { reportApiFailure } from './report-api-failure';
 
 export interface User {
   id: string;
@@ -74,20 +74,7 @@ async function apiFetch<T>(endpoint: string, options: RequestInit = {}): Promise
       console.error(`[auth-api] Error ${rs.status} on ${endpoint}:`, responseBody || responseText || 'No response body');
     }
     if (!isSessionCheck && rs.status >= 500) {
-      import('@sentry/nextjs')
-        .then(Sentry => {
-          Sentry.withScope(scope => {
-            // Operational metadata only: auth bodies hold emails/passwords (PII, credentials)
-            // and must never be sent to Sentry.
-            scope.setTag('endpoint', stripQuery(endpoint));
-            scope.setTag('method', options.method || 'GET');
-            scope.setTag('status', String(rs.status));
-            Sentry.captureException(new Error(`[auth-api] HTTP ${rs.status} on ${endpoint}`));
-          });
-        })
-        .catch(() => {
-          // Best-effort error reporting: ignore failures to load Sentry (e.g. adblockers)
-        });
+      reportApiFailure('auth-api', rs.status, endpoint, options.method || 'GET');
     }
 
     if (message) {

@@ -36,20 +36,26 @@ export function ParishionerSearchCombobox({
   const [selected, setSelected] = useState<ParishionerLookup | null>(initialSelected);
 
   const wrapperRef = useRef<HTMLDivElement>(null);
+  // Derived during render: a query shorter than 2 chars never shows results.
+  const visibleResults = query.length >= 2 ? results : [];
 
-  useEffect(() => {
-    // If value changes from outside (e.g., initial load or reset), update local state
+  // If value is cleared from outside (e.g. form reset), clear local state.
+  // Adjusted during render when the prop changes, instead of in an effect.
+  const [prevValue, setPrevValue] = useState(value);
+  if (value !== prevValue) {
+    setPrevValue(value);
     if (!value) {
       setSelected(null);
       setQuery('');
+      setResults([]);
     }
-  }, [value]);
+  }
 
-  useEffect(() => {
-    if (initialSelected) {
-      setSelected(initialSelected);
-    }
-  }, [initialSelected]);
+  const [prevInitialSelected, setPrevInitialSelected] = useState(initialSelected);
+  if (initialSelected !== prevInitialSelected) {
+    setPrevInitialSelected(initialSelected);
+    if (initialSelected) setSelected(initialSelected);
+  }
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -62,10 +68,8 @@ export function ParishionerSearchCombobox({
   }, []);
 
   useEffect(() => {
-    if (!query || query.length < 2) {
-      setResults([]);
-      return;
-    }
+    // Short queries show no results (see visibleResults); nothing to fetch.
+    if (!query || query.length < 2) return;
 
     const fetchResults = async () => {
       setIsLoading(true);
@@ -157,6 +161,7 @@ export function ParishionerSearchCombobox({
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
+              if (e.target.value.length < 2) setResults([]);
               setIsOpen(true);
             }}
             onFocus={() => setIsOpen(true)}
@@ -172,11 +177,11 @@ export function ParishionerSearchCombobox({
 
       {!selected && isOpen && query.length >= 2 && (
         <div className="absolute z-50 w-full mt-1 bg-surface border border-outline rounded-sm shadow-xl max-h-60 overflow-y-auto">
-          {isLoading && results.length === 0 ? (
+          {isLoading && visibleResults.length === 0 ? (
             <div className="p-4 text-center text-sm text-on-surface-variant">Đang tìm kiếm...</div>
-          ) : results.length > 0 ? (
+          ) : visibleResults.length > 0 ? (
             <ul className="py-1">
-              {results.map((person) => (
+              {visibleResults.map((person) => (
                 <li key={person.id}>
                   <button
                     type="button"

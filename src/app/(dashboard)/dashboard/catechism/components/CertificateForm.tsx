@@ -66,45 +66,61 @@ export function CertificateForm({
   const updateMutation = useUpdateCatechism(id || '');
   const deleteMutation = useDeleteCatechism();
 
-  const [form, setForm] = useState<FormState & { parishioner_name?: string }>({
-    is_outsider: false,
-    parishioner_id: null,
-    outsider_christian_name: '',
-    outsider_name: '',
-    outsider_birth_date: '',
-    outsider_gender: '',
-    outsider_parish_name: '',
-    certificate_type: '',
-    issue_date: '',
-    certificate_no: '',
-    issued_by: parishName,
-    parishioner_name: '',
-  });
+  function buildEditForm(data: NonNullable<typeof initialData>): FormState & { parishioner_name?: string } {
+    return {
+      is_outsider: data.is_outsider ?? false,
+      parishioner_id: data.parishioner?.id ?? null,
+      outsider_christian_name: data.outsider_christian_name ?? '',
+      outsider_name: data.outsider_name ?? '',
+      outsider_birth_date: data.outsider_birth_date
+        ? data.outsider_birth_date.slice(0, 10)
+        : '',
+      outsider_gender: data.outsider_gender ?? '',
+      outsider_parish_name: data.outsider_parish_name ?? '',
+      certificate_type: data.certificate_type ?? '',
+      issue_date: data.issue_date
+        ? data.issue_date.slice(0, 10)
+        : '',
+      certificate_no: data.certificate_no ?? '',
+      issued_by: data.issued_by ?? parishName,
+      parishioner_name: data.parishioner
+        ? `${data.parishioner.christian_name} ${data.parishioner.full_name}`
+        : '',
+    };
+  }
 
-  useEffect(() => {
+  const [form, setForm] = useState<FormState & { parishioner_name?: string }>(() =>
+    mode === 'edit' && initialData
+      ? buildEditForm(initialData)
+      : {
+          is_outsider: false,
+          parishioner_id: null,
+          outsider_christian_name: '',
+          outsider_name: '',
+          outsider_birth_date: '',
+          outsider_gender: '',
+          outsider_parish_name: '',
+          certificate_type: '',
+          issue_date: '',
+          certificate_no: '',
+          issued_by: parishName,
+          parishioner_name: '',
+        },
+  );
+
+  // When the loaded certificate (or mode/parish name) changes, refill the form.
+  // Adjusted during render rather than in an effect to avoid a cascading render.
+  const [prevSync, setPrevSync] = useState({ initialData, mode, parishName });
+  if (
+    prevSync.initialData !== initialData ||
+    prevSync.mode !== mode ||
+    prevSync.parishName !== parishName
+  ) {
+    setPrevSync({ initialData, mode, parishName });
     if (mode === 'edit' && initialData) {
-      setForm({
-        is_outsider: initialData.is_outsider ?? false,
-        parishioner_id: initialData.parishioner?.id ?? null,
-        outsider_christian_name: initialData.outsider_christian_name ?? '',
-        outsider_name: initialData.outsider_name ?? '',
-        outsider_birth_date: initialData.outsider_birth_date
-          ? initialData.outsider_birth_date.slice(0, 10)
-          : '',
-        outsider_gender: initialData.outsider_gender ?? '',
-        outsider_parish_name: initialData.outsider_parish_name ?? '',
-        certificate_type: initialData.certificate_type ?? '',
-        issue_date: initialData.issue_date
-          ? initialData.issue_date.slice(0, 10)
-          : '',
-        certificate_no: initialData.certificate_no ?? '',
-        issued_by: initialData.issued_by ?? parishName,
-        parishioner_name: initialData.parishioner
-          ? `${initialData.parishioner.christian_name} ${initialData.parishioner.full_name}`
-          : '',
-      });
+      setForm(buildEditForm(initialData));
     }
-  }, [initialData, mode, parishName]);
+  }
 
   const [errors, setErrors] = useState<FormErrors>({});
   const [isEditing, setIsEditing] = useState(mode === 'create');

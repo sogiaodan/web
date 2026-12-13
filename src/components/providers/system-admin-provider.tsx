@@ -1,9 +1,14 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useState, useRef, useCallback } from "react";
+import React, { createContext, useContext, useEffect, useState, useRef, useCallback, useSyncExternalStore } from "react";
 import { SystemAdmin } from "@/types/system-admin";
 import { systemAdminApi } from "@/lib/system-admin-api";
 import { useRouter, usePathname } from "next/navigation";
+
+// True on the client after hydration, false during SSR and the hydration
+// render. Replaces a `setIsMounted(true)` effect (react-hooks/set-state-in-effect).
+const subscribeNoop = () => () => {};
+const useIsClient = () => useSyncExternalStore(subscribeNoop, () => true, () => false);
 
 interface SystemAdminContextType {
   admin: SystemAdmin | null;
@@ -18,7 +23,7 @@ const SystemAdminContext = createContext<SystemAdminContextType | undefined>(und
 export function SystemAdminProvider({ children }: { children: React.ReactNode }) {
   const [admin, setAdmin] = useState<SystemAdmin | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [isMounted, setIsMounted] = useState(false);
+  const isMounted = useIsClient();
   const router = useRouter();
   const pathname = usePathname();
   const isCheckingRef = useRef(false);
@@ -91,7 +96,6 @@ export function SystemAdminProvider({ children }: { children: React.ReactNode })
   }, []);
 
   useEffect(() => {
-    setIsMounted(true);
     
     // Trigger loadAdmin only when navigating into the super-admin section.
     // If already attempted (hasAttemptedFetch = true), it silently ignores

@@ -21,10 +21,13 @@ export function CertificateFilterBar({
 }: CertificateFilterBarProps) {
   const [localSearch, setLocalSearch] = useState(search);
 
-  // Sync external search changes (e.g. cleared via URL)
-  useEffect(() => {
+  // Sync external search changes (e.g. cleared via URL): adjust state during
+  // render when the prop changes, instead of in an effect.
+  const [prevSearch, setPrevSearch] = useState(search);
+  if (search !== prevSearch) {
+    setPrevSearch(search);
     setLocalSearch(search);
-  }, [search]);
+  }
 
   // 300ms debounce
   useEffect(() => {

@@ -8,7 +8,7 @@ export class ApiError extends Error {
   }
 }
 
-import { stripQuery } from './utils';
+import { reportApiFailure } from './report-api-failure';
 
 // Map backend error codes → Vietnamese user-friendly messages
 const ERROR_MESSAGES: Record<string, string> = {
@@ -85,18 +85,7 @@ export async function apiFetch<T = unknown>(
     }
     
     if (res.status >= 500) {
-      import('@sentry/nextjs')
-        .then(Sentry => {
-          Sentry.withScope(scope => {
-            // Operational metadata only: request/response bodies hold parishioner
-            // records (PII) and must never be sent to Sentry.
-            scope.setTag('endpoint', stripQuery(endpoint));
-            scope.setTag('method', options.method || 'GET');
-            scope.setTag('status', String(res.status));
-            Sentry.captureException(new Error(`API Error ${res.status} on ${endpoint}`));
-          });
-        })
-        .catch(() => {});
+      reportApiFailure('api-client', res.status, endpoint, options.method || 'GET');
     }
     
     throw new ApiError(message, res.status);
