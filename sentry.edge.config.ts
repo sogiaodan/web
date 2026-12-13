@@ -5,4 +5,5 @@ Sentry.init({
   tracesSampleRate: 0.2, // 20% for performance monitoring
   debug: false,
   enabled: process.env.NODE_ENV === 'production',
+  sendDefaultPii: false, // never send IPs, cookies or other default PII
 });
