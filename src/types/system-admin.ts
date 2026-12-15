@@ -241,8 +241,3 @@ export interface BackupRecord {
   created_at: string;
   completed_at: string | null;
 }
-
-export interface TriggerBackupResponse {
-  message: string;
-  church_id: string;
-}

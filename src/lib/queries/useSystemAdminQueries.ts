@@ -251,18 +251,3 @@ export function useSystemAdminBackupsQuery(
     ...options,
   });
 }
-
-export function useTriggerChurchBackupMutation(churchId: string) {
-  const queryClient = useQueryClient();
-  return useMutation<{ message: string; church_id: string }, Error, void>({
-    mutationFn: () => systemAdminApi.triggerChurchBackup(churchId),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: systemAdminKeys.backups() });
-      queryClient.invalidateQueries({ queryKey: systemAdminKeys.churchDetail(churchId) });
-      toast.success('Yêu cầu sao lưu giáo xứ thành công!');
-    },
-    onError: (error: unknown) => {
-      toast.error((error as Error).message || 'Lỗi khi yêu cầu sao lưu giáo xứ.');
-    },
-  });
-}

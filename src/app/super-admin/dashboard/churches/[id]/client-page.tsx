@@ -21,7 +21,6 @@ import {
   useChurchDetailQuery,
   useUpdateChurchMutation,
   useToggleChurchStatusMutation,
-  useTriggerChurchBackupMutation,
 } from '@/lib/queries/useSystemAdminQueries';
 import { UpdateChurchRequest, ChurchDetail } from '@/types/system-admin';
 import { ADMIN_PATHS } from '@/lib/admin-host';
@@ -358,9 +357,10 @@ function ManagementPanel({ church, onToggleStatus }: ManagementPanelProps) {
 
 // ─── Backup Health Panel ───────────────────────────────────────────────────────────────
 
-function BackupHealthPanel({ churchId, lastBackupAt }: { churchId: string; lastBackupAt: string | null }) {
-  const backupMutation = useTriggerChurchBackupMutation(churchId);
-
+// Shows the nightly automatic full-DB backup (ArkService, 02:00 UTC), which sets
+// last_backup_at for every active parish. There is no manual backup: it ran daily,
+// so anything older than a day or two means the job is late or failing.
+function BackupHealthPanel({ lastBackupAt }: { lastBackupAt: string | null }) {
   const [now] = useState(() => Date.now());
   const backupAgeDays = lastBackupAt ? Math.floor((now - new Date(lastBackupAt).getTime()) / (1000 * 60 * 60 * 24)) : null;
 
@@ -376,12 +376,12 @@ function BackupHealthPanel({ churchId, lastBackupAt }: { churchId: string; lastB
     healthText = 'text-stone-500';
   } else if (backupAgeDays > 7) {
     healthColor = 'bg-red-500';
-    healthLabel = 'Cần sao lưu ngay';
+    healthLabel = 'Sao lưu tự động đã dừng';
     healthBg = 'bg-red-50 border-red-100';
     healthText = 'text-red-700';
-  } else if (backupAgeDays > 3) {
+  } else if (backupAgeDays > 2) {
     healthColor = 'bg-amber-400';
-    healthLabel = 'Nên sao lưu sớm';
+    healthLabel = 'Sao lưu tự động bị trễ';
     healthBg = 'bg-amber-50 border-amber-100';
     healthText = 'text-amber-700';
   }
@@ -402,35 +402,20 @@ function BackupHealthPanel({ churchId, lastBackupAt }: { churchId: string; lastB
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="space-y-1">
           <p className="text-[10px] font-bold uppercase tracking-widest text-muted flex items-center gap-1">
-            <Clock className="h-3 w-3" /> Lần sao lưu gần nhất
+            <Clock className="h-3 w-3" /> Sao lưu tự động gần nhất
           </p>
           <p className="text-sm font-medium text-foreground">
             {lastBackupAt
               ? `${formatDateTime(lastBackupAt)} (${backupAgeDays === 0 ? 'hôm nay' : `${backupAgeDays} ngày trước`})`
               : 'Chưa có bản sao lưu nào'}
           </p>
+          <p className="text-xs text-muted">Toàn bộ hệ thống được sao lưu tự động mỗi ngày.</p>
         </div>
-
-        <button
-          id="btn-trigger-backup"
-          onClick={() => backupMutation.mutate()}
-          disabled={backupMutation.isPending}
-          className="inline-flex items-center gap-2 px-5 py-2.5 min-h-[48px] rounded-sm bg-white border border-outline text-sm font-bold text-foreground hover:bg-hover-bg transition-all shadow-sm disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
-        >
-          {backupMutation.isPending ? (
-            <span className="animate-pulse">Đang kích hoạt...</span>
-          ) : (
-            <>
-              <Clock className="h-4 w-4" />
-              Sao lưu ngay
-            </>
-          )}
-        </button>
       </div>
 
       {backupAgeDays !== null && backupAgeDays > 7 && (
         <p className="text-xs text-red-700 bg-red-100/60 border border-red-200 rounded-sm px-3 py-2">
-          ⚠ Đã quá <strong>{backupAgeDays} ngày</strong> kể từ lần sao lưu cuối. Hãy sao lưu ngay để bảo vệ dữ liệu.
+          ⚠ Đã quá <strong>{backupAgeDays} ngày</strong> kể từ lần sao lưu tự động cuối. Kiểm tra máy chủ và Sentry (nightly-db-backup).
         </p>
       )}
     </section>
@@ -764,7 +749,7 @@ export default function ChurchDetailClientPage({ id }: Props) {
       <ManagementPanel church={church} onToggleStatus={() => setShowStatusDialog(true)} />
 
       {/* Section 3: Backup Health */}
-      <BackupHealthPanel churchId={id} lastBackupAt={church.last_backup_at} />
+      <BackupHealthPanel lastBackupAt={church.last_backup_at} />
 
       {/* Section 4: Admin Accounts */}
       <AdminAccountsTable church={church} />
