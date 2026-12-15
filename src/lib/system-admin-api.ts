@@ -19,7 +19,6 @@ import {
   AuditLogQuery,
   AuditLogListResponse,
   BackupRecord,
-  TriggerBackupResponse,
 } from '../types/system-admin';
 import { reportApiFailure } from './report-api-failure';
 
@@ -192,7 +191,4 @@ export const systemAdminApi = {
     return apiFetch<BackupRecord[]>('/backups');
   },
 
-  triggerChurchBackup: async (id: string): Promise<TriggerBackupResponse> => {
-    return apiFetch<TriggerBackupResponse>(`/churches/${id}/backup`, { method: 'POST' });
-  },
 };

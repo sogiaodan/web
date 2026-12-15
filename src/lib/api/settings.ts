@@ -75,37 +75,6 @@ export const SettingsAPI = {
     return { data, message: '', status: 200 };
   },
   
-  triggerBackup: async (): Promise<void> => {
-    // Handling binary download via standard fetch to trigger browser download
-    const response = await fetch('/api/v1/settings/backup', {
-      method: 'POST',
-      headers: {
-      },
-      credentials: 'include',
-    });
-    
-    if (!response.ok) {
-      const errorData = await response.json().catch(() => ({}));
-      throw new Error(errorData.message || 'Backup failed');
-    }
-
-    // Creating download link
-    const blob = await response.blob();
-    const url = window.URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    const contentDisposition = response.headers.get('Content-Disposition');
-    let filename = 'backup.zip';
-    if (contentDisposition && contentDisposition.includes('filename=')) {
-      filename = contentDisposition.split('filename=')[1].replace(/"/g, '');
-    }
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    window.URL.revokeObjectURL(url);
-  },
-
   exportExcel: async (): Promise<void> => {
     const response = await fetch('/api/v1/settings/export/excel', {
       method: 'GET',

@@ -34,21 +34,6 @@ export function useUpdateParishMutation() {
   });
 }
 
-export function useBackupMutation() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: () => SettingsAPI.triggerBackup(),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['settings', 'backup-status'] });
-      toast.success('Sao lưu dữ liệu thành công');
-    },
-    onError: (err: unknown) => {
-      const error = err as Error;
-      toast.error(error.message || 'Có lỗi xảy ra trong quá trình sao lưu');
-    },
-  });
-}
-
 export function useExportExcelMutation() {
   return useMutation({
     mutationFn: () => SettingsAPI.exportExcel(),
