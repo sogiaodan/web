@@ -80,7 +80,8 @@ The Web Frontend is hosted on **Vercel** with an automated Git-to-Deploy pipelin
 | Branch | Environment | Domain | Purpose |
 | :--- | :--- | :--- | :--- |
 | `main` | **Production** | [sogiaodan.io.vn](https://sogiaodan.io.vn) | Live application for end-users. |
-| `develop` | **Staging Preview** | [staging.sogiaodan.io.vn](https://staging.sogiaodan.io.vn) | Pre-release testing with Staging API. |
+| `develop` | **Staging Preview** | [staging.sogiaodan.io.vn](https://staging.sogiaodan.io.vn) | Day-to-day testing with Staging API. |
+| `release/*` | **Release Preview** | `web-git-<branch-slug>-sogiaodan-projects.vercel.app` | Release candidate; the platform `PR Staging Check` runs smoke tests here (with Staging API). |
 | `feature/*` | **Preview** | Auto-generated `.vercel.app` URL | Individual feature testing. |
 
 ### 🛠️ Build Configuration (Vercel)
