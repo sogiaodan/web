@@ -227,17 +227,3 @@ export interface AuditLogListResponse {
     total_pages: number;
   };
 }
-
-// ─── Backups ──────────────────────────────────────────────────────────────────
-
-export interface BackupRecord {
-  id: string;
-  church_id: string;
-  church_name: string;
-  schema_name: string;
-  triggered_by: string;
-  status: 'SUCCESS' | 'FAILED' | 'PENDING';
-  file_size_bytes: number | null;
-  created_at: string;
-  completed_at: string | null;
-}
