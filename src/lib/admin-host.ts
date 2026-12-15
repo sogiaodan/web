@@ -25,6 +25,14 @@ const ADMIN_HOST_BY_APP_HOST: Readonly<Record<string, string>> = {
 
 const ADMIN_HOSTS: ReadonlySet<string> = new Set(Object.values(ADMIN_HOST_BY_APP_HOST));
 
+/**
+ * Portal session cookie, set host-only by the API. The `__Host-` prefix makes
+ * browsers enforce Secure + Path=/ + no Domain, and stops other subdomains
+ * from setting or overwriting it. Keep in sync with
+ * api/src/modules/system-admin/system-admin.service.ts (SYSTEM_TOKEN_COOKIE).
+ */
+export const ADMIN_SESSION_COOKIE = '__Host-system_token';
+
 /** Internal route folder of the portal (app/super-admin). Never shown in URLs. */
 export const ADMIN_INTERNAL_PREFIX = '/super-admin';
 

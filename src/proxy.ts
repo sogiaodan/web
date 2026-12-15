@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import {
   ADMIN_INTERNAL_PREFIX,
+  ADMIN_SESSION_COOKIE,
   ADMIN_PATHS,
   adminHostFor,
   isAdminHost,
@@ -34,7 +35,7 @@ export function proxy(request: NextRequest) {
 
   // Check for tokens
   const token = request.cookies.get('access_token')?.value;
-  const systemToken = request.cookies.get('system_token')?.value;
+  const systemToken = request.cookies.get(ADMIN_SESSION_COOKIE)?.value;
   const host = request.headers.get('host') ?? request.nextUrl.host;
 
   // ── SYSTEM-ADMIN PORTAL (admin subdomain) ────────────────────────────
