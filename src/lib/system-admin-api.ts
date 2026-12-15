@@ -18,7 +18,6 @@ import {
   UpdateSystemNotificationRequest,
   AuditLogQuery,
   AuditLogListResponse,
-  BackupRecord,
 } from '../types/system-admin';
 import { reportApiFailure } from './report-api-failure';
 
@@ -183,12 +182,6 @@ export const systemAdminApi = {
     if (params?.date_to) qs.set('date_to', params.date_to);
     const query = qs.toString();
     return apiFetch<AuditLogListResponse>(`/audit-logs${query ? `?${query}` : ''}`);
-  },
-
-  // ─── Backups ─────────────────────────────────────────────────────────────
-
-  getBackups: async (): Promise<BackupRecord[]> => {
-    return apiFetch<BackupRecord[]>('/backups');
   },
 
 };

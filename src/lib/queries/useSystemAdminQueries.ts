@@ -26,7 +26,6 @@ import {
   UpdateSystemNotificationRequest,
   AuditLogQuery,
   AuditLogListResponse,
-  BackupRecord,
 } from '@/types/system-admin';
 
 // ─── Query Keys ───────────────────────────────────────────────────────────────
@@ -40,7 +39,6 @@ export const systemAdminKeys = {
   contactRequests: () => [...systemAdminKeys.all, 'contact-requests'] as const,
   notifications: () => [...systemAdminKeys.all, 'notifications'] as const,
   auditLogs: (params?: AuditLogQuery) => [...systemAdminKeys.all, 'audit-logs', params ?? {}] as const,
-  backups: () => [...systemAdminKeys.all, 'backups'] as const,
 };
 
 // ─── Dashboard Stats ──────────────────────────────────────────────────────────
@@ -234,19 +232,6 @@ export function useSystemAdminAuditLogsQuery(
   return useQuery<AuditLogListResponse, Error>({
     queryKey: systemAdminKeys.auditLogs(params),
     queryFn: () => systemAdminApi.getAuditLogs(params),
-    staleTime: 30_000,
-    ...options,
-  });
-}
-
-// ─── Backups ──────────────────────────────────────────────────────────────────
-
-export function useSystemAdminBackupsQuery(
-  options?: Omit<UseQueryOptions<BackupRecord[], Error, BackupRecord[], readonly unknown[]>, 'queryKey' | 'queryFn'>,
-) {
-  return useQuery<BackupRecord[], Error>({
-    queryKey: systemAdminKeys.backups(),
-    queryFn: () => systemAdminApi.getBackups(),
     staleTime: 30_000,
     ...options,
   });
