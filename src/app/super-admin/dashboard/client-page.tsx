@@ -5,6 +5,7 @@ import { Church, ShieldCheck, Activity, PlusCircle } from 'lucide-react';
 import Link from 'next/link';
 import { useSystemAdminStatsQuery } from '@/lib/queries/useSystemAdminQueries';
 import { LoadingSection } from '@/components/ui/LoadingSection';
+import { ADMIN_PATHS } from '@/lib/admin-host';
 
 
 export default function SystemAdminDashboardPage() {
@@ -19,7 +20,7 @@ export default function SystemAdminDashboardPage() {
         </div>
         
         <Link
-          href="/super-admin/dashboard/churches"
+          href={ADMIN_PATHS.churches}
           className="inline-flex items-center justify-center gap-2 bg-primary text-white px-6 py-3 rounded-sm font-bold shadow-lg shadow-primary/20 hover:bg-primary/90 transition-all hover:-translate-y-0.5 active:translate-y-0 group min-h-[48px] w-full sm:w-auto"
         >
           <PlusCircle className="h-5 w-5 group-hover:rotate-90 transition-transform duration-300" />
@@ -37,7 +38,7 @@ export default function SystemAdminDashboardPage() {
             <MetricCard
               label="TỔNG GIÁO XỨ"
               value={stats?.total_churches ?? 0}
-              href="/super-admin/dashboard/churches"
+              href={ADMIN_PATHS.churches}
               icon={Church}
             />
             <MetricCard

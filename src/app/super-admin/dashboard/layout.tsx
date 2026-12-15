@@ -5,6 +5,7 @@ import { useSystemAdmin } from '@/components/providers/system-admin-provider';
 import SystemAdminSidebar from '@/components/dashboard/SystemAdminSidebar';
 import SystemAdminHeader from '@/components/dashboard/SystemAdminHeader';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
+import { ADMIN_PATHS } from '@/lib/admin-host';
 
 export default function SystemAdminDashboardLayout({
   children,
@@ -38,7 +39,7 @@ export default function SystemAdminDashboardLayout({
             Phiên đăng nhập không hợp lệ hoặc đã hết hạn.
           </p>
           <button
-            onClick={() => { window.location.href = '/super-admin/login'; }}
+            onClick={() => { window.location.href = ADMIN_PATHS.login; }}
             className="px-6 py-2 bg-primary text-white rounded-sm text-sm font-semibold shadow-md hover:opacity-90 transition-opacity"
           >
             Quay lại trang Đăng nhập

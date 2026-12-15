@@ -8,6 +8,7 @@ import { useChurchesQuery, useOnboardChurchMutation } from '@/lib/queries/useSys
 import { ChurchListItem } from '@/types/system-admin';
 import clsx from 'clsx';
 import { LoadingSection } from '@/components/ui/LoadingSection';
+import { ADMIN_PATHS } from '@/lib/admin-host';
 
 
 // ─── Church Card ──────────────────────────────────────────────────────────────
@@ -117,7 +118,7 @@ export default function ChurchesManagementPage() {
 
   const handleCardClick = useCallback(
     (id: string) => {
-      router.push(`/super-admin/dashboard/churches/${id}`);
+      router.push(ADMIN_PATHS.church(id));
     },
     [router],
   );

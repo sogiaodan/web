@@ -14,13 +14,14 @@ import {
 } from 'lucide-react';
 import clsx from 'clsx';
 import { useSystemAdmin } from '@/components/providers/system-admin-provider';
+import { ADMIN_PATHS } from '@/lib/admin-host';
 
 const ADMIN_NAV_ITEMS = [
-  { href: '/super-admin/dashboard',                   label: 'Tổng quan hệ thống', icon: LayoutDashboard, exact: true },
-  { href: '/super-admin/dashboard/churches',          label: 'Quản trị Giáo xứ',   icon: Church },
-  { href: '/super-admin/dashboard/crm',               label: 'CRM Inbox',           icon: Mail },
-  { href: '/super-admin/dashboard/audit-logs',        label: 'Nhật ký hệ thống',   icon: ScrollText },
-  { href: '/super-admin/dashboard/notifications',     label: 'Thông báo',           icon: Bell },
+  { href: ADMIN_PATHS.home,                   label: 'Tổng quan hệ thống', icon: LayoutDashboard, exact: true },
+  { href: ADMIN_PATHS.churches,          label: 'Quản trị Giáo xứ',   icon: Church },
+  { href: ADMIN_PATHS.crm,               label: 'CRM Inbox',           icon: Mail },
+  { href: ADMIN_PATHS.auditLogs,        label: 'Nhật ký hệ thống',   icon: ScrollText },
+  { href: ADMIN_PATHS.notifications,     label: 'Thông báo',           icon: Bell },
 ];
 
 interface SystemAdminSidebarProps {
