@@ -10,6 +10,7 @@ import { FormInput } from '@/components/ui/FormInput';
 import { PrimaryButton } from '@/components/ui/PrimaryButton';
 import { systemAdminApi } from '@/lib/system-admin-api';
 import { useSystemAdmin } from '@/components/providers/system-admin-provider';
+import { ADMIN_PATHS } from '@/lib/admin-host';
 
 const loginSchema = z.object({
   email: z.string().min(1, 'Vui lòng nhập email quản trị').email('Email không hợp lệ'),
@@ -37,7 +38,7 @@ export function SystemAdminLoginForm() {
       const response = await systemAdminApi.login(data.email, data.password);
       login(response.user);
       toast.success('Xác thực quản trị hệ thống thành công');
-      router.replace('/super-admin/dashboard');
+      router.replace(ADMIN_PATHS.home);
     } catch (err: unknown) {
       const error = err as Error;
       toast.error(error.message || 'Lỗi xác thực hệ thống Central.');

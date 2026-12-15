@@ -33,13 +33,16 @@ const PUBLIC_ROUTES = ["/login", "/forgot-password", "/reset-password"];
 
 export function AuthProvider({ 
   children, 
-  initialUser = null 
+  initialUser = null,
+  enabled = true,
 }: { 
   children: React.ReactNode; 
   initialUser?: User | null;
+  /** False on the system-admin host: no session lookup, no redirects. */
+  enabled?: boolean;
 }) {
   const [user, setUser] = useState<User | null>(initialUser);
-  const [isLoading, setIsLoading] = useState(!initialUser);
+  const [isLoading, setIsLoading] = useState(enabled && !initialUser);
   const isMounted = useIsClient();
   const router = useRouter();
   const pathname = usePathname();
@@ -96,6 +99,7 @@ export function AuthProvider({
   }, []);
 
   useEffect(() => {
+    if (!enabled) return;
     if (!initialUser) {
       // False positive: loadUser only sets state after `await authApi.getMe()`
       // or in a timeout, never synchronously (see its comment). Async data
@@ -117,11 +121,11 @@ export function AuthProvider({
       window.removeEventListener("popstate", handlePopState);
       window.removeEventListener("auth:unauthorized", handleUnauthorized);
     };
-  }, [initialUser, loadUser]);
+  }, [enabled, initialUser, loadUser]);
 
   // Centralized Redirect Logic with Redirect Sentinel
   useEffect(() => {
-    if (!isMounted || isLoading) return;
+    if (!enabled || !isMounted || isLoading) return;
 
     const isPrivateRoute = pathname.startsWith('/dashboard') || pathname.startsWith('/settings');
     const isAuthRoute = PUBLIC_ROUTES.includes(pathname);
@@ -164,7 +168,7 @@ export function AuthProvider({
       console.log("[auth] No user on private route, moving to login");
       performRedirect('/login');
     }
-  }, [user, isLoading, pathname, router, isMounted]);
+  }, [enabled, user, isLoading, pathname, router, isMounted]);
 
   const login = useCallback((newUser: User) => setUser(newUser), []);
 

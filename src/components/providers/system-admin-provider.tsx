@@ -4,6 +4,7 @@ import React, { createContext, useContext, useEffect, useState, useRef, useCallb
 import { SystemAdmin } from "@/types/system-admin";
 import { systemAdminApi } from "@/lib/system-admin-api";
 import { useRouter, usePathname } from "next/navigation";
+import { ADMIN_PATHS } from "@/lib/admin-host";
 
 // True on the client after hydration, false during SSR and the hydration
 // render. Replaces a `setIsMounted(true)` effect (react-hooks/set-state-in-effect).
@@ -20,9 +21,21 @@ interface SystemAdminContextType {
 
 const SystemAdminContext = createContext<SystemAdminContextType | undefined>(undefined);
 
-export function SystemAdminProvider({ children }: { children: React.ReactNode }) {
+/**
+ * Session of the system-admin portal. Active only on the admin host
+ * (`enabled`, decided server-side from the Host header in the root layout —
+ * see src/lib/admin-host.ts); elsewhere it stays idle with admin = null.
+ * Paths here are the portal's public paths (/login, /, /churches…).
+ */
+export function SystemAdminProvider({
+  children,
+  enabled = false,
+}: {
+  children: React.ReactNode;
+  enabled?: boolean;
+}) {
   const [admin, setAdmin] = useState<SystemAdmin | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(enabled);
   const isMounted = useIsClient();
   const router = useRouter();
   const pathname = usePathname();
@@ -35,9 +48,8 @@ export function SystemAdminProvider({ children }: { children: React.ReactNode })
   const loadAdmin = useCallback(async () => {
     if (isCheckingRef.current) return;
     
-    // Only attempt to load admin if we are on a super-admin route
-    // (using window.location.pathname so we don't need pathname in deps)
-    if (typeof window !== 'undefined' && !window.location.pathname.startsWith('/super-admin')) {
+    // Only on the admin host
+    if (!enabled) {
       setIsLoading(false);
       return;
     }
@@ -81,9 +93,9 @@ export function SystemAdminProvider({ children }: { children: React.ReactNode })
         setAdmin(null);
         // Clear the stale cookie via backend then hard-redirect.
         // This ensures the browser does NOT re-send the invalid token on next load.
-        if (typeof window !== 'undefined' && window.location.pathname.startsWith('/super-admin/dashboard')) {
+        if (typeof window !== 'undefined' && window.location.pathname !== ADMIN_PATHS.login) {
           try { await systemAdminApi.logout(); } catch { /* ignore */ }
-          window.location.href = '/super-admin/login';
+          window.location.href = ADMIN_PATHS.login;
           return;
         }
       }
@@ -93,14 +105,15 @@ export function SystemAdminProvider({ children }: { children: React.ReactNode })
       setIsLoading(false);
       isCheckingRef.current = false;
     }
-  }, []);
+  }, [enabled]);
 
   useEffect(() => {
+    if (!enabled) return;
     
-    // Trigger loadAdmin only when navigating into the super-admin section.
+    // Trigger loadAdmin once on the admin host.
     // If already attempted (hasAttemptedFetch = true), it silently ignores
     // intra-dashboard navigations (preventing the 429 Too Many Requests loop).
-    if (pathname.startsWith('/super-admin') && !hasAttemptedFetch.current) {
+    if (!hasAttemptedFetch.current) {
       loadAdmin();
     }
     
@@ -110,8 +123,8 @@ export function SystemAdminProvider({ children }: { children: React.ReactNode })
       setIsLoading(false);
       // Call logout to clear the cookie on the server, then hard-redirect
       try { await systemAdminApi.logout(); } catch { /* ignore */ }
-      if (typeof window !== 'undefined' && window.location.pathname.startsWith('/super-admin/dashboard')) {
-        window.location.href = '/super-admin/login';
+      if (typeof window !== 'undefined' && window.location.pathname !== ADMIN_PATHS.login) {
+        window.location.href = ADMIN_PATHS.login;
       }
     };
     window.addEventListener("sysadmin:unauthorized", handlesysAdminUnauthorized);
@@ -119,14 +132,14 @@ export function SystemAdminProvider({ children }: { children: React.ReactNode })
     return () => {
       window.removeEventListener("sysadmin:unauthorized", handlesysAdminUnauthorized);
     };
-  }, [loadAdmin, pathname]);
+  }, [enabled, loadAdmin, pathname]);
 
   // Centralized Redirect Logic for System Admin
   useEffect(() => {
-    if (!isMounted || isLoading) return;
+    if (!enabled || !isMounted || isLoading) return;
 
-    const isDashboardRoute = pathname.startsWith('/super-admin/dashboard');
-    const isLoginRoute = pathname === '/super-admin/login';
+    const isLoginRoute = pathname === ADMIN_PATHS.login;
+    const isDashboardRoute = !isLoginRoute;
 
     // BREAK REDIRECT LOOP
     const now = Date.now();
@@ -154,14 +167,14 @@ export function SystemAdminProvider({ children }: { children: React.ReactNode })
     };
 
     if (admin && isLoginRoute) {
-      performRedirect('/super-admin/dashboard');
+      performRedirect(ADMIN_PATHS.home);
     }
 
     if (!admin && isDashboardRoute) {
       // Use hard redirect so stale React state is fully wiped on next page load
-      window.location.href = '/super-admin/login';
+      window.location.href = ADMIN_PATHS.login;
     }
-  }, [admin, isLoading, pathname, router, isMounted]);
+  }, [enabled, admin, isLoading, pathname, router, isMounted]);
 
   const login = (newAdmin: SystemAdmin) => {
     setAdmin(newAdmin);
@@ -172,7 +185,7 @@ export function SystemAdminProvider({ children }: { children: React.ReactNode })
       await systemAdminApi.logout();
     } finally {
       setAdmin(null);
-      router.push("/super-admin/login");
+      router.push(ADMIN_PATHS.login);
     }
   };
 

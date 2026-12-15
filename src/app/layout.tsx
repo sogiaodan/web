@@ -4,7 +4,9 @@ import { Lora, Work_Sans } from 'next/font/google';
 import { Toaster } from 'sonner';
 import { AuthProvider } from '@/components/providers/auth-provider';
 import { SystemAdminProvider } from '@/components/providers/system-admin-provider';
+import { headers } from 'next/headers';
 import { apiServerFetch } from '@/lib/api-server';
+import { isAdminHost } from '@/lib/admin-host';
 import { GetMeResponse } from '@/lib/auth-api';
 import Providers from './providers';
 import IOSInstallBanner from '@/components/pwa/IOSInstallBanner';
@@ -52,9 +54,15 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // The system-admin portal lives on its own subdomain (src/lib/admin-host.ts).
+  // Exactly one session provider is active per host, so a parish session
+  // cookie (shared across *.sogiaodan.io.vn in production) can never trigger
+  // parish redirects on the admin host, and vice versa.
+  const adminPortal = isAdminHost((await headers()).get('host'));
+
   // Pre-fetch user session once at the root to avoid client-side "pop-in"
   // and eliminate redundant /me requests across components.
-  const meRes = await apiServerFetch<GetMeResponse>('/api/v1/auth/me');
+  const meRes = adminPortal ? null : await apiServerFetch<GetMeResponse>('/api/v1/auth/me');
   const initialUser = meRes?.data?.user || null;
 
   return (
@@ -85,8 +93,8 @@ export default async function RootLayout({
             `}
           </Script>
         )}
-        <SystemAdminProvider>
-          <AuthProvider initialUser={initialUser}>
+        <SystemAdminProvider enabled={adminPortal}>
+          <AuthProvider initialUser={initialUser} enabled={!adminPortal}>
             <Providers>
               {children}
             </Providers>

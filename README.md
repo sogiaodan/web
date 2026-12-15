@@ -20,8 +20,8 @@ Before writing any CSS, Tailwind classes, or UI components, you MUST consult:
 ---
 
 ## 🏛️ SYSTEM ADMINISTRATION (GLOBAL)
-- **Root Path:** `/super-admin/login`
-- **Route Group:** `(super-admin)` — Strictly isolated management layout.
+- **URL:** `https://admin.sogiaodan.io.vn/login` (staging: `admin-staging.sogiaodan.io.vn`, local: `http://admin.localhost:3000`)
+- **Routing:** `src/proxy.ts` rewrites the admin host's clean paths (`/login`, `/churches`, …) to the internal route folder `src/app/super-admin/*`; `/super-admin` never appears in URLs. Config + paths: `src/lib/admin-host.ts` (use `ADMIN_PATHS` for links).
 - **Role Requirement:** `SYSTEM_ADMIN` (verified against `v1/system-admin/login`).
 
 ---

@@ -9,6 +9,7 @@ import { ShieldCheck, History } from 'lucide-react';
 import { useSystemAdmin } from '@/components/providers/system-admin-provider';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
+import { ADMIN_PATHS } from '@/lib/admin-host';
 
 export default function SystemAdminLoginPage() {
   const { admin, isLoading } = useSystemAdmin();
@@ -16,7 +17,7 @@ export default function SystemAdminLoginPage() {
 
   useEffect(() => {
     if (admin && !isLoading) {
-      router.replace('/super-admin/dashboard');
+      router.replace(ADMIN_PATHS.home);
     }
   }, [admin, isLoading, router]);
 

@@ -24,6 +24,7 @@ import {
   useTriggerChurchBackupMutation,
 } from '@/lib/queries/useSystemAdminQueries';
 import { UpdateChurchRequest, ChurchDetail } from '@/types/system-admin';
+import { ADMIN_PATHS } from '@/lib/admin-host';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -566,7 +567,7 @@ export default function ChurchDetailClientPage({ id }: Props) {
         <Building2 className="h-12 w-12 text-muted/40" />
         <p className="text-muted font-medium italic">Không tìm thấy giáo xứ hoặc đã có lỗi xảy ra.</p>
         <Link
-          href="/super-admin/dashboard/churches"
+          href={ADMIN_PATHS.churches}
           className="text-sm text-primary hover:underline font-medium"
         >
           ← Quay lại danh sách
@@ -582,7 +583,7 @@ export default function ChurchDetailClientPage({ id }: Props) {
       {/* Breadcrumb */}
       <nav className="flex items-center gap-1.5 text-sm text-muted">
         <Link
-          href="/super-admin/dashboard/churches"
+          href={ADMIN_PATHS.churches}
           className="hover:text-primary transition-colors font-medium"
         >
           Quản trị Giáo xứ
