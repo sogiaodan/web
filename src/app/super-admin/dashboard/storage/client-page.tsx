@@ -1,6 +1,6 @@
 'use client';
 
-import { AlertTriangle, Archive, Database, HardDrive, Image as ImageIcon, RefreshCw, ShieldCheck } from 'lucide-react';
+import { AlertTriangle, Archive, Database, Image as ImageIcon, RefreshCw, ShieldCheck } from 'lucide-react';
 import clsx from 'clsx';
 import { useStorageOverviewQuery } from '@/lib/queries/useSystemAdminQueries';
 import { LoadingSection } from '@/components/ui/LoadingSection';
@@ -11,8 +11,6 @@ import { BackupTierSummary, StorageOverview } from '@/types/system-admin';
 
 /** Activity logs older than this are flagged for review. Not enforced. */
 const LOG_REVIEW_AFTER_YEARS = 2;
-/** Server disk: warn when free space drops below this share. */
-const DISK_WARN_FREE_RATIO = 0.15;
 
 const TIER_LABELS: Record<BackupTierSummary['tier'], string> = {
   daily: 'Hằng ngày',
@@ -23,7 +21,6 @@ const TIER_LABELS: Record<BackupTierSummary['tier'], string> = {
 };
 
 const SECTION_LABELS: Record<StorageOverview['errors'][number]['section'], string> = {
-  disk: 'ổ đĩa máy chủ',
   database: 'cơ sở dữ liệu',
   files: 'tệp trên R2',
   backups: 'bản sao lưu trên R2',
@@ -76,18 +73,6 @@ function SummaryCard({
   );
 }
 
-function UsageBar({ used, total }: { used: number; total: number }) {
-  const pct = total > 0 ? Math.min(100, (used / total) * 100) : 0;
-  return (
-    <div className="h-2 w-full rounded-full bg-outline/30 overflow-hidden" role="img" aria-label={`Đã dùng ${pct.toFixed(0)}%`}>
-      <div
-        className={clsx('h-full rounded-full', pct >= (1 - DISK_WARN_FREE_RATIO) * 100 ? 'bg-amber-500' : 'bg-primary')}
-        style={{ width: `${pct}%` }}
-      />
-    </div>
-  );
-}
-
 function Panel({ title, children, className }: { title: string; children: React.ReactNode; className?: string }) {
   return (
     <section className={clsx('bg-white border border-outline rounded-sm shadow-sm overflow-hidden', className)}>
@@ -108,7 +93,7 @@ export default function StorageClientPage() {
         <div>
           <h1 className="font-serif text-3xl font-bold text-foreground">Dung Lượng &amp; Dữ Liệu</h1>
           <p className="text-muted mt-1 italic font-medium">
-            Dung lượng máy chủ, cơ sở dữ liệu, tệp và bản sao lưu; chính sách lưu giữ dữ liệu (PDPA).
+            Dung lượng cơ sở dữ liệu, tệp và bản sao lưu; chính sách lưu giữ dữ liệu (PDPA).
           </p>
         </div>
         <div className="flex items-center gap-3">
@@ -133,9 +118,8 @@ export default function StorageClientPage() {
 }
 
 function StorageContent({ data }: { data: StorageOverview }) {
-  const { disk, database, files, backups } = data;
+  const { database, files, backups } = data;
   const totalData = (database?.totalBytes ?? 0) + (files?.total.bytes ?? 0) + (backups?.total.bytes ?? 0);
-  const diskWarn = disk?.source === 'host' && disk.totalBytes > 0 && disk.freeBytes / disk.totalBytes < DISK_WARN_FREE_RATIO;
   const oldLogs = data.churches.filter((c) => isOlderThanYears(c.activityLogs.oldestAt, LOG_REVIEW_AFTER_YEARS));
   const totalLogBytes = data.churches.reduce((s, c) => s + c.activityLogs.bytes, 0);
   const totalLogRows = data.churches.reduce((s, c) => s + c.activityLogs.rows, 0);
@@ -156,23 +140,7 @@ function StorageContent({ data }: { data: StorageOverview }) {
         </div>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
-        <SummaryCard
-          label={disk?.source === 'host' ? 'Ổ đĩa máy chủ · còn trống' : 'Ổ đĩa (container) · còn trống'}
-          value={disk ? formatBytes(disk.freeBytes) : '—'}
-          icon={HardDrive}
-          warn={diskWarn}
-          detail={disk && (
-            <>
-              <UsageBar used={disk.usedBytes} total={disk.totalBytes} />
-              <p>Đã dùng {formatBytes(disk.usedBytes)} / {formatBytes(disk.totalBytes)}</p>
-              {disk.source === 'container' && (
-                <p className="text-amber-700">Đây là ổ ảo của Docker, không phải ổ thật của máy chủ (chưa cấu hình HOST_DISK_PATH).</p>
-              )}
-              {diskWarn && <p className="text-amber-700 font-semibold">Ổ đĩa sắp đầy: còn dưới {DISK_WARN_FREE_RATIO * 100}%.</p>}
-            </>
-          )}
-        />
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
         <SummaryCard
           label="Cơ sở dữ liệu"
           value={database ? formatBytes(database.totalBytes) : '—'}

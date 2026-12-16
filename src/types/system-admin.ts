@@ -255,10 +255,9 @@ export interface ChurchStorageRow {
 export interface StorageOverview {
   generatedAt: string;
   storageProvider: 'r2' | 'local';
-  disk: { source: 'host' | 'container'; totalBytes: number; usedBytes: number; freeBytes: number } | null;
   database: { totalBytes: number; churchBytes: number; otherBytes: number } | null;
   files: { total: ObjectTotals; other: ObjectTotals } | null;
   backups: { enabled: boolean; total: ObjectTotals; tiers: BackupTierSummary[] } | null;
   churches: ChurchStorageRow[];
-  errors: { section: 'disk' | 'database' | 'files' | 'backups'; code: string }[];
+  errors: { section: 'database' | 'files' | 'backups'; code: string }[];
 }
