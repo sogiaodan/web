@@ -6,6 +6,7 @@ import { useStorageOverviewQuery } from '@/lib/queries/useSystemAdminQueries';
 import { LoadingSection } from '@/components/ui/LoadingSection';
 import { ErrorSection } from '@/components/ui/ErrorSection';
 import { BackupTierSummary, StorageOverview } from '@/types/system-admin';
+import { CONTACT_INFO } from '@/lib/configs';
 
 // ─── Policy constants (display only; nothing is deleted automatically) ────────
 
@@ -293,8 +294,10 @@ function StorageContent({ data }: { data: StorageOverview }) {
           <div>
             <h3 className="font-semibold mb-2 flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-primary" /> Yêu cầu về dữ liệu</h3>
             <p className="text-muted">
-              Giáo xứ hoặc giáo dân muốn xem, sửa, xuất hoặc xoá dữ liệu cá nhân: gửi yêu cầu qua form Liên hệ trên trang chủ.
-              Yêu cầu sẽ vào mục <strong className="text-foreground">CRM Inbox</strong> để quản trị hệ thống xử lý.
+              Giáo xứ hoặc giáo dân muốn xem, sửa, xuất hoặc xoá dữ liệu cá nhân: gửi email tới{' '}
+              <a href={`mailto:${CONTACT_INFO.email}`} className="font-semibold text-primary underline">{CONTACT_INFO.email}</a>,
+              {' '}hoặc gửi qua form Liên hệ trên trang chủ (yêu cầu từ form chỉ hiện trong mục{' '}
+              <strong className="text-foreground">CRM Inbox</strong>, không gửi email thông báo).
             </p>
           </div>
         </div>
