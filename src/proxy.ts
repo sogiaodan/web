@@ -26,6 +26,7 @@ export function proxy(request: NextRequest) {
     pathname.startsWith('/favicon.ico') ||
     pathname.startsWith('/images') ||
     pathname.startsWith('/brand') || // manifest and icons
+    pathname === '/sw.js' || // service worker: browsers refuse to register one behind a redirect
     pathname.endsWith('.json') ||
     pathname.endsWith('.png') ||
     pathname.endsWith('.ico')
