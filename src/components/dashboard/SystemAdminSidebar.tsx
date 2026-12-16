@@ -9,6 +9,7 @@ import {
   Mail,
   ScrollText,
   Bell,
+  HardDrive,
   X,
   LogOut,
 } from 'lucide-react';
@@ -22,6 +23,7 @@ const ADMIN_NAV_ITEMS = [
   { href: ADMIN_PATHS.crm,               label: 'CRM Inbox',           icon: Mail },
   { href: ADMIN_PATHS.auditLogs,        label: 'Nhật ký hệ thống',   icon: ScrollText },
   { href: ADMIN_PATHS.notifications,     label: 'Thông báo',           icon: Bell },
+  { href: ADMIN_PATHS.storage,           label: 'Dung lượng & dữ liệu', icon: HardDrive },
 ];
 
 interface SystemAdminSidebarProps {

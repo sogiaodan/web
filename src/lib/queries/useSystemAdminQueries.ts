@@ -26,6 +26,7 @@ import {
   UpdateSystemNotificationRequest,
   AuditLogQuery,
   AuditLogListResponse,
+  StorageOverview,
 } from '@/types/system-admin';
 
 // ─── Query Keys ───────────────────────────────────────────────────────────────
@@ -39,6 +40,7 @@ export const systemAdminKeys = {
   contactRequests: () => [...systemAdminKeys.all, 'contact-requests'] as const,
   notifications: () => [...systemAdminKeys.all, 'notifications'] as const,
   auditLogs: (params?: AuditLogQuery) => [...systemAdminKeys.all, 'audit-logs', params ?? {}] as const,
+  storage: () => [...systemAdminKeys.all, 'storage'] as const,
 };
 
 // ─── Dashboard Stats ──────────────────────────────────────────────────────────
@@ -235,4 +237,22 @@ export function useSystemAdminAuditLogsQuery(
     staleTime: 30_000,
     ...options,
   });
+}
+
+// ─── Storage & data ───────────────────────────────────────────────────────────
+
+/** Server caches 10 min; refresh() asks it to recompute (lists every R2 object). */
+export function useStorageOverviewQuery() {
+  const queryClient = useQueryClient();
+  const query = useQuery<StorageOverview, Error>({
+    queryKey: systemAdminKeys.storage(),
+    queryFn: () => systemAdminApi.getStorageOverview(),
+    staleTime: 5 * 60_000,
+  });
+  const refresh = useMutation<StorageOverview, Error>({
+    mutationFn: () => systemAdminApi.getStorageOverview(true),
+    onSuccess: (data) => queryClient.setQueryData(systemAdminKeys.storage(), data),
+    onError: () => toast.error('Không thể làm mới số liệu dung lượng'),
+  });
+  return { ...query, refresh: refresh.mutate, isRefreshing: refresh.isPending };
 }
