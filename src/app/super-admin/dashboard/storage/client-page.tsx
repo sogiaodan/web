@@ -296,8 +296,8 @@ function StorageContent({ data }: { data: StorageOverview }) {
             <p className="text-muted">
               Giáo xứ hoặc giáo dân muốn xem, sửa, xuất hoặc xoá dữ liệu cá nhân: gửi email tới{' '}
               <a href={`mailto:${CONTACT_INFO.email}`} className="font-semibold text-primary underline">{CONTACT_INFO.email}</a>,
-              {' '}hoặc gửi qua form Liên hệ trên trang chủ (yêu cầu từ form chỉ hiện trong mục{' '}
-              <strong className="text-foreground">CRM Inbox</strong>, không gửi email thông báo).
+              {' '}hoặc gửi qua form Liên hệ trên trang chủ (yêu cầu được gửi về email này và lưu trong mục{' '}
+              <strong className="text-foreground">CRM Inbox</strong>).
             </p>
           </div>
         </div>
