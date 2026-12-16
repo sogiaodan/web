@@ -31,12 +31,20 @@ function formatDateTime(iso: string) {
 }
 
 const ACTION_COLORS: Record<string, string> = {
-  CREATE: 'bg-green-50 text-green-700',
-  UPDATE: 'bg-amber-50 text-amber-700',
-  DELETE: 'bg-red-50 text-red-700',
-  LOGIN:  'bg-blue-50 text-blue-700',
-  LOGOUT: 'bg-stone-100 text-stone-500',
-  EXPORT: 'bg-violet-50 text-violet-700',
+  CREATE:          'bg-green-50 text-green-700',
+  UPDATE:          'bg-amber-50 text-amber-700',
+  DELETE:          'bg-red-50 text-red-700',
+  SPLIT_HOUSEHOLD: 'bg-blue-50 text-blue-700',
+  BATCH_CREATE:    'bg-violet-50 text-violet-700',
+};
+
+/** The action types church activity_logs can hold (ActionType in the API). */
+const ACTION_LABELS: Record<string, string> = {
+  CREATE: 'Tạo mới',
+  UPDATE: 'Cập nhật',
+  DELETE: 'Xoá',
+  SPLIT_HOUSEHOLD: 'Tách hộ',
+  BATCH_CREATE: 'Tạo hàng loạt',
 };
 
 const ACTION_ICONS: Record<string, React.ElementType> = {
@@ -50,11 +58,11 @@ function ActionBadge({ action }: { action: string }) {
   const Icon = ACTION_ICONS[action];
   return (
     <span className={clsx(
-      'inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider',
+      'inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider whitespace-nowrap',
       colorClass,
     )}>
       {Icon && <Icon className="h-2.5 w-2.5" />}
-      {action}
+      {ACTION_LABELS[action] ?? action}
     </span>
   );
 }
@@ -79,7 +87,7 @@ function AuditSkeleton() {
 
 // ─── Filter Bar ───────────────────────────────────────────────────────────────
 
-const ACTION_TYPE_OPTIONS = ['', 'CREATE', 'UPDATE', 'DELETE', 'LOGIN', 'LOGOUT', 'EXPORT'];
+const ACTION_TYPE_OPTIONS = ['', ...Object.keys(ACTION_LABELS)];
 
 interface FilterBarProps {
   filters: AuditLogQuery;
@@ -102,7 +110,7 @@ function FilterBar({ filters, churches, onChange, onReset }: FilterBarProps) {
             className="h-10 px-3 pr-7 text-sm border border-outline rounded-sm bg-white focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none appearance-none min-w-[140px]"
           >
             {ACTION_TYPE_OPTIONS.map((a) => (
-              <option key={a} value={a}>{a || 'Tất cả'}</option>
+              <option key={a} value={a}>{a ? ACTION_LABELS[a] : 'Tất cả'}</option>
             ))}
           </select>
         </div>
@@ -183,7 +191,7 @@ export default function AuditLogsClientPage() {
       {/* Header */}
       <div>
         <h1 className="font-serif text-2xl sm:text-3xl font-bold text-foreground">Nhật Ký Hệ Thống</h1>
-        <p className="text-sm text-muted mt-1">Theo dõi tất cả hành động trên toàn nền tảng</p>
+        <p className="text-sm text-muted mt-1">Thao tác của người dùng các giáo xứ trên dữ liệu (tạo, sửa, xoá…). Không gồm đăng nhập và thao tác trên trang quản trị.</p>
       </div>
 
       {/* Filter bar */}
@@ -290,7 +298,7 @@ export default function AuditLogsClientPage() {
         <p className="text-[11px] uppercase tracking-widest font-bold text-muted">Chú giải:</p>
         {Object.entries(ACTION_COLORS).map(([action, cls]) => (
           <span key={action} className={clsx('px-2.5 py-1 rounded text-[11px] font-bold uppercase tracking-wider', cls)}>
-            {action}
+            {ACTION_LABELS[action]}
           </span>
         ))}
       </div>

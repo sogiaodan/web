@@ -227,3 +227,37 @@ export interface AuditLogListResponse {
     total_pages: number;
   };
 }
+
+// ─── Storage & data (GET /system-admin/storage) ──────────────────────────────
+
+export interface ObjectTotals {
+  objects: number;
+  bytes: number;
+}
+
+export interface BackupTierSummary extends ObjectTotals {
+  tier: 'daily' | 'weekly' | 'monthly' | 'pre-migrate' | 'other';
+  retentionDays: number | null;
+  latestAt: string | null;
+}
+
+export interface ChurchStorageRow {
+  id: string;
+  name: string;
+  schema_name: string;
+  status: 'ACTIVE' | 'INACTIVE';
+  databaseBytes: number;
+  activityLogs: { bytes: number; rows: number; oldestAt: string | null };
+  files: ObjectTotals;
+  totalBytes: number;
+}
+
+export interface StorageOverview {
+  generatedAt: string;
+  storageProvider: 'r2' | 'local';
+  database: { totalBytes: number; churchBytes: number; otherBytes: number } | null;
+  files: { total: ObjectTotals; other: ObjectTotals } | null;
+  backups: { enabled: boolean; total: ObjectTotals; tiers: BackupTierSummary[] } | null;
+  churches: ChurchStorageRow[];
+  errors: { section: 'database' | 'files' | 'backups'; code: string }[];
+}
