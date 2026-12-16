@@ -28,14 +28,11 @@ Before writing any CSS, Tailwind classes, or UI components, you MUST consult:
 
 ## 🛠️ LOCAL DEVELOPMENT GUIDE
 ...
-### 🔑 Default Credentials (DEV ONLY)
-**Church Admin:**
-- **Email:** `sogiaodan@gmail.com`
-- **Password:** `Admin@2026`
-
-**System Admin:**
-- **Email:** `sogiaodan@gmail.com`
-- **Password:** `Admin@2026` (Used for initial login)
+### 🔑 Accounts (DEV / STAGING)
+No default account or password is stored in the repo.
+- **Church users (local dev):** load `infra/postgres/seed.dev.sql` into your dev database after the API has started once. It creates `gx.tanthinh@gmail.com` (ADMIN, Tân Thịnh) with the password you choose: see the api README → *Church users*.
+- **System admin (local dev):** create it with the SQL command in `infra/README.md` → *Super Admin Account*.
+- **Staging:** QA accounts and the super admin are listed in platform `tests/config.md` (passwords in the GitHub environment `staging` / local `.env.e2e`).
 
 ---
 
