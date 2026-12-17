@@ -1,21 +1,6 @@
-# 🎨 WEB FRONTEND CONTEXT & DESIGN SYSTEM
+# Sổ Giáo Dân — Web
 
-This directory contains the Frontend implementation for **Sổ Giáo Dân**. All development MUST adhere to the following strict architectural and design rules.
-
----
-
-## 🏛️ SOURCE OF TRUTH: THE MASTER DESIGN
-Before writing any CSS, Tailwind classes, or UI components, you MUST consult:
-👉 **`web/design-system/MASTER.md`**
-
-### 🎨 Visual Identity (Sacred Vellum)
-- **Theme:** "Modern Archive" (Warm, Professional, Academic).
-- **Background:** Always `#FDFBF7` (Vellum). **NO Dark Mode.**
-- **Primary Color:** `#8B2635` (Sacred Crimson) for all key actions.
-- **Typography:** - Headlines/Titles: **Lora** (Serif).
-    - UI/Body/Labels: **Work Sans** (Sans-serif).
-- **Shapes:** Sharp edges strictly between **2px - 4px radius**. Avoid "bubbly" or highly rounded corners.
-- **Elevation:** Use Tonal Layering and `outline-variant` (#D6D3D1). Avoid aggressive drop shadows.
+Next.js frontend of **Sổ Giáo Dân**: parish dashboard, public landing page and system-admin portal. Coding conventions, data flow and design tokens are in [CLAUDE.md](CLAUDE.md); design tokens are defined in `src/app/globals.css`.
 
 ---
 
@@ -36,39 +21,6 @@ No default account or password is stored in the repo.
 
 ---
 
-## 🌐 LOCALIZATION (L10N)
-- **User-Facing UI:** 100% **Vietnamese** (Formal/Parish tone).
-    - Use: "Giáo dân", "Giáo xứ", "Hệ thống quản trị".
-    - Error messages, placeholders, and buttons must be localized.
-- **Developer-Facing:** Code, Comments, Props, and Documentation must be in **English**.
-
----
-
-## 🔒 SECURITY & AUTHENTICATION
-- **JWT Storage:** Must use **HttpOnly, Secure, SameSite=Lax Cookies**.
-- **No LocalStorage:** Sensitive auth data must NEVER be stored in LocalStorage/SessionStorage.
-- **Logic Location:** FE is for rendering only. All validation and permission logic must be handled by the Backend (Mac Mini).
-
----
-
-## 📡 API COMMUNICATION
-- **Base URL:** Defined via environment variables (pointing to the backend via Cloudflare Tunnel).
-- **Tenant Context:** Every request must include the `church_id` (extracted by BE from Cookie) to ensure **Schema-based isolation** via `SET search_path`.
-- **Client Fetch:** All client-side fetch calls MUST use `credentials: "include"` to forward the HttpOnly JWT cookie through Next.js API rewrites.
-
----
-
-## 🏗️ ARCHITECTURE: THIN SERVER / THICK CLIENT
-
-This project follows the **"Thin Server / Thick Client"** pattern for Vercel deployment:
-
-- **`page.tsx` files** are thin Server Components. They export `metadata` and render a `<FeatureClient />` component. They do NOT fetch data directly.
-- **`FeatureClient.tsx` files** are `"use client"` components. They manage all interactive state, data fetching (via React Query hooks), and mutations.
-- **`queries/` directories** contain React Query hooks (`useFeatureQuery.ts`, `useFeatureMutation.ts`) per feature.
-- **`/lib/queries/`** contains shared query hooks reused across multiple features (`useZonesQuery`, `usePriestsQuery`, `useSaintNamesQuery`).
-
----
-
 ## 🚀 CI/CD & DEPLOYMENT WORKFLOW
 
 The Web Frontend is hosted on **Vercel** with an automated Git-to-Deploy pipeline.
@@ -78,7 +30,7 @@ The Web Frontend is hosted on **Vercel** with an automated Git-to-Deploy pipelin
 | :--- | :--- | :--- | :--- |
 | `main` | **Production** | [sogiaodan.io.vn](https://sogiaodan.io.vn) | Live application for end-users. |
 | `develop` | **Staging Preview** | [staging.sogiaodan.io.vn](https://staging.sogiaodan.io.vn) | Day-to-day testing with Staging API. |
-| `release/*` | **Release Preview** | `web-git-<branch-slug>-sogiaodan-projects.vercel.app` | Release candidate; the platform `PR Staging Check` runs smoke tests here (with Staging API). |
+| `release/*` | **Release Preview** | `web-git-<branch-slug>-sogiaodan-projects.vercel.app` | Release candidate; the platform `Release Check` runs smoke and API tests here (with Staging API). |
 | `feature/*` | **Preview** | Auto-generated `.vercel.app` URL | Individual feature testing. |
 
 ### 🛠️ Build Configuration (Vercel)
@@ -111,4 +63,4 @@ Configure under **Project Settings > Environment Variables**:
 > **Vercel Connection:** If connecting the standalone `web` repo, the **Root Directory** is `./`. If connecting the parent `platform` repo, set it to `web/`. All builds run standard `npm run build` — no Cloudflare adapters or Edge Runtime required.
 
 > [!NOTE]
-> **API Proxying:** `next.config.ts` rewrites `/api/:path*` to the backend, making all client-side `fetch('/api/v1/...')` calls same-origin. The browser automatically attaches `SameSite=Strict` cookies, so `credentials: "include"` works without CORS issues.
+> **API Proxying:** `next.config.ts` rewrites `/api/:path*` to the backend, making all client-side `fetch('/api/v1/...')` calls same-origin. The browser attaches the host-only `SameSite=Strict` session cookie, so there are no CORS issues.

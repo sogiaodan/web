@@ -180,3 +180,5 @@ vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 
 .DS_Store
+# local lint dumps
+lint_output.txt
