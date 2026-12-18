@@ -32,7 +32,7 @@ export function PaginationControls({
       <button
         onClick={() => onPageChange(page - 1)}
         disabled={page === 1}
-        className={`${btnBase} border-outline bg-surface hover:bg-surface-hover text-on-surface`}
+        className={`${btnBase} border-outline bg-surface hover:bg-hover-bg text-on-surface`}
       >
         <span className="material-symbols-outlined text-lg">chevron_left</span>
       </button>
@@ -48,7 +48,7 @@ export function PaginationControls({
             className={`${btnBase} ${
               p === page
                 ? 'border-primary bg-primary text-white'
-                : 'border-outline bg-surface hover:bg-surface-hover text-on-surface'
+                : 'border-outline bg-surface hover:bg-hover-bg text-on-surface'
             }`}
           >
             {p}
@@ -58,7 +58,7 @@ export function PaginationControls({
       <button
         onClick={() => onPageChange(page + 1)}
         disabled={page >= totalPages}
-        className={`${btnBase} border-outline bg-surface hover:bg-surface-hover text-on-surface`}
+        className={`${btnBase} border-outline bg-surface hover:bg-hover-bg text-on-surface`}
       >
         <span className="material-symbols-outlined text-lg">chevron_right</span>
       </button>

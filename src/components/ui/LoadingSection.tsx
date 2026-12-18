@@ -22,7 +22,7 @@ export function LoadingSection({
     )}>
       <LoadingSpinner className="h-10 w-10 text-primary" />
       {message && (
-        <p className="text-sm font-medium text-muted-foreground animate-pulse font-display text-center">
+        <p className="text-sm font-medium text-on-surface-variant animate-pulse font-display text-center">
           {message}
         </p>
       )}

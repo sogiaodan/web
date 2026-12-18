@@ -288,9 +288,15 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
         
         if (isMaritalProtected) {
           delete updateData.marital_status;
+          // A head or spouse leaves a household only through the household screens.
+          delete updateData.household_id;
         }
-        
-        delete updateData.date_of_death;
+
+        // A cleared link must reach the API as null: undefined (dropped from
+        // the JSON) would keep the old value.
+        for (const key of ['father_id', 'mother_id', 'household_id'] as const) {
+          if (key in updateData && !formData[key]) updateData[key] = null;
+        }
         
         await updateMutation.mutateAsync(updateData);
       } else {

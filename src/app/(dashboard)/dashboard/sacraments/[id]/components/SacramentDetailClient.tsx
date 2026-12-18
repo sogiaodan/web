@@ -54,7 +54,7 @@ export function SacramentDetailClient({ id }: { id: string }) {
     book_no: sacrament.book_no || '',
     page_no: sacrament.page_no || '',
     registry_number: sacrament.registry_number || '',
-    note: '',
+    note: sacrament.note || '',
   };
 
   const getSacramentName = () => {

@@ -662,7 +662,7 @@ export function AddMemberForm({ household }: { household: Household }) {
             className="mt-6"
           />
           {formData.relationship_to_head === 'SPOUSE' && (
-            <p className="mt-1 text-xs text-muted-foreground font-body">
+            <p className="mt-1 text-xs text-on-surface-variant font-body">
               * Giới tính được xác định tự động theo phối ngẫu của Chủ hộ.
             </p>
           )}

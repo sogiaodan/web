@@ -32,7 +32,7 @@ export default function DashboardLayout({
       <div className="flex min-h-screen items-center justify-center bg-background">
         <div className="flex flex-col items-center gap-4">
           <LoadingSpinner className="h-10 w-10 text-primary" />
-          <p className="text-sm font-medium text-muted-foreground animate-pulse font-display">
+          <p className="text-sm font-medium text-on-surface-variant animate-pulse font-display">
             Đang xác thực hệ thống...
           </p>
         </div>

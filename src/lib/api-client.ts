@@ -1,10 +1,13 @@
 export class ApiError extends Error {
   status: number;
+  /** Machine-readable code some API errors carry (e.g. EMAIL_ACTIVE_ELSEWHERE). */
+  code?: string;
 
-  constructor(message: string, status: number) {
+  constructor(message: string, status: number, code?: string) {
     super(message);
     this.name = "ApiError";
     this.status = status;
+    this.code = code;
   }
 }
 
@@ -88,7 +91,7 @@ export async function apiFetch<T = unknown>(
       reportApiFailure('api-client', res.status, endpoint, options.method || 'GET');
     }
     
-    throw new ApiError(message, res.status);
+    throw new ApiError(message, res.status, typeof json?.code === 'string' ? json.code : undefined);
   }
 
   return json?.data as T;

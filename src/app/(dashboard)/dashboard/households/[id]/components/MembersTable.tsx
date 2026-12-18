@@ -25,9 +25,9 @@ export function MembersTable({ members }: { members: ParishionerSummary[] }) {
       case 'ABSENT':
         return <span className="bg-secondary-container text-secondary text-[10px] font-bold px-2 py-0.5 border border-secondary/20 uppercase rounded-sm">Vắng mặt</span>;
       case 'MOVED':
-        return <span className="bg-surface-container-highest text-on-surface-variant text-[10px] font-bold px-2 py-0.5 border border-outline-variant/60 uppercase rounded-sm">Chuyển xứ</span>;
+        return <span className="bg-surface-container text-on-surface-variant text-[10px] font-bold px-2 py-0.5 border border-outline-variant/60 uppercase rounded-sm">Chuyển xứ</span>;
       case 'DECEASED':
-        return <span className="bg-surface-container-highest text-on-surface-variant text-[10px] font-bold px-2 py-0.5 border border-outline-variant/60 uppercase rounded-sm font-body italic opacity-70">Đã qua đời</span>;
+        return <span className="bg-surface-container text-on-surface-variant text-[10px] font-bold px-2 py-0.5 border border-outline-variant/60 uppercase rounded-sm font-body italic opacity-70">Đã qua đời</span>;
       default:
         return <span className="bg-success-bg text-success text-[10px] font-bold px-2 py-0.5 border border-success/20 uppercase rounded-sm">Hiện diện</span>;
     }

@@ -36,7 +36,7 @@ export default function SacramentsError({
           </button>
           <Link
             href="/dashboard"
-            className="w-full border border-outline text-on-surface-variant font-bold text-sm py-3 rounded-sm hover:bg-surface-hover hover:text-on-surface transition-colors focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="w-full border border-outline text-on-surface-variant font-bold text-sm py-3 rounded-sm hover:bg-hover-bg hover:text-on-surface transition-colors focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
             Quay lại Tổng quan
           </Link>

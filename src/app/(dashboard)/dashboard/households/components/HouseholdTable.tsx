@@ -56,7 +56,7 @@ export function HouseholdTable({ households, total, page, limit }: {
       );
     }
     return (
-      <span className="bg-surface-container-highest text-on-surface-variant text-[10px] px-2 py-0.5 rounded uppercase font-bold tracking-tighter border border-outline-variant/50">
+      <span className="bg-surface-container text-on-surface-variant text-[10px] px-2 py-0.5 rounded uppercase font-bold tracking-tighter border border-outline-variant/50">
         Chuyển xứ
       </span>
     );

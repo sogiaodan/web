@@ -48,7 +48,7 @@ export function SacramentFilterBar({
       <SacramentFilterDrawer />
 
       <button
-        className="flex items-center justify-center gap-2 px-4 bg-surface text-on-surface border border-outline rounded-sm hover:bg-surface-hover transition-colors h-[40px] md:h-9 outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50 disabled:cursor-not-allowed"
+        className="flex items-center justify-center gap-2 px-4 bg-surface text-on-surface border border-outline rounded-sm hover:bg-hover-bg transition-colors h-[40px] md:h-9 outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50 disabled:cursor-not-allowed"
         onClick={onExport}
         disabled={isExporting || total === 0}
       >

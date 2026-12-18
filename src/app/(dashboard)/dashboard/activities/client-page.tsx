@@ -161,7 +161,7 @@ export default function ActivitiesPage() {
           <label className="mb-1 block text-xs font-medium opacity-0 select-none">Bỏ lọc</label>
           <button
             onClick={resetFilters}
-            className="flex h-[42px] w-full items-center justify-center gap-2 rounded-sm border border-outline bg-surface px-4 text-sm font-medium text-muted hover:bg-surface-hover hover:text-foreground md:w-auto transition-colors"
+            className="flex h-[42px] w-full items-center justify-center gap-2 rounded-sm border border-outline bg-surface px-4 text-sm font-medium text-muted hover:bg-hover-bg hover:text-foreground md:w-auto transition-colors"
           >
             <FilterX className="h-4 w-4" />
             <span className="md:hidden lg:inline">Xóa</span>

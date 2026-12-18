@@ -239,7 +239,7 @@ export function SacramentForm({ type, id, initialData, initialParishioner, readO
               router.push('/dashboard/sacraments');
             }
           }}
-          className="w-full sm:w-auto px-6 py-3 text-sm font-bold text-primary hover:bg-surface-hover rounded-sm transition-colors border border-primary sm:border-transparent focus-visible:border-outline order-2 sm:order-1"
+          className="w-full sm:w-auto px-6 py-3 text-sm font-bold text-primary hover:bg-hover-bg rounded-sm transition-colors border border-primary sm:border-transparent focus-visible:border-outline order-2 sm:order-1"
         >
           Hủy bỏ
         </button>

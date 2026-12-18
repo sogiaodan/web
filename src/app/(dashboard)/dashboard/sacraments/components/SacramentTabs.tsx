@@ -30,7 +30,7 @@ export function SacramentTabs({ activeTab, onTabChange }: SacramentTabsProps) {
                 'whitespace-nowrap px-4 py-3 min-h-[48px] text-sm font-medium transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset',
                 isActive
                   ? 'text-primary border-b-2 border-primary z-10'
-                  : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-hover border-b-2 border-transparent'
+                  : 'text-on-surface-variant hover:text-on-surface hover:bg-hover-bg border-b-2 border-transparent'
               )}
             >
               {tab.label}
