@@ -107,7 +107,7 @@ export function ResetPasswordForm() {
         <p className="mb-4 text-sm text-outline-variant font-sans px-2">Vui lòng yêu cầu liên kết thiết lập lại mật khẩu mới.</p>
         <Link
           href="/forgot-password"
-          className="flex items-center gap-2 rounded bg-surface-container-low px-4 py-2 text-sm font-medium border border-outline-variant transition-colors hover:bg-surface-container-highest"
+          className="flex items-center gap-2 rounded bg-surface-container-low px-4 py-2 text-sm font-medium border border-outline-variant transition-colors hover:bg-surface-container"
         >
           <ArrowLeft className="h-4 w-4" /> Yêu cầu mặt khẩu mới
         </Link>

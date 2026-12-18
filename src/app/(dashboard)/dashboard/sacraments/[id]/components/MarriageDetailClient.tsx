@@ -39,7 +39,7 @@ export function MarriageDetailClient({ id }: { id: string }) {
     book_no: marriage.book_no || '',
     page_no: marriage.page_no || '',
     registry_number: marriage.registry_number || '',
-    note: '',
+    note: marriage.note || '',
     is_mixed_religion: marriage.is_mixed_religion || false,
   };
 

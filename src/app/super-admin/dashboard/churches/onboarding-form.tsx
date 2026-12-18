@@ -15,6 +15,7 @@ const onboardingSchema = z.object({
   name: z.string().min(2, 'Tên giáo xứ phải ít nhất 2 ký tự'),
   schema_name: z.string()
     .min(3, 'Schema name phải ít nhất 3 ký tự')
+    .max(63, 'Schema name tối đa 63 ký tự')
     .regex(/^church_[a-z0-9_]+$/, 'Phải bắt đầu bằng church_ và chỉ chứa chữ thường, số, dấu gạch dưới'),
   admin_name: z.string().min(2, 'Tên quản trị viên phải ít nhất 2 ký tự'),
   admin_email: z.string().email('Email không hợp lệ'),

@@ -296,7 +296,7 @@ export function CertificateForm({
                   type="button"
                   onClick={() => setShowDeleteDialog(false)}
                   disabled={isDeleting}
-                  className="px-4 h-10 border border-outline text-on-surface-variant text-sm font-medium rounded-sm hover:bg-surface-hover transition-colors disabled:opacity-50"
+                  className="px-4 h-10 border border-outline text-on-surface-variant text-sm font-medium rounded-sm hover:bg-hover-bg transition-colors disabled:opacity-50"
                 >
                   Hủy
                 </button>
@@ -594,7 +594,7 @@ export function CertificateForm({
                 type="button"
                 onClick={() => setShowDeleteDialog(false)}
                 disabled={isDeleting}
-                className="px-4 h-10 border border-outline text-on-surface-variant text-sm font-medium rounded-sm hover:bg-surface-hover transition-colors disabled:opacity-50"
+                className="px-4 h-10 border border-outline text-on-surface-variant text-sm font-medium rounded-sm hover:bg-hover-bg transition-colors disabled:opacity-50"
               >
                 Hủy
               </button>
@@ -635,7 +635,7 @@ export function CertificateForm({
                 className={`flex-1 py-2.5 px-4 text-sm font-bold border rounded-sm transition-all text-center ${
                   !form.is_outsider
                     ? 'bg-primary border-primary text-white shadow-sm'
-                    : 'bg-surface border-outline text-on-surface-variant hover:bg-surface-hover'
+                    : 'bg-surface border-outline text-on-surface-variant hover:bg-hover-bg'
                 } ${disabled ? 'opacity-70 cursor-not-allowed' : ''}`}
               >
                 Giáo dân trong xứ
@@ -650,7 +650,7 @@ export function CertificateForm({
                 className={`flex-1 py-2.5 px-4 text-sm font-bold border rounded-sm transition-all text-center ${
                   form.is_outsider
                     ? 'bg-primary border-primary text-white shadow-sm'
-                    : 'bg-surface border-outline text-on-surface-variant hover:bg-surface-hover'
+                    : 'bg-surface border-outline text-on-surface-variant hover:bg-hover-bg'
                 } ${disabled ? 'opacity-70 cursor-not-allowed' : ''}`}
               >
                 Người ngoài xứ
@@ -941,7 +941,7 @@ export function CertificateForm({
                       }
                     }}
                     disabled={isSubmitting}
-                    className="w-full md:w-auto flex items-center justify-center gap-2 px-6 h-12 border border-outline text-on-surface-variant text-sm font-medium rounded-sm hover:bg-surface-hover transition-colors disabled:opacity-50 outline-none"
+                    className="w-full md:w-auto flex items-center justify-center gap-2 px-6 h-12 border border-outline text-on-surface-variant text-sm font-medium rounded-sm hover:bg-hover-bg transition-colors disabled:opacity-50 outline-none"
                   >
                     <X className="h-4 w-4" />
                     Hủy

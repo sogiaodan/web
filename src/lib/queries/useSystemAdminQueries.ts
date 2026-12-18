@@ -91,10 +91,13 @@ export function useOnboardChurchMutation() {
   const queryClient = useQueryClient();
   return useMutation<ChurchOnboardingResponse, Error, ChurchOnboardingRequest>({
     mutationFn: (data) => systemAdminApi.createChurch(data),
-    onSuccess: () => {
+    onSuccess: (res) => {
       queryClient.invalidateQueries({ queryKey: systemAdminKeys.churches() });
       queryClient.invalidateQueries({ queryKey: systemAdminKeys.stats() });
       toast.success('Khởi tạo giáo xứ thành công!');
+      if (res?.email_sent === false) {
+        toast.warning('Không gửi được email thông tin tài khoản. Hãy gửi mật khẩu cho quản trị giáo xứ theo cách khác.', { duration: 10000 });
+      }
     },
     onError: (error: unknown) => {
       const apiErr = error as { status?: number; message?: string };

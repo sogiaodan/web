@@ -24,7 +24,7 @@ export default function LoginPage() {
              <div className="absolute h-full w-full animate-spin rounded-full border-4 border-primary/20 border-t-primary" />
              <div className="h-2 w-2 animate-pulse rounded-full bg-primary" />
           </div>
-          <p className="text-sm font-medium text-muted-foreground animate-pulse font-display text-center">
+          <p className="text-sm font-medium text-on-surface-variant animate-pulse font-display text-center">
             Đang kiểm tra thông tin...
           </p>
         </div>

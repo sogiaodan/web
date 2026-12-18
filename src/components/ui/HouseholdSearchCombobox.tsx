@@ -131,7 +131,7 @@ export function HouseholdSearchCombobox({
               title="Xóa lựa chọn"
               type="button"
               onClick={handleClear}
-              className="p-1 rounded hover:bg-surface-hover text-on-surface-variant hover:text-on-surface transition-colors"
+              className="p-1 rounded hover:bg-hover-bg text-on-surface-variant hover:text-on-surface transition-colors"
             >
               <X className="h-4 w-4" />
             </button>

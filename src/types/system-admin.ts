@@ -21,6 +21,8 @@ export interface ChurchOnboardingResponse {
     schema_name: string;
   };
   admin_email: string;
+  /** false when the credentials email to the parish admin could not be sent */
+  email_sent?: boolean;
 }
 
 export interface SystemAdminLoginResponse {

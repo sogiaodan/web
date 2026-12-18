@@ -186,7 +186,7 @@ export function ParishionerSearchCombobox({
                   <button
                     type="button"
                     onClick={() => handleSelect(person)}
-                    className="w-full text-left px-4 py-2 hover:bg-surface-hover transition-colors flex flex-col focus-visible:bg-surface-hover focus-visible:outline-none"
+                    className="w-full text-left px-4 py-2 hover:bg-hover-bg transition-colors flex flex-col focus-visible:bg-hover-bg focus-visible:outline-none"
                   >
                     <span className="font-display font-medium text-on-surface">
                       {formatName(person)}

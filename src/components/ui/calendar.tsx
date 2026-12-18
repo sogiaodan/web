@@ -43,8 +43,8 @@ function Calendar({
         caption_label: "text-sm font-medium hidden",
         dropdowns: "flex gap-1 items-center justify-center",
         dropdown: "relative",
-        months_dropdown: "appearance-none bg-surface border border-outline rounded px-2 py-1 text-sm font-medium cursor-pointer hover:bg-surface-hover focus:outline-none focus:ring-2 focus:ring-primary pr-6",
-        years_dropdown: "appearance-none bg-surface border border-outline rounded px-2 py-1 text-sm font-medium cursor-pointer hover:bg-surface-hover focus:outline-none focus:ring-2 focus:ring-primary pr-6",
+        months_dropdown: "appearance-none bg-surface border border-outline rounded px-2 py-1 text-sm font-medium cursor-pointer hover:bg-hover-bg focus:outline-none focus:ring-2 focus:ring-primary pr-6",
+        years_dropdown: "appearance-none bg-surface border border-outline rounded px-2 py-1 text-sm font-medium cursor-pointer hover:bg-hover-bg focus:outline-none focus:ring-2 focus:ring-primary pr-6",
         nav: "space-x-1 flex items-center",
         button_previous: cn(
           buttonVariants({ variant: "outline" }),
@@ -56,7 +56,7 @@ function Calendar({
         ),
         month_grid: "w-full border-collapse space-y-1",
         weekdays: "flex",
-        weekday: "text-muted-foreground rounded-md w-8 font-normal text-[0.8rem]",
+        weekday: "text-on-surface-variant rounded-md w-8 font-normal text-[0.8rem]",
         week: "flex w-full mt-2",
         day: "relative p-0 text-center text-sm focus-within:relative focus-within:z-20 [&:has([aria-selected])]:bg-primary/10 [&:has([aria-selected])]:rounded-md",
         // Key fix: remove text-on-surface so the `selected` class can control text color
@@ -64,7 +64,7 @@ function Calendar({
           "inline-flex items-center justify-center rounded-sm text-sm transition-colors",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
           "disabled:pointer-events-none disabled:opacity-50",
-          "hover:bg-surface-hover",
+          "hover:bg-hover-bg",
           "h-8 w-8 p-0 font-normal"
         ),
         selected: "!bg-primary !text-white hover:!bg-primary hover:!text-white rounded-md",

@@ -72,7 +72,7 @@ export function CoupleCards({ household }: { household: Household }) {
           
           <div className="flex-1 min-w-0">
             <div className="flex flex-wrap items-center gap-2 mb-1">
-              <span className="text-[10px] font-bold text-primary uppercase tracking-widest bg-primary-container px-2 py-0.5 rounded-sm inline-block">
+              <span className="text-[10px] font-bold text-primary uppercase tracking-widest bg-primary/10 px-2 py-0.5 rounded-sm inline-block">
                 {headRoleLabel}
               </span>
               <MaritalStatusBadge status={head?.marital_status} />
