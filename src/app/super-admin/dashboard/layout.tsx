@@ -35,7 +35,7 @@ export default function SystemAdminDashboardLayout({
     return (
       <div className="flex min-h-screen items-center justify-center bg-vellum">
         <div className="text-center space-y-4 p-8">
-          <p className="text-sm text-muted-foreground font-serif italic">
+          <p className="text-sm text-on-surface-variant font-serif italic">
             Phiên đăng nhập không hợp lệ hoặc đã hết hạn.
           </p>
           <button

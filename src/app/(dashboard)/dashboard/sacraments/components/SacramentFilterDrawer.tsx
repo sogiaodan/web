@@ -82,7 +82,7 @@ export function SacramentFilterDrawer() {
         type="button"
         onClick={() => setIsOpen(true)}
         className={`flex items-center justify-center gap-2 px-4 h-[40px] md:h-9 border rounded-sm transition-all focus-visible:ring-2 focus-visible:ring-primary ${
-          hasActiveFilters ? 'border-primary text-primary bg-primary/5' : 'bg-surface text-on-surface border-outline hover:bg-surface-hover'
+          hasActiveFilters ? 'border-primary text-primary bg-primary/5' : 'bg-surface text-on-surface border-outline hover:bg-hover-bg'
         }`}
       >
         <span className="material-symbols-outlined text-sm">filter_list</span>
@@ -121,7 +121,7 @@ export function SacramentFilterDrawer() {
           </div>
           <button
             onClick={() => setIsOpen(false)}
-            className="w-9 h-9 flex items-center justify-center rounded hover:bg-surface-hover text-on-surface-variant hover:text-on-surface transition-colors focus-visible:ring-2 focus-visible:ring-primary"
+            className="w-9 h-9 flex items-center justify-center rounded hover:bg-hover-bg text-on-surface-variant hover:text-on-surface transition-colors focus-visible:ring-2 focus-visible:ring-primary"
             aria-label="Đóng"
           >
             <span className="material-symbols-outlined">close</span>
@@ -157,7 +157,7 @@ export function SacramentFilterDrawer() {
           <div className="flex items-center gap-3">
             <button
               onClick={handleClear}
-              className="flex-1 h-12 border border-outline text-on-surface-variant text-sm font-medium rounded hover:bg-surface-hover hover:border-on-surface-variant transition-all active:scale-95 focus-visible:ring-2 focus-visible:ring-primary"
+              className="flex-1 h-12 border border-outline text-on-surface-variant text-sm font-medium rounded hover:bg-hover-bg hover:border-on-surface-variant transition-all active:scale-95 focus-visible:ring-2 focus-visible:ring-primary"
             >
               Xóa bộ lọc
             </button>

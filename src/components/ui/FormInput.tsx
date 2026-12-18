@@ -67,7 +67,7 @@ export const FormInput = forwardRef<HTMLInputElement, FormInputProps>(
             {error}
           </p>
         ) : helperText ? (
-          <p className="mt-1 font-sans text-[11px] text-muted-foreground italic">
+          <p className="mt-1 font-sans text-[11px] text-on-surface-variant italic">
             {helperText}
           </p>
         ) : null}

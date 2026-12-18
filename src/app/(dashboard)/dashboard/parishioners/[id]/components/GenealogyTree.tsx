@@ -179,7 +179,7 @@ export function GenealogyTree({ genealogy, father, mother, currentName, christia
   const byGen = (gen: number) => genealogy.filter((n) => (n.rel_gen ?? 0) === gen);
 
   const grandparents = byGen(-2);
-  const parentsFromGenealogy = byGen(-1).concat(byGen(0)); 
+  const parentsFromGenealogy = byGen(-1);
   const children = byGen(1);
   const grandchildren = byGen(2);
 

@@ -4,7 +4,7 @@ export function SacramentInfoCards() {
   return (
     <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-8">
       <div className="bg-surface border border-outline p-5 rounded-sm flex items-start gap-4">
-        <div className="bg-surface-hover p-2.5 rounded text-primary shrink-0">
+        <div className="bg-hover-bg p-2.5 rounded text-primary shrink-0">
           <ClipboardList className="h-6 w-6" />
         </div>
         <div>

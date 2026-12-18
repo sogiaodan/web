@@ -32,7 +32,7 @@ function ActionButton({ id }: { id: string }) {
   return (
     <Link
       href={`/dashboard/catechism/${id}`}
-      className="p-3 min-h-[48px] min-w-[48px] flex items-center justify-center rounded hover:bg-surface-hover text-on-surface-variant hover:text-on-surface transition-colors focus-visible:ring-2 focus-visible:ring-primary outline-none"
+      className="p-3 min-h-[48px] min-w-[48px] flex items-center justify-center rounded hover:bg-hover-bg text-on-surface-variant hover:text-on-surface transition-colors focus-visible:ring-2 focus-visible:ring-primary outline-none"
       aria-label="Xem chi tiết"
       title="Xem chi tiết"
     >
@@ -122,7 +122,7 @@ export function CertificateTable({
                 type="button"
                 onClick={() => setDeleteDialogOpen(false)}
                 disabled={isDeleting}
-                className="px-4 h-10 border border-outline text-on-surface-variant text-sm font-medium rounded-sm hover:bg-surface-hover transition-colors disabled:opacity-50"
+                className="px-4 h-10 border border-outline text-on-surface-variant text-sm font-medium rounded-sm hover:bg-hover-bg transition-colors disabled:opacity-50"
               >
                 Hủy
               </button>
@@ -162,7 +162,7 @@ export function CertificateTable({
                 ? `${item.outsider_christian_name ? item.outsider_christian_name + ' ' : ''}${item.outsider_name || ''}`.trim()
                 : `${item.parishioner?.christian_name ? item.parishioner.christian_name + ' ' : ''}${item.parishioner?.full_name || ''}`.trim();
               return (
-                <tr key={item.id} className="hover:bg-surface-hover transition-colors group">
+                <tr key={item.id} className="hover:bg-hover-bg transition-colors group">
                   <td className="px-4 py-4 text-sm text-on-surface-variant text-center">{stt.toString().padStart(2, '0')}</td>
                   <td className="px-4 py-4 max-w-[200px]">
                     <Link

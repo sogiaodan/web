@@ -5,14 +5,29 @@ import { FormInput } from '@/components/ui/FormInput';
 import { SettingsAccountsAPI, Account } from '@/lib/api/settings';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
 
-/** Generate a simple random temporary password: e.g. "Parish#7392" */
+const TEMP_WORDS = ['Giaoxu', 'Thanhca', 'Hoabinh', 'Anlanh', 'Tinyeu', 'Phucam', 'Niemvui', 'Hyvong'];
+const TEMP_SYMBOLS = ['@', '#', '!', '*'];
+// No 0/O, 1/l/I: the password is often read out or copied by hand.
+const TEMP_LETTERS = 'abcdefghjkmnpqrstuvwxyz';
+
+/** Uniform random integer in [0, max) from the browser CSPRNG. */
+function randomBelow(max: number): number {
+  const buf = new Uint32Array(1);
+  const limit = Math.floor(0x1_0000_0000 / max) * max; // reject the biased tail
+  do crypto.getRandomValues(buf); while (buf[0] >= limit);
+  return buf[0] % max;
+}
+
+/**
+ * Temporary password, e.g. "Hoabinh#4827km": word, symbol, 4 digits, 2 letters.
+ * Same format as the API's re-invite (api src/modules/settings/temp-password.ts).
+ */
 function generateTempPassword(): string {
-  const prefixes = ['Parish', 'Admin', 'Giaoxu', 'Sacred', 'Vellum'];
-  const prefix = prefixes[Math.floor(Math.random() * prefixes.length)];
-  const num = Math.floor(1000 + Math.random() * 9000); // always 4 digits
-  const specials = ['@', '#', '!', '*'];
-  const special = specials[Math.floor(Math.random() * specials.length)];
-  return `${prefix}${special}${num}`;
+  const word = TEMP_WORDS[randomBelow(TEMP_WORDS.length)];
+  const symbol = TEMP_SYMBOLS[randomBelow(TEMP_SYMBOLS.length)];
+  const digits = String(randomBelow(10_000)).padStart(4, '0');
+  const letters = TEMP_LETTERS[randomBelow(TEMP_LETTERS.length)] + TEMP_LETTERS[randomBelow(TEMP_LETTERS.length)];
+  return `${word}${symbol}${digits}${letters}`;
 }
 
 export function CreateUserDialog({ isOpen, onClose, onSuccess }: { isOpen: boolean; onClose: () => void; onSuccess: () => void }) {

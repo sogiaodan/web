@@ -15,8 +15,7 @@ import { DatePicker } from '@/components/dashboard/shared/DatePicker';
 const marriageSchema = z.object({
   husband_id: z.string().min(1, 'Vui lòng chọn Chú rể'),
   wife_id: z.string().min(1, 'Vui lòng chọn Cô dâu'),
-  marriage_date: z.string().optional().refine((val) => {
-    if (!val) return true;
+  marriage_date: z.string().min(1, 'Vui lòng chọn ngày cử hành').refine((val) => {
     return new Date(val).getTime() <= new Date().getTime();
   }, 'Ngày hôn phối không được lớn hơn ngày hiện tại'),
   place: z.string().optional(),
@@ -107,11 +106,12 @@ export function MarriageForm({ id, initialData, initialHusband, initialWife, rea
       if (!payload.minister_id) delete payload.minister_id;
       if (!payload.witness_1_name) delete payload.witness_1_name;
       if (!payload.witness_2_name) delete payload.witness_2_name;
-      if (!payload.marriage_date) delete payload.marriage_date;
 
       if (isEdit) {
+        // Spouses, household creation and mixed religion are fixed after creation:
+        // the update endpoint rejects these fields.
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
-        const { husband_id, wife_id, create_household, ...updateData } = payload;
+        const { husband_id, wife_id, create_household, is_mixed_religion, non_catholic_party, ...updateData } = payload;
         await updateMutation.mutateAsync(updateData);
       } else {
         await createMutation.mutateAsync(payload);
@@ -248,6 +248,7 @@ export function MarriageForm({ id, initialData, initialHusband, initialWife, rea
               render={({ field }) => (
                 <DatePicker
                   label="Ngày Cử hành"
+                  required
                   value={field.value}
                   onChange={field.onChange}
                   error={errors.marriage_date?.message}
@@ -414,7 +415,7 @@ export function MarriageForm({ id, initialData, initialHusband, initialWife, rea
         <button
           type="button"
           onClick={() => router.push('/dashboard/sacraments?type=MARRIAGE')}
-          className="w-full sm:w-auto px-6 py-3 text-sm font-bold text-primary hover:bg-surface-hover rounded-sm transition-colors border border-primary sm:border-transparent focus-visible:border-outline order-2 sm:order-1"
+          className="w-full sm:w-auto px-6 py-3 text-sm font-bold text-primary hover:bg-hover-bg rounded-sm transition-colors border border-primary sm:border-transparent focus-visible:border-outline order-2 sm:order-1"
         >
           Hủy bỏ
         </button>

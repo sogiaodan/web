@@ -45,7 +45,7 @@ Source of truth: `src/app/globals.css` (`@theme inline` and `:root`); there is n
 - Light theme only, background `bg-vellum` (#FDFBF7), primary `text-primary`/`bg-primary` (#8B2635), text `text-on-surface` (#1C1917) / `text-on-surface-variant`, borders `border-outline` / `border-outline-variant`, surfaces `bg-surface`, `bg-surface-container(-low)`, hover `bg-hover-bg`, plus `error`, `success`, `secondary`.
 - Fonts: `font-display` / `font-serif` (Lora) for headings, `font-sans` / `font-body` (Work Sans) for UI.
 - Corners 2–4 px (`rounded-sm`, `rounded-md`), pills excepted; light shadows, tonal layering instead of heavy borders.
-- Use token classes, not hex values. These classes are **not defined** and silently do nothing: `bg-surface-hover`, `surface-container-highest`, `primary-container`, `muted-foreground`.
+- Use token classes, not hex values. A class built from a token that does not exist (e.g. `bg-surface-hover`, `muted-foreground`) silently does nothing: check `globals.css` first.
 - Icons: Material Symbols (`<span className="material-symbols-outlined">`) or `lucide-react`; match what the surrounding screen uses.
 - The product name shown to users is "Sổ Giáo Dân".
 

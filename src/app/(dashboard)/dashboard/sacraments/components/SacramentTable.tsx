@@ -75,7 +75,7 @@ export function SacramentTable({ items, type, page, limit, total }: SacramentTab
             {items.map((item, index) => {
               const stt = (page - 1) * limit + index + 1;
               return (
-                <tr key={item.id} className="hover:bg-surface-hover transition-colors group">
+                <tr key={item.id} className="hover:bg-hover-bg transition-colors group">
                   <td className="px-4 py-4 text-sm text-on-surface-variant text-center">{stt}</td>
                   <td className="px-4 py-4">
                     <Link href={`/dashboard/sacraments/${item.id}`} className="block outline-none focus-visible:ring-2 focus-visible:ring-primary rounded">
