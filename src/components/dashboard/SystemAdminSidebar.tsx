@@ -10,6 +10,7 @@ import {
   ScrollText,
   Bell,
   HardDrive,
+  CalendarClock,
   X,
   LogOut,
 } from 'lucide-react';
@@ -24,6 +25,7 @@ const ADMIN_NAV_ITEMS = [
   { href: ADMIN_PATHS.auditLogs,        label: 'Nhật ký hệ thống',   icon: ScrollText },
   { href: ADMIN_PATHS.notifications,     label: 'Thông báo',           icon: Bell },
   { href: ADMIN_PATHS.storage,           label: 'Dung lượng & dữ liệu', icon: HardDrive },
+  { href: ADMIN_PATHS.infrastructure,    label: 'Hạ tầng & gia hạn',  icon: CalendarClock },
 ];
 
 interface SystemAdminSidebarProps {
