@@ -19,6 +19,8 @@ import {
   AuditLogQuery,
   AuditLogListResponse,
   StorageOverview,
+  InfraOverview,
+  InfraExpiryKey,
 } from '../types/system-admin';
 import { reportApiFailure } from './report-api-failure';
 
@@ -189,6 +191,19 @@ export const systemAdminApi = {
 
   getStorageOverview: async (refresh = false): Promise<StorageOverview> => {
     return apiFetch<StorageOverview>(`/storage${refresh ? '?refresh=1' : ''}`);
+  },
+
+  // ─── Infrastructure ──────────────────────────────────────────────────────
+
+  getInfrastructure: async (): Promise<InfraOverview> => {
+    return apiFetch<InfraOverview>('/infrastructure');
+  },
+
+  updateInfraExpiry: async (key: InfraExpiryKey, expiresAt: string): Promise<InfraOverview> => {
+    return apiFetch<InfraOverview>(`/infrastructure/${key}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ expires_at: expiresAt }),
+    });
   },
 
 };

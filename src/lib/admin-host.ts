@@ -46,6 +46,7 @@ export const ADMIN_PATHS = {
   auditLogs: '/audit-logs',
   notifications: '/notifications',
   storage: '/storage',
+  infrastructure: '/infrastructure',
 } as const;
 
 /** Strip the port from a Host header / hostname. */
