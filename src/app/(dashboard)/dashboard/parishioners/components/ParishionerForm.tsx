@@ -9,6 +9,9 @@ import { SaintNameSelect } from '@/components/dashboard/shared/SaintNameSelect';
 import { FieldLabel, FieldError, SectionHeader, getInputCls } from '@/components/dashboard/shared/FormPrimitives';
 import { GenderSelect } from '@/components/dashboard/shared/GenderSelect';
 import { DatePicker } from '@/components/dashboard/shared/DatePicker';
+import Link from 'next/link';
+import { apiFetch } from '@/lib/api-client';
+import { formatDate } from '@/lib/utils';
 // ─── Typeahead Lookup ─────────────────────────────────────────────────────────
 
 interface TypeaheadResult {
@@ -94,6 +97,9 @@ function TypeaheadInput<T>({
 
   const handleChange = (v: string) => {
     onDisplayTextChange(v);
+    // Editing the text after a pick must not keep the old link (the field
+    // would show one person while the record links another).
+    if (value) onClear();
     if (!v) {
       onClear();
       setResults([]);
@@ -114,6 +120,15 @@ function TypeaheadInput<T>({
           type="text"
           value={displayText}
           onChange={(e) => handleChange(e.target.value)}
+          onKeyDown={(e) => {
+            // Enter picks the first result instead of submitting the whole form.
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              if (open && !loading && results.length > 0) {
+                onSelect(results[0]); onDisplayTextChange(results[0].label); setOpen(false);
+              }
+            }
+          }}
           placeholder={placeholder}
           disabled={disabled}
           className={`${getInputCls(disabled, !!error)} pl-10 pr-10`}
@@ -166,7 +181,7 @@ interface FormData {
   christian_name: string;
   full_name: string;
   nick_name: string;
-  gender: ParishionerGender;
+  gender: ParishionerGender | '';
   birth_date: string;
   father_id: string;
   mother_id: string;
@@ -184,7 +199,20 @@ interface FormErrors {
   full_name?: string;
   gender?: string;
   birth_date?: string;
+  father_id?: string;
+  mother_id?: string;
+  household_id?: string;
 }
+
+interface DuplicateMatch {
+  id: string;
+  christian_name: string | null;
+  full_name: string;
+  birth_date: string | null;
+}
+
+const normalizeName = (v: string) =>
+  v.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'd').toLowerCase().replace(/\s+/g, ' ').trim();
 
 // ─── Main Component ───────────────────────────────────────────────────────────
 
@@ -207,7 +235,8 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
     christian_name: initialData?.christian_name ?? '',
     full_name: initialData?.full_name ?? '',
     nick_name: initialData?.nick_name ?? '',
-    gender: initialData?.gender ?? 'MALE',
+    // No default: a skipped choice must not silently save a woman as Nam.
+    gender: initialData?.gender ?? '',
     birth_date: initialData?.birth_date ? initialData.birth_date.split('T')[0] : '',
     father_id: initialData?.father?.id ?? '',
     mother_id: initialData?.mother?.id ?? '',
@@ -235,6 +264,8 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
     initialData?.household?.household_code ?? ''
   );
 
+  const [duplicates, setDuplicates] = useState<DuplicateMatch[] | null>(null);
+
   const set = (key: keyof FormData, value: FormData[keyof FormData]) =>
     setFormData((p) => ({ ...p, [key]: value }));
 
@@ -247,24 +278,52 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
     if (!formData.full_name.trim()) newErrors.full_name = 'Họ và tên là bắt buộc';
     if (!formData.gender) newErrors.gender = 'Vui lòng chọn giới tính';
     if (!formData.birth_date) newErrors.birth_date = 'Ngày sinh là bắt buộc';
+    // Text typed without picking a suggestion links nobody: say so instead of dropping it.
+    if (fatherText.trim() && !formData.father_id) newErrors.father_id = 'Chưa chọn giáo dân từ danh sách gợi ý';
+    if (motherText.trim() && !formData.mother_id) newErrors.mother_id = 'Chưa chọn giáo dân từ danh sách gợi ý';
+    if (householdText.trim() && !formData.household_id) newErrors.household_id = 'Chưa chọn hộ giáo từ danh sách gợi ý';
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
 
   // ── Submit ────────────────────────────────────────────────────────────────
-  const handleSubmit = async (e: React.FormEvent) => {
+  // Same name and birth date already in the parish: show them before creating.
+  const findDuplicates = async (): Promise<DuplicateMatch[]> => {
+    try {
+      const found = await apiFetch<DuplicateMatch[]>(
+        `/api/v1/parishioners/search?q=${encodeURIComponent(formData.full_name.trim())}&limit=20`,
+      );
+      const name = normalizeName(formData.full_name);
+      return (found || []).filter((p) =>
+        normalizeName(p.full_name) === name && (p.birth_date || '').slice(0, 10) === formData.birth_date,
+      );
+    } catch {
+      return []; // the check is a help, not a gate: never block saving on it
+    }
+  };
+
+  const handleSubmit = async (e: React.SyntheticEvent, confirmedDuplicate = false) => {
     e.preventDefault();
     if (!validate()) {
       toast.error('Vui lòng kiểm tra lại thông tin');
       return;
     }
 
+    if (!isEdit && !confirmedDuplicate) {
+      const matches = await findDuplicates();
+      if (matches.length > 0) {
+        setDuplicates(matches);
+        return;
+      }
+    }
+    setDuplicates(null);
+
     try {
       const payload = {
         christian_name: formData.christian_name || undefined,
         full_name: formData.full_name,
         nick_name: formData.nick_name || undefined,
-        gender: formData.gender,
+        gender: formData.gender as ParishionerGender,
         birth_date: formData.birth_date || undefined,
         father_id: formData.father_id || undefined,
         mother_id: formData.mother_id || undefined,
@@ -368,6 +427,15 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
             subtitle="Tên Thánh, họ tên, ngày sinh và giới tính"
           />
 
+          <GenderSelect
+            value={formData.gender}
+            onChange={(g) => { set('gender', g); if (errors.gender) setErrors(p => ({ ...p, gender: undefined })); }}
+            disabled={isSubmitting}
+            required
+            error={errors.gender}
+            className="mb-6"
+          />
+
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {!formData.is_non_catholic && (
               <SaintNameSelect
@@ -405,6 +473,7 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
                 value={formData.nick_name}
                 onChange={(e) => set('nick_name', e.target.value)}
                 placeholder="Tên hay gọi (nếu có)"
+                disabled={isSubmitting}
                 className={getInputCls(isSubmitting)}
               />
             </div>
@@ -434,7 +503,7 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
                   disabled={isSubmitting}
                   className={`${getInputCls(isSubmitting)} appearance-none pr-10`}
                 >
-                  <option value="RESIDING">Đang sinh hoạt</option>
+                  <option value="RESIDING">Đang cư trú</option>
                   <option value="ABSENT">Vắng mặt</option>
                   <option value="MOVED">Chuyển xứ</option>
                   <option value="DECEASED">Đã qua đời</option>
@@ -507,15 +576,6 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
             )}
           </div>
 
-          <GenderSelect
-            value={formData.gender}
-            onChange={(g) => { set('gender', g); if (errors.gender) setErrors(p => ({ ...p, gender: undefined })); }}
-            disabled={isSubmitting}
-            required
-            error={errors.gender}
-            className="mt-6"
-          />
-
           {/* Non-Catholic checkbox */}
           <div className="mt-4">
             <label className="flex items-center gap-3 cursor-pointer group w-fit">
@@ -560,7 +620,8 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
               value={formData.father_id}
               displayText={fatherText}
               onDisplayTextChange={setFatherText}
-              onSelect={(item) => set('father_id', item.id)}
+              onSelect={(item) => { set('father_id', item.id); setErrors(p => ({ ...p, father_id: undefined })); }}
+              error={errors.father_id}
               onClear={() => handleClearParent('FATHER')}
               fetchUrl={parishionerFetchUrl}
               mapResult={mapParishioner}
@@ -575,7 +636,8 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
               value={formData.mother_id}
               displayText={motherText}
               onDisplayTextChange={setMotherText}
-              onSelect={(item) => set('mother_id', item.id)}
+              onSelect={(item) => { set('mother_id', item.id); setErrors(p => ({ ...p, mother_id: undefined })); }}
+              error={errors.mother_id}
               onClear={() => handleClearParent('MOTHER')}
               fetchUrl={parishionerFetchUrl}
               mapResult={mapParishioner}
@@ -592,7 +654,8 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
               value={formData.household_id}
               displayText={householdText}
               onDisplayTextChange={setHouseholdText}
-              onSelect={(item) => set('household_id', item.id)}
+              onSelect={(item) => { set('household_id', item.id); setErrors(p => ({ ...p, household_id: undefined })); }}
+              error={errors.household_id}
               onClear={() => set('household_id', '')}
               fetchUrl={householdFetchUrl}
               mapResult={mapHousehold}
@@ -658,6 +721,44 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
             Thông tin Bí tích có thể được cập nhật riêng sau khi tạo hồ sơ.
           </p>
         </div>
+
+        {/* ── Possible duplicate ────────────────────────────────────────────── */}
+        {duplicates && duplicates.length > 0 && (
+          <div role="alert" className="rounded-sm border border-secondary/20 bg-secondary-container p-4 text-sm text-secondary">
+            <p className="flex items-center gap-2 font-semibold">
+              <span className="material-symbols-outlined text-lg leading-none" aria-hidden="true">warning</span>
+              Đã có {duplicates.length} giáo dân trùng họ tên và ngày sinh
+            </p>
+            <ul className="mt-2 space-y-1 pl-7">
+              {duplicates.map((d) => (
+                <li key={d.id}>
+                  <Link href={`/dashboard/parishioners/${d.id}`} target="_blank" className="font-semibold underline">
+                    {[d.christian_name, d.full_name].filter(Boolean).join(' ')}
+                  </Link>
+                  {d.birth_date ? `, sinh ngày ${formatDate(d.birth_date)}` : ''}
+                </li>
+              ))}
+            </ul>
+            <p className="mt-2 pl-7">Kiểm tra lại để tránh nhập một người hai lần. Nếu đây là người khác, bạn vẫn có thể lưu.</p>
+            <div className="mt-3 flex flex-col gap-2 pl-7 sm:flex-row">
+              <button
+                type="button"
+                onClick={(e) => handleSubmit(e, true)}
+                disabled={isSubmitting}
+                className="min-h-[44px] px-4 rounded-sm border border-secondary/40 bg-surface font-semibold text-secondary hover:bg-secondary-container transition-colors disabled:opacity-50"
+              >
+                Vẫn lưu giáo dân mới
+              </button>
+              <button
+                type="button"
+                onClick={() => setDuplicates(null)}
+                className="min-h-[44px] px-4 rounded-sm font-semibold text-secondary hover:underline"
+              >
+                Đóng
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* ── Actions ───────────────────────────────────────────────────────── */}
         <div className="flex flex-col-reverse sm:flex-row items-center justify-end gap-3 pt-2">

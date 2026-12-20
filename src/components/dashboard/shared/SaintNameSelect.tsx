@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { useSaintNamesQuery } from '@/lib/queries/useSaintNamesQuery';
 
 interface SaintNameSelectProps {
@@ -41,12 +41,23 @@ export function SaintNameSelect({
   const saintNames = saintNamesRaw ?? FALLBACK_SAINTS;
 
   const filteredSaints = useMemo(() => {
-    return saintNames.filter((n: { name: string; is_popular: boolean; gender: string }) => {
-      const matchesPopular = showAllSaints || n.is_popular;
+    const list = saintNames.filter((n: { name: string; is_popular: boolean; gender: string }) => {
+      // The chosen name stays listed even when it is not a popular one.
+      const matchesPopular = showAllSaints || n.is_popular || n.name === value;
       const matchesGender = !gender || n.gender === gender;
       return matchesPopular && matchesGender;
     });
-  }, [saintNames, showAllSaints, gender]);
+    return list;
+  }, [saintNames, showAllSaints, gender, value]);
+
+  // A saint of the other gender would stay saved while the select shows
+  // nothing: clear it when the gender changes.
+  useEffect(() => {
+    if (!value || !gender) return;
+    const saint = saintNames.find((n: { name: string; gender: string }) => n.name === value);
+    if (saint && saint.gender !== gender) onChange('');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [gender]);
 
   return (
     <div className={`space-y-1.5 ${className}`}>

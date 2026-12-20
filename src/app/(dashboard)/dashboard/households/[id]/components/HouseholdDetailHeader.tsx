@@ -7,9 +7,13 @@ import { useState, useRef, useEffect } from 'react';
 import { HouseholdEditModal } from './HouseholdEditModal';
 import { SplitHouseholdModal } from './SplitHouseholdModal';
 import { Edit2, MoreVertical } from 'lucide-react';
+import { useAuth } from '@/components/providers/auth-provider';
 
 export function HouseholdDetailHeader({ household }: { household: Household }) {
   const { zones } = useZones();
+  const { user } = useAuth();
+  // The API splits only from a live household, and only ADMIN/EDITOR write.
+  const canSplit = household.household_status === 'ACTIVE' && (user?.role === 'ADMIN' || user?.role === 'EDITOR');
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isSplitModalOpen, setIsSplitModalOpen] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -108,6 +112,9 @@ export function HouseholdDetailHeader({ household }: { household: Household }) {
         
         <div className="relative shrink-0 ml-auto" ref={menuRef}>
           <button 
+            type="button"
+            aria-label="Thao tác khác"
+            aria-expanded={isMenuOpen}
             onClick={() => setIsMenuOpen((o) => !o)}
             className={`flex items-center justify-center p-2 min-h-[48px] min-w-[48px] rounded-full transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${isMenuOpen ? 'bg-hover-bg text-foreground' : 'text-muted hover:bg-hover-bg hover:text-foreground'}`}
           >
@@ -124,14 +131,14 @@ export function HouseholdDetailHeader({ household }: { household: Household }) {
                 <Edit2 className="h-4 w-4 text-muted" />
                 Chỉnh sửa thông tin
               </button>
-              <button
+              {canSplit && <button
                 type="button"
                 onClick={() => { setIsMenuOpen(false); setIsSplitModalOpen(true); }}
                 className="w-full flex items-center gap-3 px-4 py-3 min-h-[48px] text-sm text-foreground hover:bg-hover-bg transition-colors text-left"
               >
                 <span className="material-symbols-outlined text-[16px] text-muted shrink-0">church</span>
                 Tách hộ
-              </button>
+              </button>}
             </div>
           )}
         </div>

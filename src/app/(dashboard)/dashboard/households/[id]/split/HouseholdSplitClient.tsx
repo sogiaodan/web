@@ -10,9 +10,12 @@ import Link from "next/link";
 import { ArrowLeft, Church } from "lucide-react";
 import { useSplitHousehold } from "../../queries/useHouseholdMutations";
 import { DatePicker } from "@/components/dashboard/shared/DatePicker";
+import { useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
+import { ApiError } from "@/lib/api-client";
 
 const splitSchema = z.object({
-  household_code: z.string().min(1, 'Mã hộ là bắt buộc'),
+  household_code: z.string().trim().min(1, 'Mã hộ là bắt buộc'),
   zone_id: z.string().min(1, 'Giáo khu là bắt buộc'),
   address: z.string().optional(),
   pastoral_notes: z.string().optional(),
@@ -33,7 +36,11 @@ export default function HouseholdSplitClient({ id }: { id: string }) {
 
   const child = householdData?.current_members?.find(m => m.id === childId);
 
-  const { register, handleSubmit, control, formState: { errors } } = useForm<SplitFormValues>({
+  const [pendingValues, setPendingValues] = useState<SplitFormValues | null>(null);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const confirmButtonRef = useRef<HTMLButtonElement>(null);
+
+  const { register, handleSubmit, control, setError, formState: { errors } } = useForm<SplitFormValues>({
     resolver: zodResolver(splitSchema),
     values: householdData ? {
       zone_id: householdData.zone_id || '',
@@ -48,21 +55,46 @@ export default function HouseholdSplitClient({ id }: { id: string }) {
     }
   });
 
+  // Splitting cannot be undone: the form only opens a confirmation, which commits.
   const onSubmit = (data: SplitFormValues) => {
-    if (!childId) return;
-    
+    setSubmitError(null);
+    setPendingValues(data);
+  };
+
+  const confirmSplit = () => {
+    if (!childId || !pendingValues) return;
+
+    // Empty optional fields are left out: the API rejects "" for the issue date
+    // (IsISO8601), which made every split without a Ngày cấp sổ fail.
+    const newHousehold = Object.fromEntries(
+      Object.entries(pendingValues).filter(([, v]) => typeof v === 'string' ? v.trim() !== '' : v != null),
+    );
+
     splitMutation.mutate({
-      new_household: {
-        ...data,
-      },
+      new_household: newHousehold,
       head_id: childId,
       member_ids: [childId],
     }, {
       onSuccess: (result) => {
+        setPendingValues(null);
+        toast.success('Đã tách hộ thành công.');
         router.push(`/dashboard/households/${result?.id ?? id}`);
-      }
+      },
+      onError: (err) => {
+        setPendingValues(null);
+        const message = err instanceof Error ? err.message : 'Không thể tách hộ. Vui lòng thử lại.';
+        setSubmitError(message);
+        if (err instanceof ApiError && err.code === 'HOUSEHOLD_CODE_DUPLICATE') {
+          setError('household_code', { message: 'Mã hộ này đã được dùng. Vui lòng chọn mã khác.' }, { shouldFocus: true });
+        }
+        toast.error(message);
+      },
     });
   };
+
+  useEffect(() => {
+    if (pendingValues) confirmButtonRef.current?.focus();
+  }, [pendingValues]);
 
   if (isHouseholdLoading || isZonesLoading) {
     return (
@@ -122,7 +154,10 @@ export default function HouseholdSplitClient({ id }: { id: string }) {
               </div>
               <div>
                 <label className="block text-xs font-bold text-muted mb-1 uppercase tracking-wider">Hộ gốc</label>
-                <div className="text-muted text-sm">{householdData.household_code}</div>
+                <div className="text-foreground text-sm">
+                  {householdData.head ? `Gia đình ${householdData.head.christian_name} ${householdData.head.full_name} ` : ''}
+                  <span className="text-muted">({householdData.household_code})</span>
+                </div>
               </div>
             </div>
           </div>
@@ -139,7 +174,10 @@ export default function HouseholdSplitClient({ id }: { id: string }) {
                   type="text"
                   {...register('household_code')}
                   className={`w-full px-3 py-2 border rounded-sm outline-none transition-colors ${errors.household_code ? 'border-primary ring-1 ring-primary/20' : 'border-outline focus:border-primary/50'}`}
-                  placeholder="VD: TT-26-102"
+                  placeholder="Ví dụ: HG-001"
+                  autoCapitalize="characters"
+                  autoCorrect="off"
+                  spellCheck={false}
                 />
                 {errors.household_code && <p className="text-primary text-xs mt-1">{errors.household_code.message}</p>}
               </div>
@@ -187,6 +225,7 @@ export default function HouseholdSplitClient({ id }: { id: string }) {
                     <DatePicker
                       value={field.value}
                       onChange={field.onChange}
+                      max={new Date().toLocaleDateString('en-CA')}
                     />
                   )}
                 />
@@ -204,6 +243,13 @@ export default function HouseholdSplitClient({ id }: { id: string }) {
             </div>
           </div>
 
+          {submitError && (
+            <div role="alert" className="flex items-start gap-2 rounded-sm border border-error/30 bg-error-bg px-4 py-3 text-sm text-error">
+              <span className="material-symbols-outlined text-lg leading-none" aria-hidden="true">error</span>
+              <span>{submitError}</span>
+            </div>
+          )}
+
           <div className="flex justify-end gap-3 pt-6 border-t border-outline">
             <Link 
               href={`/dashboard/households/${id}`}
@@ -216,12 +262,59 @@ export default function HouseholdSplitClient({ id }: { id: string }) {
               disabled={splitMutation.isPending}
               className="px-6 py-2.5 rounded-sm bg-primary text-white font-semibold hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
             >
-              {splitMutation.isPending && <span className="w-4 h-4 rounded-full border-2 border-white border-t-transparent animate-spin" />}
               Tiến hành tách hộ
             </button>
           </div>
         </form>
       </div>
+
+      {pendingValues && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="split-confirm-title"
+            className="w-full max-w-lg rounded-md bg-surface p-6 shadow-2xl"
+            onKeyDown={(e) => { if (e.key === 'Escape' && !splitMutation.isPending) setPendingValues(null); }}
+          >
+            <h2 id="split-confirm-title" className="font-display text-lg font-bold text-on-surface">
+              Xác nhận tách hộ
+            </h2>
+            <ul className="mt-4 space-y-2 text-sm text-on-surface">
+              <li>
+                <strong>{child.christian_name} {child.full_name}</strong> sẽ rời hộ{' '}
+                <strong>{householdData.household_code}</strong> và trở thành Chủ hộ của hộ mới{' '}
+                <strong>{pendingValues.household_code}</strong>.
+              </li>
+              <li>Tình trạng hôn phối được ghi là <strong>Đã kết hôn</strong>.</li>
+              <li>Giáo khu: <strong>{zonesData?.items?.find((z) => z.id === pendingValues.zone_id)?.name ?? '—'}</strong>.</li>
+            </ul>
+            <p className="mt-4 rounded-sm border border-secondary/20 bg-secondary-container px-3 py-2 text-sm text-secondary">
+              Thao tác này không hoàn tác được. Hãy kiểm tra lại trước khi xác nhận.
+            </p>
+            <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+              <button
+                type="button"
+                onClick={() => setPendingValues(null)}
+                disabled={splitMutation.isPending}
+                className="min-h-[44px] px-5 rounded-sm border border-outline text-sm font-semibold text-on-surface hover:bg-hover-bg transition-colors disabled:opacity-50"
+              >
+                Quay lại sửa
+              </button>
+              <button
+                ref={confirmButtonRef}
+                type="button"
+                onClick={confirmSplit}
+                disabled={splitMutation.isPending}
+                className="min-h-[44px] px-5 rounded-sm bg-primary text-sm font-semibold text-white hover:bg-primary/90 transition-colors disabled:opacity-50 flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+              >
+                {splitMutation.isPending && <span className="w-4 h-4 rounded-full border-2 border-white border-t-transparent motion-safe:animate-spin" aria-hidden="true" />}
+                Xác nhận tách hộ
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
     </div>
   );

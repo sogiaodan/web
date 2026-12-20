@@ -16,7 +16,8 @@ const marriageSchema = z.object({
   husband_id: z.string().min(1, 'Vui lòng chọn Chú rể'),
   wife_id: z.string().min(1, 'Vui lòng chọn Cô dâu'),
   marriage_date: z.string().min(1, 'Vui lòng chọn ngày cử hành').refine((val) => {
-    return new Date(val).getTime() <= new Date().getTime();
+    // Local calendar day as YYYY-MM-DD (see SacramentForm): avoids the UTC parse.
+    return val <= new Date().toLocaleDateString('en-CA');
   }, 'Ngày hôn phối không được lớn hơn ngày hiện tại'),
   place: z.string().optional(),
   status: z.enum(['VALID', 'ANNULLED', 'DRAFT']),
