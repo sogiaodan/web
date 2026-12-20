@@ -291,7 +291,7 @@ function NotificationDrawer({ editing, onClose }: DrawerProps) {
             />
 
             <div className="space-y-1.5">
-              <label className="text-[10px] font-bold uppercase tracking-widest text-muted">
+              <label className="text-[11px] font-bold uppercase tracking-widest text-muted">
                 Mô tả ngắn
               </label>
               <textarea
@@ -308,11 +308,11 @@ function NotificationDrawer({ editing, onClose }: DrawerProps) {
               <button
                 type="button"
                 onClick={() => setShowExtended(!showExtended)}
-                className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-muted hover:text-primary transition-colors group"
+                className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-muted hover:text-primary transition-colors group"
               >
                 {showExtended ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
                 Nội dung chi tiết (HTML)
-                <span className="px-1.5 py-0.5 bg-violet-50 text-violet-700 text-[9px] font-bold rounded uppercase tracking-wider">Tùy chọn</span>
+                <span className="px-1.5 py-0.5 bg-violet-50 text-violet-700 text-[11px] font-bold rounded uppercase tracking-wider">Tùy chọn</span>
               </button>
 
               {showExtended && (
@@ -324,7 +324,7 @@ function NotificationDrawer({ editing, onClose }: DrawerProps) {
                     disabled={isPending}
                     className="w-full px-3 py-2.5 text-sm border border-outline rounded-sm bg-white font-mono focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none resize-y transition-all disabled:bg-vellum/60 disabled:text-muted"
                   />
-                  <p className="text-[10px] text-muted italic">
+                  <p className="text-[11px] text-muted italic">
                     Khi có nội dung này, người dùng sẽ thấy nút <strong>&quot;Xem chi tiết&quot;</strong> dẫn tới trang /dashboard/announcements/[id].
                   </p>
                 </div>
@@ -332,7 +332,7 @@ function NotificationDrawer({ editing, onClose }: DrawerProps) {
             </div>
 
             <div className="space-y-2">
-              <label className="text-[10px] font-bold uppercase tracking-widest text-muted">
+              <label className="text-[11px] font-bold uppercase tracking-widest text-muted">
                 Loại hiển thị
               </label>
               <div className="grid grid-cols-1 gap-2">
@@ -381,7 +381,7 @@ function NotificationDrawer({ editing, onClose }: DrawerProps) {
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <label className="text-[10px] font-bold uppercase tracking-widest text-muted flex items-center gap-1">
+                <label className="text-[11px] font-bold uppercase tracking-widest text-muted flex items-center gap-1">
                   <Calendar className="h-3 w-3" /> Bắt đầu
                 </label>
                 <input
@@ -392,7 +392,7 @@ function NotificationDrawer({ editing, onClose }: DrawerProps) {
                 />
               </div>
               <div className="space-y-1.5">
-                <label className="text-[10px] font-bold uppercase tracking-widest text-muted flex items-center gap-1">
+                <label className="text-[11px] font-bold uppercase tracking-widest text-muted flex items-center gap-1">
                   <Calendar className="h-3 w-3" /> Kết thúc
                 </label>
                 <input
@@ -470,13 +470,13 @@ function NotificationCard({
                 {notif.title}
               </h3>
               <span className={clsx(
-                'text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded',
+                'text-[11px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded',
                 meta.class
               )}>
                 {meta.label}
               </span>
               <span className={clsx(
-                'text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded',
+                'text-[11px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded',
                 isExpired ? 'bg-red-50 text-red-600' :
                 isScheduled ? 'bg-blue-50 text-blue-600' :
                 'bg-green-50 text-green-700'

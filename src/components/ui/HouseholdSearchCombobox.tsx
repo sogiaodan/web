@@ -108,7 +108,7 @@ export function HouseholdSearchCombobox({
   return (
     <div className="relative w-full" ref={wrapperRef}>
       {label && (
-        <label className="block text-[11px] font-bold text-[#78716C] uppercase tracking-[0.12em] font-body mb-2">
+        <label className="block text-[11px] font-bold text-on-surface-variant uppercase tracking-[0.12em] font-body mb-2">
           {label}
         </label>
       )}
@@ -142,7 +142,7 @@ export function HouseholdSearchCombobox({
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-on-surface-variant" />
           <input
             type="text"
-            className={`w-full pl-9 pr-10 py-3 bg-surface border border-[#E7E5E4] rounded outline-none text-sm font-body text-[#1C1917] placeholder:text-[#A8A29E] transition-all hover:border-[#A8A29E] focus:border-primary focus:ring-1 focus:ring-primary ${
+            className={`w-full pl-9 pr-10 py-3 bg-surface border border-[#E7E5E4] rounded outline-none text-sm font-body text-[#1C1917] placeholder:text-on-surface-variant transition-all hover:border-[#A8A29E] focus:border-primary focus:ring-1 focus:ring-primary ${
               error ? 'border-red-500 focus:border-red-500 focus:ring-red-500' : ''
             } ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
             placeholder={placeholder}
@@ -166,7 +166,7 @@ export function HouseholdSearchCombobox({
       {!selected && isOpen && query.length >= 2 && (
         <div className="absolute z-50 w-full mt-1 bg-surface border border-outline rounded-sm shadow-xl max-h-60 overflow-y-auto">
           {isLoading && visibleResults.length === 0 ? (
-            <div className="p-4 text-center text-sm text-[#78716C] font-body">Đang tìm kiếm...</div>
+            <div className="p-4 text-center text-sm text-on-surface-variant font-body">Đang tìm kiếm...</div>
           ) : visibleResults.length > 0 ? (
             <ul className="py-1 flex flex-col">
               {visibleResults.map((household) => (
@@ -179,7 +179,7 @@ export function HouseholdSearchCombobox({
                     <span className="font-body font-semibold text-[#1C1917] block">
                       {formatName(household)}
                     </span>
-                    <span className="text-xs text-[#78716C] font-body block">
+                    <span className="text-xs text-on-surface-variant font-body block">
                       {formatSub(household)}
                     </span>
                   </button>
@@ -187,7 +187,7 @@ export function HouseholdSearchCombobox({
               ))}
             </ul>
           ) : (
-            <div className="p-4 text-center text-sm text-[#78716C] italic font-body">
+            <div className="p-4 text-center text-sm text-on-surface-variant italic font-body">
               Không tìm thấy hộ giáo nào.
             </div>
           )}

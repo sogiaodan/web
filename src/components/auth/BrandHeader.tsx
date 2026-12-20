@@ -16,7 +16,7 @@ export function BrandHeader({ className }: { className?: string }) {
       <h1 className="font-serif text-[20px] font-bold tracking-tight text-foreground md:text-[24px]">
         Sổ Giáo Dân
       </h1>
-      <p className="mt-1 font-sans text-[10px] font-medium tracking-[0.15em] text-outline-variant md:text-[12px]">
+      <p className="mt-1 font-sans text-[11px] font-medium tracking-[0.15em] text-outline-variant md:text-[12px]">
         HỆ THỐNG QUẢN TRỊ GIÁO XỨ
       </p>
     </div>

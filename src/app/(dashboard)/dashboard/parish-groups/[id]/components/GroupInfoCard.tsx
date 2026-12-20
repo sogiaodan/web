@@ -44,7 +44,7 @@ export function GroupInfoCard({ group }: Props) {
               <Clock className="w-4 h-4 text-on-surface-variant" />
             </div>
             <div>
-              <p className="text-[10px] uppercase tracking-widest font-bold text-on-surface-variant mb-0.5">Ngày tạo hồ sơ</p>
+              <p className="text-[11px] uppercase tracking-widest font-bold text-on-surface-variant mb-0.5">Ngày tạo hồ sơ</p>
               <p className="text-sm font-medium text-on-surface">
                 {formatDate(group.created_at)}
               </p>
@@ -56,7 +56,7 @@ export function GroupInfoCard({ group }: Props) {
               <Clock className="w-4 h-4 text-on-surface-variant" />
             </div>
             <div>
-              <p className="text-[10px] uppercase tracking-widest font-bold text-on-surface-variant mb-0.5">Cập nhật lần cuối</p>
+              <p className="text-[11px] uppercase tracking-widest font-bold text-on-surface-variant mb-0.5">Cập nhật lần cuối</p>
               <p className="text-sm font-medium text-on-surface">
                 {formatDate(group.updated_at)}
               </p>

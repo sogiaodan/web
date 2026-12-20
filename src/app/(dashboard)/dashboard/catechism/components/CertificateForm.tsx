@@ -345,7 +345,7 @@ export function CertificateForm({
             <div className="bg-surface border border-outline rounded-sm p-6 md:p-8">
               <div className="flex justify-between items-start mb-6">
                 <div>
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant mb-1 block">
+                  <span className="text-[11px] font-bold uppercase tracking-widest text-on-surface-variant mb-1 block">
                     NGƯỜI LÃNH NHẬN
                   </span>
                   {initialData.is_outsider ? (
@@ -356,7 +356,7 @@ export function CertificateForm({
                             {initialData.outsider_christian_name}
                           </span>
                         )}
-                        <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-[#F0FDF4] text-[#166534] border border-[#BBF7D0]">
+                        <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-[#F0FDF4] text-[#166534] border border-[#BBF7D0]">
                           Người ngoài xứ
                         </span>
                       </div>
@@ -423,7 +423,7 @@ export function CertificateForm({
 
               <div className="grid grid-cols-2 lg:grid-cols-3 gap-6 pt-6 border-t border-outline/50">
                 <div>
-                  <span className="text-[10px] text-on-surface-variant uppercase font-bold tracking-widest block mb-1">
+                  <span className="text-[11px] text-on-surface-variant uppercase font-bold tracking-widest block mb-1">
                     Ngày sinh
                   </span>
                   <span className="text-sm font-body font-medium text-on-surface">
@@ -434,7 +434,7 @@ export function CertificateForm({
                 </div>
                 {initialData.is_outsider && (
                   <div>
-                    <span className="text-[10px] text-on-surface-variant uppercase font-bold tracking-widest block mb-1">Giới tính</span>
+                    <span className="text-[11px] text-on-surface-variant uppercase font-bold tracking-widest block mb-1">Giới tính</span>
                     <span className="text-sm font-body font-medium text-on-surface">
                       {initialData.outsider_gender || '—'}
                     </span>
@@ -442,33 +442,33 @@ export function CertificateForm({
                 )}
                 {initialData.is_outsider && (
                   <div>
-                    <span className="text-[10px] text-on-surface-variant uppercase font-bold tracking-widest block mb-1">Giáo xứ gốc</span>
+                    <span className="text-[11px] text-on-surface-variant uppercase font-bold tracking-widest block mb-1">Giáo xứ gốc</span>
                     <span className="text-sm font-body font-medium text-on-surface">
                       {initialData.outsider_parish_name || '—'}
                     </span>
                   </div>
                 )}
                 <div>
-                  <span className="text-[10px] text-on-surface-variant uppercase font-bold tracking-widest block mb-1">LOẠI CHỨNG CHỈ</span>
+                  <span className="text-[11px] text-on-surface-variant uppercase font-bold tracking-widest block mb-1">LOẠI CHỨNG CHỈ</span>
                   <span className="text-sm font-body font-bold text-primary">
                     {certTypeLabel}
                   </span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-on-surface-variant uppercase font-bold tracking-widest block mb-1">NGÀY CẤP</span>
+                  <span className="text-[11px] text-on-surface-variant uppercase font-bold tracking-widest block mb-1">NGÀY CẤP</span>
                   <span className="text-sm font-body font-medium text-on-surface">
                     {initialData.issue_date ? new Date(initialData.issue_date).toLocaleDateString('vi-VN') : '—'}
                   </span>
                 </div>
 
                 <div>
-                  <span className="text-[10px] text-on-surface-variant uppercase font-bold tracking-widest block mb-1">SỐ HIỆU CHỨNG CHỈ</span>
+                  <span className="text-[11px] text-on-surface-variant uppercase font-bold tracking-widest block mb-1">SỐ HIỆU CHỨNG CHỈ</span>
                   <span className="text-sm font-mono font-bold text-on-surface">
                     {initialData.certificate_no || '—'}
                   </span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-on-surface-variant uppercase font-bold tracking-widest block mb-1">NƠI CẤP</span>
+                  <span className="text-[11px] text-on-surface-variant uppercase font-bold tracking-widest block mb-1">NƠI CẤP</span>
                   <span className="text-sm font-body font-medium text-on-surface">
                     {initialData.issued_by}
                   </span>
@@ -516,7 +516,7 @@ export function CertificateForm({
                     Mẫu phôi chuẩn A4
                   </span>
                   <div className="h-4 w-[1px] bg-surface/20"></div>
-                  <span className="text-[10px] opacity-60">
+                  <span className="text-[11px] opacity-60">
                     Vui lòng kiểm tra kỹ thông tin trước khi in ấn thực tế.
                   </span>
                 </div>

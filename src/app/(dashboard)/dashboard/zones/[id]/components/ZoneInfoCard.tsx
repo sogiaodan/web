@@ -48,7 +48,7 @@ export function ZoneInfoCard({ head, description }: ZoneInfoCardProps) {
 
         {/* Info Fields */}
         <div className="flex-1">
-          <p className="text-[10px] font-bold text-primary uppercase tracking-widest leading-tight mb-1">
+          <p className="text-[11px] font-bold text-primary uppercase tracking-widest leading-tight mb-1">
             Trưởng Giáo Khu
           </p>
           {hasHead ? (
@@ -69,7 +69,7 @@ export function ZoneInfoCard({ head, description }: ZoneInfoCardProps) {
       </div>
 
       <div className="mt-4 px-2">
-        <p className="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mb-1">
+        <p className="text-[11px] font-bold text-on-surface-variant uppercase tracking-widest mb-1">
           Địa giới phụ trách
         </p>
         {description ? (

@@ -103,7 +103,7 @@ export function SacramentDetailClient({ id }: { id: string }) {
           <h2 className="font-display font-bold text-2xl text-[#1C1917] mb-1">
             {sacrament.parishioner.christian_name} {sacrament.parishioner.full_name}
           </h2>
-          <p className="text-[#1C1917]/70 font-mono text-[10px] uppercase tracking-widest mb-4">
+          <p className="text-[#1C1917]/70 font-mono text-[11px] uppercase tracking-widest mb-4">
             ACTIVE • ID: SHP-2024-{sacrament.parishioner.id.substring(0, 4)}
           </p>
 
@@ -151,11 +151,11 @@ export function SacramentDetailClient({ id }: { id: string }) {
 
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-8 pt-6 border-t border-outline">
               <div>
-                <span className="text-[10px] text-on-surface-variant uppercase font-bold tracking-widest block mb-1">Ngày sinh</span>
+                <span className="text-[11px] text-on-surface-variant uppercase font-bold tracking-widest block mb-1">Ngày sinh</span>
                 <span className="text-sm font-body text-on-surface">{formatDate(sacrament.parishioner.birth_date)}</span>
               </div>
               <div>
-                <span className="text-[10px] text-on-surface-variant uppercase font-bold tracking-widest block mb-1">Giới tính</span>
+                <span className="text-[11px] text-on-surface-variant uppercase font-bold tracking-widest block mb-1">Giới tính</span>
                 <span className="text-sm font-body text-on-surface">{(sacrament.parishioner as { gender?: string }).gender === 'MALE' ? 'Nam' : 'Nữ'}</span>
               </div>
             </div>
@@ -174,21 +174,21 @@ export function SacramentDetailClient({ id }: { id: string }) {
             <div className="p-4 md:p-0">
               <div className="grid grid-cols-2 gap-4 md:gap-6 mb-4">
                 <div>
-                  <span className="text-[10px] text-on-surface-variant uppercase font-bold tracking-widest block mb-1">NGÀY NHẬN</span>
+                  <span className="text-[11px] text-on-surface-variant uppercase font-bold tracking-widest block mb-1">NGÀY NHẬN</span>
                   <span className="text-sm md:text-base font-medium text-on-surface font-body">{formatDate(sacrament.date)}</span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-on-surface-variant uppercase font-bold tracking-widest block mb-1">ĐỊA ĐIỂM</span>
+                  <span className="text-[11px] text-on-surface-variant uppercase font-bold tracking-widest block mb-1">ĐỊA ĐIỂM</span>
                   <span className="text-sm md:text-base font-medium text-on-surface font-body">{sacrament.place || '—'}</span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-on-surface-variant uppercase font-bold tracking-widest block mb-1">LINH MỤC CHỦ SỰ</span>
+                  <span className="text-[11px] text-on-surface-variant uppercase font-bold tracking-widest block mb-1">LINH MỤC CHỦ SỰ</span>
                   <span className="text-sm md:text-base font-medium text-primary font-body">
                     {sacrament.minister ? `Lm. ${sacrament.minister.full_name}` : '-'}
                   </span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-on-surface-variant uppercase font-bold tracking-widest block mb-1">NGƯỜI ĐỠ ĐẦU</span>
+                  <span className="text-[11px] text-on-surface-variant uppercase font-bold tracking-widest block mb-1">NGƯỜI ĐỠ ĐẦU</span>
                   <span className="text-sm md:text-base font-medium text-on-surface font-body">{sacrament.godparent_name || '-'}</span>
                 </div>
               </div>
@@ -233,7 +233,7 @@ export function SacramentDetailClient({ id }: { id: string }) {
               <h3 className="font-display font-bold text-lg text-on-surface flex items-center gap-2">
                 📖 Sổ Bộ Lưu Trữ
               </h3>
-              <span className="bg-red-600 text-white text-[10px] uppercase font-bold tracking-widest px-2 py-0.5 rounded-sm">Dữ liệu gốc</span>
+              <span className="bg-red-600 text-white text-[11px] uppercase font-bold tracking-widest px-2 py-0.5 rounded-sm">Dữ liệu gốc</span>
             </div>
 
             <div className="space-y-4">
@@ -251,7 +251,7 @@ export function SacramentDetailClient({ id }: { id: string }) {
               </div>
 
               <div className="pt-4 border-t border-outline/50 mt-4">
-                <span className="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant">✓ XÁC THỰC BỞI VĂN PHÒNG GIÁO XỨ</span>
+                <span className="text-[11px] font-bold uppercase tracking-widest text-on-surface-variant">✓ XÁC THỰC BỞI VĂN PHÒNG GIÁO XỨ</span>
               </div>
             </div>
           </div>
@@ -287,7 +287,7 @@ export function SacramentDetailClient({ id }: { id: string }) {
             <div className="flex items-center gap-4">
                <span className="text-xs font-bold uppercase tracking-widest opacity-80 italic">Mẫu phôi chuẩn A4</span>
                <div className="h-4 w-[1px] bg-surface/20"></div>
-               <span className="text-[10px] opacity-60">Vui lòng kiểm tra kỹ thông tin trước khi in ấn thực tế.</span>
+               <span className="text-[11px] opacity-60">Vui lòng kiểm tra kỹ thông tin trước khi in ấn thực tế.</span>
             </div>
           </div>
         </div>
@@ -453,7 +453,7 @@ function PrintableCertificate({ sacrament, baptism, parishInfo }: {
             </div>
           </div>
 
-          <div className="flex gap-4 text-[10px] mt-10 pt-4 border-t border-black/5">
+          <div className="flex gap-4 text-[11px] mt-10 pt-4 border-t border-black/5">
             <span className="whitespace-nowrap italic font-medium opacity-50">Trích sổ bộ Bí Tích Giáo xứ Tân Thịnh:</span>
             <div className="flex-1 font-bold text-center tracking-[0.1em]">
                QUYỂN: {sacrament.book_no || '....'} — TRANG: {sacrament.page_no || '....'} — SỐ: {sacrament.registry_number || '....'}
@@ -462,7 +462,7 @@ function PrintableCertificate({ sacrament, baptism, parishInfo }: {
 
           <div className="flex justify-end mt-12 text-center">
              <div className="w-80">
-               <p className="text-[10px] italic mb-1 opacity-60">Giáo xứ Tân Thịnh, ngày {new Date().getDate()} tháng {new Date().getMonth() + 1} năm {new Date().getFullYear()}</p>
+               <p className="text-[11px] italic mb-1 opacity-60">Giáo xứ Tân Thịnh, ngày {new Date().getDate()} tháng {new Date().getMonth() + 1} năm {new Date().getFullYear()}</p>
                <p className="text-sm font-bold uppercase mb-1 tracking-tight text-[#1C1917]">LINH MỤC CHÁNH XỨ</p>
                <div className="h-20 mb-2 relative">
                  <div className="absolute inset-0 flex items-center justify-center opacity-5 select-none grayscale">

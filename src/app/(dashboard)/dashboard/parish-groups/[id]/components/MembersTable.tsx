@@ -108,13 +108,13 @@ export function MembersTable({ group, canEdit }: Props) {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-1.5">
-              <label className="text-[10px] uppercase tracking-widest font-bold text-on-surface-variant ml-1">
+              <label className="text-[11px] uppercase tracking-widest font-bold text-on-surface-variant ml-1">
                 Tìm kiếm giáo dân
               </label>
               <ParishionerSearchCombobox label="" placeholder="Tìm tên hoặc mã giáo dân..." value={newMemberId} onChange={(id) => setNewMemberId(id || '')} />
             </div>
             <div className="space-y-1.5">
-              <label className="text-[10px] uppercase tracking-widest font-bold text-on-surface-variant ml-1">
+              <label className="text-[11px] uppercase tracking-widest font-bold text-on-surface-variant ml-1">
                 Chức vụ / Vai trò
               </label>
               <input
@@ -154,7 +154,7 @@ export function MembersTable({ group, canEdit }: Props) {
             return (
               <div key={m.id} className={`p-5 rounded-2xl border transition-all ${isLeader ? 'border-primary bg-primary/5 ring-1 ring-primary/20 shadow-md' : 'border-outline bg-surface hover:shadow-sm'} flex flex-col gap-4 relative overflow-hidden group/card`}>
                 {isLeader && (
-                  <div className="absolute top-0 right-0 bg-primary text-white text-[10px] font-black uppercase tracking-widest px-3 py-1.5 rounded-bl-2xl flex items-center gap-1.5 shadow-sm">
+                  <div className="absolute top-0 right-0 bg-primary text-white text-[11px] font-black uppercase tracking-widest px-3 py-1.5 rounded-bl-2xl flex items-center gap-1.5 shadow-sm">
                     <Star className="w-3 h-3 fill-current" />
                     Trưởng nhóm
                   </div>
@@ -242,10 +242,10 @@ export function MembersTable({ group, canEdit }: Props) {
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-surface-variant/20 border-b border-outline">
-                <th className="py-5 px-6 text-[10px] font-black text-on-surface-variant uppercase tracking-[0.2em] w-[40%]">Họ và tên</th>
-                <th className="py-5 px-6 text-[10px] font-black text-on-surface-variant uppercase tracking-[0.2em]">Chức vụ / Vai trò</th>
-                <th className="py-5 px-6 text-[10px] font-black text-on-surface-variant uppercase tracking-[0.2em]">Ngày gia nhập</th>
-                {canEdit && <th className="py-5 px-6 text-[10px] font-black text-on-surface-variant uppercase tracking-[0.2em] text-right">Hành động</th>}
+                <th className="py-5 px-6 text-[11px] font-black text-on-surface-variant uppercase tracking-[0.2em] w-[40%]">Họ và tên</th>
+                <th className="py-5 px-6 text-[11px] font-black text-on-surface-variant uppercase tracking-[0.2em]">Chức vụ / Vai trò</th>
+                <th className="py-5 px-6 text-[11px] font-black text-on-surface-variant uppercase tracking-[0.2em]">Ngày gia nhập</th>
+                {canEdit && <th className="py-5 px-6 text-[11px] font-black text-on-surface-variant uppercase tracking-[0.2em] text-right">Hành động</th>}
               </tr>
             </thead>
             <tbody className="divide-y divide-outline/50">
@@ -265,12 +265,12 @@ export function MembersTable({ group, canEdit }: Props) {
                               {m.parishioner.full_name}
                             </span>
                             {isLeader && (
-                              <span className="inline-flex items-center gap-1 bg-primary text-white text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full shadow-sm">
+                              <span className="inline-flex items-center gap-1 bg-primary text-white text-[11px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full shadow-sm">
                                 <Star className="w-2.5 h-2.5 fill-current" /> Leader
                               </span>
                             )}
                           </div>
-                          {isLeader && <span className="text-[10px] text-primary font-medium uppercase tracking-tighter">Trưởng ban quản trị</span>}
+                          {isLeader && <span className="text-[11px] text-primary font-medium uppercase tracking-tighter">Trưởng ban quản trị</span>}
                         </div>
                       </div>
                     </td>

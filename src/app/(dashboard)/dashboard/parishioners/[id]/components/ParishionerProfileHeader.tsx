@@ -118,7 +118,7 @@ export function ParishionerProfileHeader({ parishioner, canEdit }: Props) {
                 parishioner.status === 'DECEASED' ? 'grayscale' : ''
               }`}
             >
-              <span className="font-display font-bold text-5xl text-[#78716C]">
+              <span className="font-display font-bold text-5xl text-on-surface-variant">
                 {parishioner.full_name?.charAt(0) ?? '?'}
               </span>
             </div>
@@ -150,7 +150,7 @@ export function ParishionerProfileHeader({ parishioner, canEdit }: Props) {
             {/* Pills row */}
             <div className="flex flex-wrap items-center gap-2">
               {/* UUID Pill */}
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#F5F5F4] rounded text-xs font-body text-[#78716C] border border-[#E7E5E4]">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#F5F5F4] rounded text-xs font-body text-on-surface-variant border border-[#E7E5E4]">
                 <span className="material-symbols-outlined text-xs">tag</span>
                 UUID: {shortId}
               </span>
@@ -186,11 +186,11 @@ export function ParishionerProfileHeader({ parishioner, canEdit }: Props) {
               key={m.label}
               className={`flex flex-col gap-1.5 md:px-4 ${i === 0 ? 'md:pl-0' : 'md:border-l md:border-[#E7E5E4]'} ${i === metadata.length - 1 ? 'md:pr-0' : ''}`}
             >
-              <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#78716C] font-body">
+              <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-on-surface-variant font-body">
                 {m.label}
               </p>
               <div className="flex items-center gap-1.5">
-                <span className="material-symbols-outlined text-[15px] text-[#78716C]">
+                <span className="material-symbols-outlined text-[15px] text-on-surface-variant">
                   {m.icon}
                 </span>
                 <p className="text-sm font-body font-semibold text-[#1C1917]">{m.value}</p>

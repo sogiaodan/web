@@ -43,14 +43,14 @@ export function HouseholdDetailHeader({ household }: { household: Household }) {
         <div className="flex flex-wrap items-center gap-4 text-primary mb-3">
           <div className="flex items-center gap-1.5">
             <span className="material-symbols-outlined text-[16px]">home_work</span>
-            <span className="text-[10px] font-bold uppercase tracking-widest">
+            <span className="text-[11px] font-bold uppercase tracking-widest">
               Mã hộ: {household.household_code}
             </span>
           </div>
           <div className="w-[1px] h-3 bg-primary/20 hidden sm:block" />
           <div className="flex items-center gap-1.5">
             <span className="material-symbols-outlined text-[16px]">account_tree</span>
-            <span className="text-[10px] font-bold uppercase tracking-widest">
+            <span className="text-[11px] font-bold uppercase tracking-widest">
               Giáo khu: {zoneName}
             </span>
           </div>

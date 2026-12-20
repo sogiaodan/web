@@ -37,13 +37,13 @@ export function EditParishionerClient({ id }: { id: string }) {
       </Link>
 
       <div className="mb-8">
-        <p className="text-[11px] font-bold text-[#78716C] uppercase tracking-[0.15em] font-body mb-1">
+        <p className="text-[11px] font-bold text-on-surface-variant uppercase tracking-[0.15em] font-body mb-1">
           Giáo dân &rsaquo; Chỉnh sửa
         </p>
         <h1 className="text-3xl md:text-[36px] font-display font-bold text-primary mb-1">
           Chỉnh sửa hồ sơ
         </h1>
-        <p className="text-sm font-body text-[#78716C]">
+        <p className="text-sm font-body text-on-surface-variant">
           Cập nhật thông tin hồ sơ của{' '}
           <span className="font-semibold text-[#1C1917]">
             {[parishioner.christian_name, parishioner.full_name].filter(Boolean).join(' ')}

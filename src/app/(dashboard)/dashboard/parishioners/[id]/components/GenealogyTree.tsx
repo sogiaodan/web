@@ -29,16 +29,16 @@ function GenealogyNodeCard({
   if (variant === 'empty' || !name) {
     return (
       <div className="flex flex-col items-center justify-center bg-[#F5F5F4] border border-dashed border-[#D6D3D1] rounded p-4 w-[140px] min-h-[72px] opacity-50">
-        <p className="text-[9px] font-bold uppercase tracking-widest text-[#78716C] font-body">{label}</p>
-        <p className="text-xs text-[#78716C] font-body italic mt-1">Chưa rõ</p>
+        <p className="text-[11px] font-bold uppercase tracking-widest text-on-surface-variant font-body">{label}</p>
+        <p className="text-xs text-on-surface-variant font-body italic mt-1">Chưa rõ</p>
       </div>
     );
   }
 
   const styleMap: Record<CardVariant, { wrap: string; labelCls: string; nameCls: string; icon?: string }> = {
-    default:    { wrap: 'bg-surface border border-[#E7E5E4]',             labelCls: 'text-[#78716C]',  nameCls: 'text-[#1C1917]' },
+    default:    { wrap: 'bg-surface border border-[#E7E5E4]',             labelCls: 'text-on-surface-variant',  nameCls: 'text-[#1C1917]' },
     primary:    { wrap: 'bg-primary',                                      labelCls: 'text-white/70',   nameCls: 'text-white' },
-    self:       { wrap: 'bg-[#F5F5F4] border-2 border-primary/30',         labelCls: 'text-[#78716C]',  nameCls: 'text-[#1C1917]', icon: 'person' },
+    self:       { wrap: 'bg-[#F5F5F4] border-2 border-primary/30',         labelCls: 'text-on-surface-variant',  nameCls: 'text-[#1C1917]', icon: 'person' },
     descendant: { wrap: 'bg-emerald-50 border border-emerald-200',          labelCls: 'text-emerald-600', nameCls: 'text-[#1C1917]' },
     spouse:     { wrap: 'bg-teal-50 border border-teal-200',               labelCls: 'text-teal-600',   nameCls: 'text-[#1C1917]' },
     empty:      { wrap: '', labelCls: '', nameCls: '' },
@@ -49,7 +49,7 @@ function GenealogyNodeCard({
 
   return (
     <div className={`flex flex-col items-center justify-center rounded p-3 w-[140px] min-h-[72px] relative transition-all hover:shadow-md ${wrap}`}>
-      <p className={`text-[9px] font-bold uppercase tracking-widest font-body mb-1 ${labelCls}`}>{label}</p>
+      <p className={`text-[11px] font-bold uppercase tracking-widest font-body mb-1 ${labelCls}`}>{label}</p>
       {icon && <span className={`material-symbols-outlined text-base mb-0.5 ${variant === 'self' ? 'text-primary' : ''}`}>{icon}</span>}
       {christianName && <p className={`text-xs font-display italic leading-none mb-0.5 ${christCls}`}>{christianName}</p>}
       <p className={`font-display font-bold text-sm text-center leading-snug ${nameCls}`}>{name}</p>
@@ -122,7 +122,7 @@ function FamilyBlock({
           <div className="flex flex-col items-center">
              <div className="w-px h-4 bg-teal-200" />
              <div className="flex items-center justify-center bg-white border border-teal-200 rounded-full w-5 h-5 -my-2.5 z-10">
-                <span className="material-symbols-outlined text-[10px] text-teal-400">favorite</span>
+                <span className="material-symbols-outlined text-[11px] text-teal-400">favorite</span>
              </div>
              <div className="w-px h-4 bg-teal-200" />
           </div>
@@ -215,7 +215,7 @@ export function GenealogyTree({ genealogy, father, mother, currentName, christia
     return (
       <section>
         <GenealogyHeader />
-        <div className="bg-surface border border-dashed border-outline rounded p-8 text-center text-[#78716C] font-body text-sm">
+        <div className="bg-surface border border-dashed border-outline rounded p-8 text-center text-on-surface-variant font-body text-sm">
           Chưa có dữ liệu gia phả ba đời.
         </div>
       </section>
@@ -319,7 +319,7 @@ export function GenealogyTree({ genealogy, father, mother, currentName, christia
       <div className="md:hidden bg-surface border border-outline rounded p-4 space-y-0 text-text-main">
         {hasGrandparents && (
           <div className="space-y-2 pb-3 border-b border-outline-variant mb-4">
-            <p className="text-[9px] font-bold uppercase tracking-widest text-[#78716C] font-body mb-2">Ông Bà Nội</p>
+            <p className="text-[11px] font-bold uppercase tracking-widest text-on-surface-variant font-body mb-2">Ông Bà Nội</p>
             <MobileRow label="ÔNG NỘI" name={paternalGrandfather?.full_name ?? null} christianName={paternalGrandfather?.christian_name} />
             <MobileRow label="BÀ NỘI" name={paternalGrandmother?.full_name ?? null} christianName={paternalGrandmother?.christian_name} />
           </div>
@@ -327,7 +327,7 @@ export function GenealogyTree({ genealogy, father, mother, currentName, christia
 
         {hasParents && (
           <div className="pb-3 space-y-2 border-b border-outline-variant mb-4">
-            <p className="text-[9px] font-bold uppercase tracking-widest text-[#78716C] font-body mb-2">Cha Mẹ</p>
+            <p className="text-[11px] font-bold uppercase tracking-widest text-on-surface-variant font-body mb-2">Cha Mẹ</p>
             {fatherName && <MobileRow label="THÂN PHỤ" name={fatherName} christianName={fatherChristian} variant="primary" />}
             {motherName && <MobileRow label="THÂN MẪU" name={motherName} christianName={motherChristian} variant="primary" />}
           </div>
@@ -336,7 +336,7 @@ export function GenealogyTree({ genealogy, father, mother, currentName, christia
         <div className={`flex items-center gap-3 bg-[#F5F5F4] border-2 border-primary/30 rounded p-3 ${spouse ? 'mb-4' : 'mb-6'}`}>
           <span className="material-symbols-outlined text-primary text-base shrink-0">person</span>
           <div className="flex-1 min-w-0 text-text-main">
-            <p className="text-[9px] font-bold uppercase tracking-widest text-[#78716C] font-body">BẢN THÂN</p>
+            <p className="text-[11px] font-bold uppercase tracking-widest text-on-surface-variant font-body">BẢN THÂN</p>
             {christianName && <p className="text-xs text-primary font-display italic leading-none">{christianName}</p>}
             <p className="font-display font-bold text-sm truncate">{currentName}</p>
           </div>
@@ -346,7 +346,7 @@ export function GenealogyTree({ genealogy, father, mother, currentName, christia
           <div className="flex items-center gap-3 bg-teal-50 border border-teal-100 rounded p-3 mb-6">
             <span className="material-symbols-outlined text-teal-500 text-base shrink-0">favorite</span>
             <div className="flex-1 min-w-0 text-text-main">
-              <p className="text-[9px] font-bold uppercase tracking-widest text-teal-600 font-body">
+              <p className="text-[11px] font-bold uppercase tracking-widest text-teal-600 font-body">
                 {spouse.gender === 'MALE' ? 'CHỒNG' : 'VỢ'}
               </p>
               {spouse.christian_name && <p className="text-xs text-teal-500 font-display italic leading-none">{spouse.christian_name}</p>}
@@ -357,7 +357,7 @@ export function GenealogyTree({ genealogy, father, mother, currentName, christia
 
         {hasChildren && (
           <div className="pt-3 space-y-6">
-            <p className="text-[9px] font-bold uppercase tracking-widest text-emerald-600 font-body mb-2 underline decoration-emerald-200 underline-offset-4">Hậu Duệ (Con & Cháu)</p>
+            <p className="text-[11px] font-bold uppercase tracking-widest text-emerald-600 font-body mb-2 underline decoration-emerald-200 underline-offset-4">Hậu Duệ (Con & Cháu)</p>
             {families.map((fam) => {
               const childLabel = fam.child.gender === 'FEMALE' ? 'CON GÁI' : 'CON TRAI';
               const spouseLabel = fam.child.child_spouse_gender === 'FEMALE' ? 'DÂU' : fam.child.child_spouse_gender === 'MALE' ? 'RỂ' : 'BẠN ĐỜI';
@@ -371,10 +371,10 @@ export function GenealogyTree({ genealogy, father, mother, currentName, christia
                   )}
                   {fam.offspring.length > 0 && (
                     <div className="mt-2 ml-4 border-l-2 border-emerald-50 pl-2 space-y-1">
-                       <p className="text-[8px] font-bold text-emerald-400 mb-1 uppercase">Các Cháu:</p>
+                       <p className="text-[11px] font-bold text-emerald-400 mb-1 uppercase">Các Cháu:</p>
                        {fam.offspring.map(gc => (
                          <div key={gc.id} className="bg-emerald-50/50 rounded p-1.5">
-                            <p className="text-[8px] text-emerald-600 font-bold">{gc.gender === 'FEMALE' ? 'CHÁU GÁI' : 'CHÁU TRAI'}</p>
+                            <p className="text-[11px] text-emerald-600 font-bold">{gc.gender === 'FEMALE' ? 'CHÁU GÁI' : 'CHÁU TRAI'}</p>
                             <p className="text-xs font-bold text-text-main">{gc.christian_name} {gc.full_name}</p>
                          </div>
                        ))}
@@ -397,7 +397,7 @@ function GenealogyHeader() {
     <h2 className="font-display font-bold text-lg text-[#1C1917] mb-4 flex items-center gap-2">
       <span className="material-symbols-outlined text-primary text-xl">account_tree</span>
       Gia phả Ba đời
-      <span className="text-xs font-body font-normal text-[#78716C]">(Ledger View)</span>
+      <span className="text-xs font-body font-normal text-on-surface-variant">(Dạng sổ)</span>
     </h2>
   );
 }
@@ -420,14 +420,14 @@ function MobileRow({
   if (!name) {
     return (
       <div className="flex items-center gap-3 bg-[#F5F5F4] border border-dashed border-[#D6D3D1] rounded p-3 opacity-50">
-        <p className="text-[9px] font-bold uppercase tracking-widest text-[#78716C] font-body">{label}</p>
-        <p className="text-xs text-[#78716C] font-body italic">Chưa rõ</p>
+        <p className="text-[11px] font-bold uppercase tracking-widest text-on-surface-variant font-body">{label}</p>
+        <p className="text-xs text-on-surface-variant font-body italic">Chưa rõ</p>
       </div>
     );
   }
 
   const styles: Record<MobileVariant, { bg: string; label: string; christian: string }> = {
-    default:    { bg: 'bg-surface',      label: 'text-[#78716C]',  christian: 'text-primary' },
+    default:    { bg: 'bg-surface',      label: 'text-on-surface-variant',  christian: 'text-primary' },
     primary:    { bg: 'bg-primary/90',   label: 'text-white/60',   christian: 'text-white/80' },
     descendant: { bg: 'bg-emerald-50',   label: 'text-emerald-600', christian: 'text-emerald-500' },
     spouse:     { bg: 'bg-teal-50',      label: 'text-teal-600',   christian: 'text-teal-500' },
@@ -439,7 +439,7 @@ function MobileRow({
   return (
     <div className={`flex items-center gap-3 rounded p-2 ${s.bg}`}>
       <div className="shrink-0">
-        <p className={`text-[9px] font-bold uppercase tracking-widest font-body ${s.label}`}>{label}</p>
+        <p className={`text-[11px] font-bold uppercase tracking-widest font-body ${s.label}`}>{label}</p>
       </div>
       <div className="flex-1 min-w-0">
         {christianName && <p className={`text-xs font-display italic leading-none ${s.christian}`}>{christianName}</p>}

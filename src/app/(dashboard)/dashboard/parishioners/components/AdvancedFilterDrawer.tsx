@@ -146,13 +146,13 @@ export function AdvancedFilterDrawer({ zones }: Props) {
         className={`h-12 px-4 flex items-center gap-2 border text-sm font-medium rounded transition-all active:scale-95 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 ${
           hasActiveFilters
             ? 'border-primary text-primary bg-primary/5'
-            : 'border-[#E7E5E4] text-[#78716C] hover:bg-[#F5F5F4] hover:border-[#D6D3D1]'
+            : 'border-[#E7E5E4] text-on-surface-variant hover:bg-[#F5F5F4] hover:border-[#D6D3D1]'
         }`}
       >
         <span className="material-symbols-outlined text-lg">tune</span>
         <span>Bộ lọc</span>
         {activeCount > 0 && (
-          <span className="inline-flex items-center justify-center w-5 h-5 bg-primary text-white text-[10px] font-bold rounded-full">
+          <span className="inline-flex items-center justify-center w-5 h-5 bg-primary text-white text-[11px] font-bold rounded-full">
             {activeCount}
           </span>
         )}
@@ -187,7 +187,7 @@ export function AdvancedFilterDrawer({ zones }: Props) {
           </div>
           <button
             onClick={() => setIsOpen(false)}
-            className="w-9 h-9 flex items-center justify-center rounded hover:bg-[#F5F5F4] text-[#78716C] hover:text-[#1C1917] transition-colors"
+            className="w-9 h-9 flex items-center justify-center rounded hover:bg-[#F5F5F4] text-on-surface-variant hover:text-[#1C1917] transition-colors"
             aria-label="Đóng"
           >
             <span className="material-symbols-outlined">close</span>
@@ -205,7 +205,7 @@ export function AdvancedFilterDrawer({ zones }: Props) {
 
           {/* ── Độ tuổi ── */}
           <div className="space-y-2">
-            <label className="block text-[10px] font-bold text-[#78716C] uppercase tracking-[0.12em]">
+            <label className="block text-[11px] font-bold text-on-surface-variant uppercase tracking-[0.12em]">
               Độ tuổi
             </label>
             <div className="flex items-center gap-3">
@@ -220,7 +220,7 @@ export function AdvancedFilterDrawer({ zones }: Props) {
                   className="w-full bg-surface border border-[#E7E5E4] rounded px-4 py-3 text-sm font-body text-[#1C1917] focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all"
                 />
               </div>
-              <span className="text-[#78716C] text-sm shrink-0">—</span>
+              <span className="text-on-surface-variant text-sm shrink-0">—</span>
               <div className="flex-1 relative">
                 <input
                   type="number"
@@ -237,7 +237,7 @@ export function AdvancedFilterDrawer({ zones }: Props) {
 
           {/* ── Giới tính ── */}
           <div className="space-y-2">
-            <label className="block text-[10px] font-bold text-[#78716C] uppercase tracking-[0.12em]">
+            <label className="block text-[11px] font-bold text-on-surface-variant uppercase tracking-[0.12em]">
               Giới tính
             </label>
             <div className="flex gap-3">
@@ -251,7 +251,7 @@ export function AdvancedFilterDrawer({ zones }: Props) {
                   className={`flex-1 flex items-center justify-center gap-2 px-3 py-2.5 border rounded cursor-pointer transition-all text-sm font-body font-medium ${
                     localFilters.gender === opt.value
                       ? 'border-primary bg-primary/5 text-primary'
-                      : 'border-[#E7E5E4] text-[#78716C] hover:border-primary/40 hover:bg-[#F5F5F4]'
+                      : 'border-[#E7E5E4] text-on-surface-variant hover:border-primary/40 hover:bg-[#F5F5F4]'
                   }`}
                 >
                   <input
@@ -278,7 +278,7 @@ export function AdvancedFilterDrawer({ zones }: Props) {
 
           {/* ── Tình trạng ── */}
           <div className="space-y-3">
-            <label className="block text-[10px] font-bold text-[#78716C] uppercase tracking-[0.12em]">
+            <label className="block text-[11px] font-bold text-on-surface-variant uppercase tracking-[0.12em]">
               Tình trạng sinh hoạt
             </label>
             <div className="space-y-2">
@@ -317,7 +317,7 @@ export function AdvancedFilterDrawer({ zones }: Props) {
 
           {/* ── Hôn nhân ── */}
           <div className="space-y-2">
-            <label className="block text-[10px] font-bold text-[#78716C] uppercase tracking-[0.12em]">
+            <label className="block text-[11px] font-bold text-on-surface-variant uppercase tracking-[0.12em]">
               Tình trạng hôn nhân
             </label>
             <div className="relative">
@@ -332,7 +332,7 @@ export function AdvancedFilterDrawer({ zones }: Props) {
                 <option value="RELIGIOUS">Tu sĩ</option>
                 <option value="PRIEST">Linh mục</option>
               </select>
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-[#78716C] text-lg pointer-events-none">
+              <span className="absolute right-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-lg pointer-events-none">
                 expand_more
               </span>
             </div>
@@ -340,7 +340,7 @@ export function AdvancedFilterDrawer({ zones }: Props) {
 
           {/* ── Giáo khu ── */}
           <div className="space-y-2">
-            <label className="block text-[10px] font-bold text-[#78716C] uppercase tracking-[0.12em]">
+            <label className="block text-[11px] font-bold text-on-surface-variant uppercase tracking-[0.12em]">
               Giáo khu
             </label>
             <div className="relative">
@@ -354,7 +354,7 @@ export function AdvancedFilterDrawer({ zones }: Props) {
                   <option key={z.id} value={z.id}>{z.name}</option>
                 ))}
               </select>
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-[#78716C] text-lg pointer-events-none">
+              <span className="absolute right-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-lg pointer-events-none">
                 expand_more
               </span>
             </div>
@@ -366,7 +366,7 @@ export function AdvancedFilterDrawer({ zones }: Props) {
           <div className="flex items-center gap-3">
             <button
               onClick={handleClear}
-              className="flex-1 h-12 border border-[#E7E5E4] text-[#78716C] text-sm font-medium rounded hover:bg-[#F5F5F4] hover:border-[#D6D3D1] transition-all active:scale-95"
+              className="flex-1 h-12 border border-[#E7E5E4] text-on-surface-variant text-sm font-medium rounded hover:bg-[#F5F5F4] hover:border-[#D6D3D1] transition-all active:scale-95"
             >
               Xóa bộ lọc
             </button>

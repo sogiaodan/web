@@ -107,7 +107,7 @@ function TypeaheadInput<T>({
     <div className="space-y-1.5 relative" ref={containerRef}>
       <FieldLabel required={required}>{label}</FieldLabel>
       <div className="relative">
-        <span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-[#78716C] text-lg pointer-events-none">
+        <span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-lg pointer-events-none">
           person_search
         </span>
         <input
@@ -122,7 +122,7 @@ function TypeaheadInput<T>({
           <button
             type="button"
             onClick={() => { onClear(); onDisplayTextChange(''); setResults([]); setOpen(false); }}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-[#78716C] hover:text-primary transition-colors"
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-primary transition-colors"
           >
             <span className="material-symbols-outlined text-lg">close</span>
           </button>
@@ -134,7 +134,7 @@ function TypeaheadInput<T>({
       {open && displayText && (
         <div className="absolute left-0 right-0 top-full mt-1 bg-surface border border-[#E7E5E4] rounded shadow-lg z-30 max-h-52 overflow-y-auto">
           {loading ? (
-            <div className="p-4 text-center text-sm text-[#78716C] font-body">Đang tìm kiếm...</div>
+            <div className="p-4 text-center text-sm text-on-surface-variant font-body">Đang tìm kiếm...</div>
           ) : results.length > 0 ? (
             <ul>
               {results.map((r) => (
@@ -145,14 +145,14 @@ function TypeaheadInput<T>({
                 >
                   <div>
                     <p className="text-sm font-semibold text-[#1C1917] font-body">{r.label}</p>
-                    {r.sub && <p className="text-xs text-[#78716C] font-body">{r.sub}</p>}
+                    {r.sub && <p className="text-xs text-on-surface-variant font-body">{r.sub}</p>}
                   </div>
-                  <span className="material-symbols-outlined text-sm text-[#78716C] shrink-0 mt-0.5">check_circle</span>
+                  <span className="material-symbols-outlined text-sm text-on-surface-variant shrink-0 mt-0.5">check_circle</span>
                 </li>
               ))}
             </ul>
           ) : (
-            <div className="p-4 text-center text-sm text-[#78716C] font-body italic">Không tìm thấy kết quả</div>
+            <div className="p-4 text-center text-sm text-on-surface-variant font-body italic">Không tìm thấy kết quả</div>
           )}
         </div>
       )}
@@ -439,7 +439,7 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
                   <option value="MOVED">Chuyển xứ</option>
                   <option value="DECEASED">Đã qua đời</option>
                 </select>
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-[#78716C] text-lg pointer-events-none">
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-lg pointer-events-none">
                   expand_more
                 </span>
               </div>
@@ -468,7 +468,7 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
                       <button
                         type="button"
                         onClick={() => router.push(`/dashboard/households/${initialData.household!.id}`)}
-                        className="w-full h-8 flex items-center justify-center gap-1.5 bg-[#8B2635] text-white text-[10px] font-bold rounded-sm hover:bg-[#8B2635]/90 transition-all uppercase tracking-wider"
+                        className="w-full h-8 flex items-center justify-center gap-1.5 bg-[#8B2635] text-white text-[11px] font-bold rounded-sm hover:bg-[#8B2635]/90 transition-all uppercase tracking-wider"
                       >
                         <span className="material-symbols-outlined text-[14px]">family_history</span>
                         Đi tới trang Hộ giáo
@@ -489,7 +489,7 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
                   <option value="RELIGIOUS">Tu Sĩ</option>
                   <option value="PRIEST">Linh Mục</option>
                 </select>
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-[#78716C] text-lg pointer-events-none">
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-lg pointer-events-none">
                   expand_more
                 </span>
               </div>
@@ -599,7 +599,7 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
               placeholder="Tìm kiếm mã hộ giáo..."
               disabled={isSubmitting}
             />
-            <p className="mt-1.5 text-xs font-body text-[#78716C] italic">
+            <p className="mt-1.5 text-xs font-body text-on-surface-variant italic">
               Lưu ý: Hộ giáo xác định giáo khu và tình trạng cư trú của giáo dân.
             </p>
           </div>
@@ -617,7 +617,7 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
             <div className="space-y-1.5">
               <FieldLabel>Số điện thoại</FieldLabel>
               <div className="relative">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-[#78716C] text-lg pointer-events-none">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-lg pointer-events-none">
                   phone
                 </span>
                 <input
@@ -634,7 +634,7 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
             <div className="space-y-1.5">
               <FieldLabel>Nghề nghiệp</FieldLabel>
               <div className="relative">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-[#78716C] text-lg pointer-events-none">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-lg pointer-events-none">
                   work
                 </span>
                 <input
@@ -653,7 +653,7 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
         {/* ── Info note ─────────────────────────────────────────────────────── */}
         <div className="flex gap-3 bg-[#F5F5F4] border border-[#E7E5E4] rounded p-4">
           <span className="material-symbols-outlined text-primary text-lg shrink-0">info</span>
-          <p className="text-xs font-body text-[#78716C] leading-relaxed">
+          <p className="text-xs font-body text-on-surface-variant leading-relaxed">
             Dữ liệu sau khi lưu sẽ tự động được đồng bộ với hệ thống Tiến trình Bí tích và Gia phả Ba đời.
             Thông tin Bí tích có thể được cập nhật riêng sau khi tạo hồ sơ.
           </p>

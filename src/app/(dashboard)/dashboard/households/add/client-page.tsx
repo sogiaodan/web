@@ -552,7 +552,7 @@ export default function AddHouseholdPage() {
                   placeholder="Nhập mã hộ hoặc tên chủ hộ của gia đình cha mẹ..."
                   disabled={isSubmitting}
                 />
-                <p className="mt-2 text-[10px] text-slate-500 italic">
+                <p className="mt-2 text-[11px] text-slate-500 italic">
                   * Hệ thống sẽ tự động nhận diện Cha/Mẹ từ hộ giáo được chọn để liên kết gia phả.
                 </p>
               </div>

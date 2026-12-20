@@ -28,7 +28,7 @@ export function GenderSelect({
     { value: 'FEMALE' as const, label: 'Nữ', icon: 'female' },
   ];
 
-  const labelCls = "block text-[10px] font-bold text-[#78716C] uppercase tracking-[0.12em] font-body mb-2";
+  const labelCls = "block text-[11px] font-bold text-on-surface-variant uppercase tracking-[0.12em] font-body mb-2";
 
   if (variant === 'toggle') {
     return (
@@ -49,7 +49,7 @@ export function GenderSelect({
               className={`flex-1 md:px-8 rounded text-sm font-bold transition-all flex items-center justify-center gap-2 ${
                 value === opt.value
                   ? 'bg-white text-primary shadow-sm border border-[#E7E5E4]/50'
-                  : 'text-[#78716C] hover:text-[#1C1917]'
+                  : 'text-on-surface-variant hover:text-[#1C1917]'
               } ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
             >
               <span className="material-symbols-outlined text-lg">{opt.icon}</span>
@@ -93,7 +93,7 @@ export function GenderSelect({
             />
             <span
               className={`material-symbols-outlined text-xl ${
-                value === opt.value ? 'text-primary' : 'text-[#78716C]'
+                value === opt.value ? 'text-primary' : 'text-on-surface-variant'
               }`}
             >
               {opt.icon}

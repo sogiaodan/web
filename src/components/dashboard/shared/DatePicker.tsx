@@ -171,7 +171,7 @@ export function DatePicker({
           disabled={disabled}
           placeholder="dd/mm/yyyy"
           maxLength={10}
-          className="flex-1 h-full px-3 text-sm bg-transparent outline-none text-on-surface placeholder:text-on-surface-variant/60 font-body"
+          className="flex-1 h-full px-3 text-sm bg-transparent outline-none text-on-surface placeholder:text-on-surface-variant font-body"
         />
 
         {/* Calendar popover trigger */}

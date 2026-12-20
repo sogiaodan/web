@@ -25,13 +25,13 @@ export function SplitMembersSection({ members }: { members: SplitMemberSummary[]
                   ? 'bg-blue-50 border-blue-100 text-blue-600' 
                   : member.gender === 'FEMALE'
                   ? 'bg-rose-50 border-rose-100 text-rose-600'
-                  : 'bg-[#F5F5F4] border-outline text-[#78716C]'
+                  : 'bg-[#F5F5F4] border-outline text-on-surface-variant'
               }`}>
                 <span className="material-symbols-outlined text-2xl">
                   {member.gender === 'MALE' ? 'male' : member.gender === 'FEMALE' ? 'female' : 'person'}
                 </span>
                 <div className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-red-50 text-red-500 border border-red-100 flex items-center justify-center">
-                   <span className="material-symbols-outlined text-[10px] font-bold">remove</span>
+                   <span className="material-symbols-outlined text-[11px] font-bold">remove</span>
                 </div>
               </div>
               
@@ -49,7 +49,7 @@ export function SplitMembersSection({ members }: { members: SplitMemberSummary[]
 
             {/* Right side: Badge + Link */}
             <div className="flex flex-col items-end justify-between gap-2 self-start sm:self-center">
-               <span className="text-[10px] font-bold text-[#78716C] bg-[#F5F5F4] border border-[#D6D3D1] px-2 py-0.5 rounded tracking-wider uppercase">
+               <span className="text-[11px] font-bold text-on-surface-variant bg-[#F5F5F4] border border-[#D6D3D1] px-2 py-0.5 rounded tracking-wider uppercase">
                  Tách hộ
                </span>
                <Link

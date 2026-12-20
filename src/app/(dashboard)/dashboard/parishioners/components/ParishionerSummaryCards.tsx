@@ -20,7 +20,7 @@ export function ParishionerSummaryCards({ stats }: Props) {
       {/* Card 1: Total Parishioners */}
       <div className="bg-surface border border-outline rounded p-6 relative overflow-hidden">
         <div className="absolute top-0 right-0 w-12 h-12 bg-primary/5 rounded-bl-full" />
-        <p className="text-[11px] font-bold text-[#78716C] uppercase tracking-widest mb-3 font-body">
+        <p className="text-[11px] font-bold text-on-surface-variant uppercase tracking-widest mb-3 font-body">
           Tổng số Giáo dân
         </p>
         <p className="font-display font-bold text-[40px] text-[#1C1917] leading-none mb-2">
@@ -36,12 +36,12 @@ export function ParishionerSummaryCards({ stats }: Props) {
       {/* Card 2: Male / Female */}
       <div className="bg-surface border border-outline rounded p-6 relative overflow-hidden">
         <div className="absolute top-0 right-0 w-12 h-12 bg-primary/5 rounded-bl-full" />
-        <p className="text-[11px] font-bold text-[#78716C] uppercase tracking-widest mb-3 font-body">
+        <p className="text-[11px] font-bold text-on-surface-variant uppercase tracking-widest mb-3 font-body">
           Nam / Nữ
         </p>
         <p className="font-display font-bold text-[40px] text-[#1C1917] leading-none mb-2">
           {male_count.toLocaleString('vi-VN')}
-          <span className="text-[#78716C] mx-1">/</span>
+          <span className="text-on-surface-variant mx-1">/</span>
           {female_count.toLocaleString('vi-VN')}
         </p>
         {/* Mini gender bar */}
@@ -56,7 +56,7 @@ export function ParishionerSummaryCards({ stats }: Props) {
               />
             </div>
           )}
-          <span className="text-xs text-[#78716C] font-body shrink-0">
+          <span className="text-xs text-on-surface-variant font-body shrink-0">
             {total_parishioners > 0
               ? `${Math.round((male_count / total_parishioners) * 100)}% Nam`
               : '—'}
@@ -67,12 +67,12 @@ export function ParishionerSummaryCards({ stats }: Props) {
       {/* Card 3: Residence Rate */}
       <div className="bg-surface border border-outline rounded p-6 relative overflow-hidden">
         <div className="absolute top-0 right-0 w-12 h-12 bg-primary/5 rounded-bl-full" />
-        <p className="text-[11px] font-bold text-[#78716C] uppercase tracking-widest mb-3 font-body">
+        <p className="text-[11px] font-bold text-on-surface-variant uppercase tracking-widest mb-3 font-body">
           Tỷ lệ Cư trú
         </p>
         <p className="font-display font-bold text-[40px] text-[#1C1917] leading-none mb-3">
           {residence_rate.toFixed(1)}
-          <span className="text-2xl text-[#78716C]">%</span>
+          <span className="text-2xl text-on-surface-variant">%</span>
         </p>
         {/* Progress bar */}
         <div className="w-full h-2 bg-[#F5F5F4] rounded-full overflow-hidden">
@@ -81,7 +81,7 @@ export function ParishionerSummaryCards({ stats }: Props) {
             style={{ width: `${Math.min(residence_rate, 100)}%` }}
           />
         </div>
-        <p className="text-xs text-[#78716C] font-body mt-1">đang cư trú trong giáo xứ</p>
+        <p className="text-xs text-on-surface-variant font-body mt-1">đang cư trú trong giáo xứ</p>
       </div>
     </div>
   );

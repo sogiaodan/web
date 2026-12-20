@@ -132,7 +132,7 @@ export function ParishionerSearchCombobox({
                 {formatName(selected)}
               </span>
               {selected.birth_date && (
-                <span className="text-[10px] text-on-surface-variant font-medium uppercase tracking-tighter">
+                <span className="text-[11px] text-on-surface-variant font-medium uppercase tracking-tighter">
                   Sinh ngày: {formatDate(selected.birth_date)}
                 </span>
               )}
@@ -154,7 +154,7 @@ export function ParishionerSearchCombobox({
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-on-surface-variant group-focus-within/input:text-primary transition-colors" />
           <input
             type="text"
-            className={`w-full pl-10 pr-10 py-3 bg-surface border rounded-xl outline-none text-sm font-body text-on-surface placeholder:text-on-surface-variant/60 transition-all min-h-[48px] shadow-sm ${
+            className={`w-full pl-10 pr-10 py-3 bg-surface border rounded-xl outline-none text-sm font-body text-on-surface placeholder:text-on-surface-variant transition-all min-h-[48px] shadow-sm ${
               error ? 'border-red-500 focus:ring-2 focus:ring-red-500/20' : 'border-outline focus:ring-2 focus:ring-primary/20 focus:border-primary'
             } ${disabled ? 'opacity-70 cursor-not-allowed' : ''}`}
             placeholder={placeholder}
