@@ -66,9 +66,9 @@ export function BookInfoFields({
   const baseId = useId();
   return (
     <div className="bg-surface-container rounded-sm border border-outline p-4 sm:p-5 mt-6">
-      <h3 className="font-display font-bold text-sm text-on-surface mb-4 pb-2 border-b border-outline">
+      <h2 className="font-display font-bold text-sm text-on-surface mb-4 pb-2 border-b border-outline">
         Thông tin Sổ lưu trữ
-      </h3>
+      </h2>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <BookField
           id={`${baseId}-book`}
