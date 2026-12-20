@@ -158,22 +158,22 @@ function PriestTable({
       <table className="w-full text-sm">
         <thead>
           <tr className="bg-surface-container border-b border-outline [&>th:first-child]:rounded-tl [&>th:last-child]:rounded-tr">
-            <th className="text-left px-4 py-3 text-[10px] font-bold uppercase tracking-widest text-on-surface-variant">
+            <th className="text-left px-4 py-3 text-[11px] font-bold uppercase tracking-widest text-on-surface-variant">
               Tên Thánh
             </th>
-            <th className="text-left px-4 py-3 text-[10px] font-bold uppercase tracking-widest text-on-surface-variant">
+            <th className="text-left px-4 py-3 text-[11px] font-bold uppercase tracking-widest text-on-surface-variant">
               Họ và Tên
             </th>
-            <th className="text-left px-4 py-3 text-[10px] font-bold uppercase tracking-widest text-on-surface-variant">
+            <th className="text-left px-4 py-3 text-[11px] font-bold uppercase tracking-widest text-on-surface-variant">
               Loại
             </th>
-            <th className="text-left px-4 py-3 text-[10px] font-bold uppercase tracking-widest text-on-surface-variant">
+            <th className="text-left px-4 py-3 text-[11px] font-bold uppercase tracking-widest text-on-surface-variant">
               Chức vụ
             </th>
-            <th className="text-left px-4 py-3 text-[10px] font-bold uppercase tracking-widest text-on-surface-variant">
+            <th className="text-left px-4 py-3 text-[11px] font-bold uppercase tracking-widest text-on-surface-variant">
               Giáo xứ HT
             </th>
-            <th className="text-left px-4 py-3 text-[10px] font-bold uppercase tracking-widest text-on-surface-variant">
+            <th className="text-left px-4 py-3 text-[11px] font-bold uppercase tracking-widest text-on-surface-variant">
               Trạng thái
             </th>
             {canEdit && (
@@ -198,12 +198,12 @@ function PriestTable({
                 {priest.full_name}
               </td>
               <td className="px-4 py-3">
-                <span className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wide ${TYPE_BADGE_CLASSES[priest.type]}`}>
+                <span className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold uppercase tracking-wide ${TYPE_BADGE_CLASSES[priest.type]}`}>
                   {PRIEST_TYPE_LABELS[priest.type]}
                 </span>
               </td>
               <td className="px-4 py-3">
-                <span className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wide ${POSITION_BADGE_CLASSES[priest.position]}`}>
+                <span className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold uppercase tracking-wide ${POSITION_BADGE_CLASSES[priest.position]}`}>
                   {PRIEST_POSITION_LABELS[priest.position]}
                 </span>
               </td>
@@ -275,18 +275,18 @@ function PriestCardList({
               <span className="font-serif font-bold text-[17px] text-foreground">{priest.full_name}</span>
             </div>
             <div className="flex flex-wrap gap-1.5 mt-2">
-              <span className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wide ${TYPE_BADGE_CLASSES[priest.type]}`}>
+              <span className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold uppercase tracking-wide ${TYPE_BADGE_CLASSES[priest.type]}`}>
                 {PRIEST_TYPE_LABELS[priest.type]}
               </span>
-              <span className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wide ${POSITION_BADGE_CLASSES[priest.position]}`}>
+              <span className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold uppercase tracking-wide ${POSITION_BADGE_CLASSES[priest.position]}`}>
                 {PRIEST_POSITION_LABELS[priest.position]}
               </span>
               {priest.is_active ? (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold uppercase text-emerald-700 bg-emerald-100">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold uppercase text-emerald-700 bg-emerald-100">
                   Đương nhiệm
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold uppercase text-muted bg-surface-container">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold uppercase text-muted bg-surface-container">
                   Đã chuyển xứ
                 </span>
               )}
@@ -433,7 +433,7 @@ function PriestFormDialog({
           <div className="p-6 overflow-y-auto flex-1 space-y-5">
             {/* Christian Name */}
             <div>
-              <label className="block text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mb-1.5">
+              <label className="block text-[11px] font-bold text-on-surface-variant uppercase tracking-widest mb-1.5">
                 Tên Thánh
               </label>
               <input
@@ -449,7 +449,7 @@ function PriestFormDialog({
 
             {/* Full Name */}
             <div>
-              <label className="block text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mb-1.5">
+              <label className="block text-[11px] font-bold text-on-surface-variant uppercase tracking-widest mb-1.5">
                 Họ và Tên <span className="text-error">*</span>
               </label>
               <input
@@ -466,7 +466,7 @@ function PriestFormDialog({
             {/* Type + Position (2-column on desktop) */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mb-1.5">
+                <label className="block text-[11px] font-bold text-on-surface-variant uppercase tracking-widest mb-1.5">
                   Loại <span className="text-error">*</span>
                 </label>
                 <div className="relative">
@@ -479,7 +479,7 @@ function PriestFormDialog({
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mb-1.5">
+                <label className="block text-[11px] font-bold text-on-surface-variant uppercase tracking-widest mb-1.5">
                   Chức vụ <span className="text-error">*</span>
                 </label>
                 <div className="relative">
@@ -496,7 +496,7 @@ function PriestFormDialog({
             {/* Current Parish — only shown for Cha Khách */}
             {position === 'GUEST' && (
               <div>
-                <label className="block text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mb-1.5">
+                <label className="block text-[11px] font-bold text-on-surface-variant uppercase tracking-widest mb-1.5">
                   Giáo xứ hiện tại
                 </label>
                 <input
@@ -513,7 +513,7 @@ function PriestFormDialog({
 
             {/* Active Status Toggle */}
             <div>
-              <label className="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mb-1.5 block">
+              <label className="text-[11px] font-bold text-on-surface-variant uppercase tracking-widest mb-1.5 block">
                 Trạng thái
               </label>
               <button

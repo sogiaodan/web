@@ -69,7 +69,7 @@ export default function SystemPopup({ notifications }: SystemPopupProps) {
           </div>
           <div className="flex-1 min-w-0">
             <p className="font-serif font-bold text-lg leading-tight truncate">{current.title}</p>
-            <p className="text-[10px] uppercase tracking-widest opacity-75 font-bold mt-0.5">Thông báo hệ thống</p>
+            <p className="text-[11px] uppercase tracking-widest opacity-75 font-bold mt-0.5">Thông báo hệ thống</p>
           </div>
           <button
             onClick={handleDismiss}

@@ -76,7 +76,7 @@ export default function ForceChangePasswordModal({ isOpen }: ForceChangePassword
             </div>
             <div>
               <h2 className="font-serif text-lg font-bold">Xác thực Bảo mật</h2>
-              <p className="text-[10px] uppercase tracking-widest opacity-80 font-bold">Yêu cầu đổi mật khẩu lần đầu</p>
+              <p className="text-[11px] uppercase tracking-widest opacity-80 font-bold">Yêu cầu đổi mật khẩu lần đầu</p>
             </div>
           </div>
         </div>
@@ -137,7 +137,7 @@ export default function ForceChangePasswordModal({ isOpen }: ForceChangePassword
                   {showNewPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
               </div>
-              <p className="text-[10px] text-muted italic">Tối thiểu 8 ký tự, gồm chữ cái và chữ số.</p>
+              <p className="text-[11px] text-muted italic">Tối thiểu 8 ký tự, gồm chữ cái và chữ số.</p>
               {errors.new_password && <p className="text-xs font-medium text-primary">{errors.new_password.message}</p>}
             </div>
 

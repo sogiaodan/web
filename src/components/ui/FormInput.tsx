@@ -38,7 +38,7 @@ export const FormInput = forwardRef<HTMLInputElement, FormInputProps>(
             ref={ref}
             type={inputType}
             className={cn(
-              "flex w-full items-center font-sans h-12 rounded-[2px] border bg-vellum px-3 text-[16px] text-foreground outline-none transition-all duration-200 ease-in-out placeholder:text-outline-variant hover:bg-surface-container-low focus-visible:ring-2 focus-visible:border-transparent",
+              "flex w-full items-center font-sans h-12 rounded-[2px] border bg-vellum px-3 text-[16px] text-foreground outline-none transition-all duration-200 ease-in-out placeholder:text-on-surface-variant hover:bg-surface-container-low focus-visible:ring-2 focus-visible:border-transparent",
               PrefixIcon && "pl-10",
               isPassword && "pr-10",
               isError

@@ -42,7 +42,7 @@ export function ParishGroupTable({ items, pagination, onPageChange }: Props) {
                 <h3 className="font-bold text-on-surface text-lg line-clamp-1">{group.name}</h3>
                 <div className="flex items-center gap-2 mt-1">
                   {group.category && (
-                    <span className="text-[10px] uppercase tracking-wider font-bold px-2 py-0.5 rounded-full bg-primary/10 text-primary">
+                    <span className="text-[11px] uppercase tracking-wider font-bold px-2 py-0.5 rounded-full bg-primary/10 text-primary">
                       {group.category}
                     </span>
                   )}

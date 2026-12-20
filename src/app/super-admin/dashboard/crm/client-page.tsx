@@ -179,7 +179,7 @@ function RequestCard({ request }: { request: ContactRequest }) {
           </div>
 
           <div className="bg-vellum/50 rounded-sm p-4 text-sm text-foreground leading-relaxed border border-outline/40">
-            <p className="text-[10px] uppercase tracking-widest font-bold text-muted mb-2 flex items-center gap-1">
+            <p className="text-[11px] uppercase tracking-widest font-bold text-muted mb-2 flex items-center gap-1">
               <MessageSquare className="h-3 w-3" /> Nội dung yêu cầu
             </p>
             <p>{request.message}</p>
@@ -239,7 +239,7 @@ function FilterTabs({
           {t.label}
           {counts[t.id] > 0 && (
             <span className={clsx(
-              'h-5 min-w-[20px] px-1 rounded-full text-[10px] font-bold flex items-center justify-center',
+              'h-5 min-w-[20px] px-1 rounded-full text-[11px] font-bold flex items-center justify-center',
               active === t.id ? 'bg-white/20 text-white' : 'bg-primary/10 text-primary',
             )}>
               {counts[t.id]}

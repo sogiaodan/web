@@ -24,7 +24,7 @@ export function ZoneTable({ zones, churchName }: { zones: Zone[], churchName: st
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Tìm kiếm giáo khu..."
-              className="flex-1 bg-transparent border-none p-1 text-sm text-on-surface focus:ring-0 placeholder:text-on-surface-variant/50 outline-none"
+              className="flex-1 bg-transparent border-none p-1 text-sm text-on-surface focus:ring-0 placeholder:text-on-surface-variant outline-none"
             />
           </div>
         </div>
@@ -113,7 +113,7 @@ export function ZoneTable({ zones, churchName }: { zones: Zone[], churchName: st
                   <span className="material-symbols-outlined text-[18px] text-on-surface-variant">badge</span>
                 </div>
                 <div>
-                  <p className="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest leading-tight mb-0.5">Trưởng khu</p>
+                  <p className="text-[11px] font-bold text-on-surface-variant uppercase tracking-widest leading-tight mb-0.5">Trưởng khu</p>
                   <p className="text-sm font-body text-on-surface font-medium">
                     {item.head ? `${item.head.christian_name} ${item.head.full_name}` : '—'}
                   </p>
@@ -122,14 +122,14 @@ export function ZoneTable({ zones, churchName }: { zones: Zone[], churchName: st
 
               <div className="grid grid-cols-2 gap-4 border-t border-outline pt-4">
                 <div>
-                  <p className="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest leading-tight mb-0.5">Giáo dân</p>
+                  <p className="text-[11px] font-bold text-on-surface-variant uppercase tracking-widest leading-tight mb-0.5">Giáo dân</p>
                   <p className="font-body text-on-surface">
                     <span className="text-lg font-bold mr-1">{item.total_parishioners || 0}</span>
                     <span className="text-xs text-on-surface-variant">người</span>
                   </p>
                 </div>
                 <div>
-                  <p className="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest leading-tight mb-0.5">Hộ gia đình</p>
+                  <p className="text-[11px] font-bold text-on-surface-variant uppercase tracking-widest leading-tight mb-0.5">Hộ gia đình</p>
                   <p className="font-body text-on-surface">
                     <span className="text-lg font-bold mr-1">{item.total_households || 0}</span>
                     <span className="text-xs text-on-surface-variant">hộ</span>

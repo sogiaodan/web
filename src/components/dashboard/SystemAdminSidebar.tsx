@@ -52,7 +52,7 @@ export default function SystemAdminSidebar({ isOpen, onClose }: SystemAdminSideb
         </div>
         <div className="flex flex-col">
           <h1 className="font-serif text-lg font-bold text-primary leading-none mb-1">Sổ Giáo Dân</h1>
-          <p className="text-[9px] uppercase tracking-widest text-muted font-bold">QUẢN TRỊ HỆ THỐNG</p>
+          <p className="text-[11px] uppercase tracking-widest text-muted font-bold">QUẢN TRỊ HỆ THỐNG</p>
         </div>
       </div>
 
@@ -104,7 +104,7 @@ export default function SystemAdminSidebar({ isOpen, onClose }: SystemAdminSideb
             <span className="truncate text-sm font-bold text-foreground leading-none mb-1">
               {admin?.name || 'Super Admin'}
             </span>
-            <span className="truncate text-[10px] uppercase tracking-tighter text-primary font-bold">
+            <span className="truncate text-[11px] uppercase tracking-tighter text-primary font-bold">
               Quản trị toàn cầu
             </span>
           </div>

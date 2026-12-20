@@ -21,15 +21,15 @@ export function MembersTable({ members }: { members: ParishionerSummary[] }) {
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'RESIDING':
-        return <span className="bg-success-bg text-success text-[10px] font-bold px-2 py-0.5 border border-success/20 uppercase rounded-sm">Hiện diện</span>;
+        return <span className="bg-success-bg text-success text-[11px] font-bold px-2 py-0.5 border border-success/20 uppercase rounded-sm">Hiện diện</span>;
       case 'ABSENT':
-        return <span className="bg-secondary-container text-secondary text-[10px] font-bold px-2 py-0.5 border border-secondary/20 uppercase rounded-sm">Vắng mặt</span>;
+        return <span className="bg-secondary-container text-secondary text-[11px] font-bold px-2 py-0.5 border border-secondary/20 uppercase rounded-sm">Vắng mặt</span>;
       case 'MOVED':
-        return <span className="bg-surface-container text-on-surface-variant text-[10px] font-bold px-2 py-0.5 border border-outline-variant/60 uppercase rounded-sm">Chuyển xứ</span>;
+        return <span className="bg-surface-container text-on-surface-variant text-[11px] font-bold px-2 py-0.5 border border-outline-variant/60 uppercase rounded-sm">Chuyển xứ</span>;
       case 'DECEASED':
-        return <span className="bg-surface-container text-on-surface-variant text-[10px] font-bold px-2 py-0.5 border border-outline-variant/60 uppercase rounded-sm font-body italic opacity-70">Đã qua đời</span>;
+        return <span className="bg-surface-container text-on-surface-variant text-[11px] font-bold px-2 py-0.5 border border-outline-variant/60 uppercase rounded-sm font-body italic opacity-70">Đã qua đời</span>;
       default:
-        return <span className="bg-success-bg text-success text-[10px] font-bold px-2 py-0.5 border border-success/20 uppercase rounded-sm">Hiện diện</span>;
+        return <span className="bg-success-bg text-success text-[11px] font-bold px-2 py-0.5 border border-success/20 uppercase rounded-sm">Hiện diện</span>;
     }
   };
 
@@ -147,7 +147,7 @@ export function MembersTable({ members }: { members: ParishionerSummary[] }) {
               <div className="flex items-center gap-4">
                 <div className={`w-12 h-12 rounded-sm flex items-center justify-center font-display font-bold text-lg shrink-0 border ${
                   isDeceased
-                    ? 'bg-[#E7E5E4] text-[#78716C] border-[#D6D3D1]/50'
+                    ? 'bg-[#E7E5E4] text-on-surface-variant border-[#D6D3D1]/50'
                     : genderCls
                 }`}>
                   {member.full_name?.charAt(0) || String(idx + 1)}
@@ -162,10 +162,10 @@ export function MembersTable({ members }: { members: ParishionerSummary[] }) {
                     {!isDeceased && <span className="material-symbols-outlined text-muted text-sm shrink-0">chevron_right</span>}
                   </div>
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1">
-                    <span className="text-[10px] font-bold text-primary bg-primary/5 px-1.5 py-0.5 rounded-sm uppercase tracking-tighter">
+                    <span className="text-[11px] font-bold text-primary bg-primary/5 px-1.5 py-0.5 rounded-sm uppercase tracking-tighter">
                       {formatRelationship(member)}
                     </span>
-                    <span className="text-[10px] font-medium text-muted">
+                    <span className="text-[11px] font-medium text-muted">
                       {formatDate(member.birth_date)}{calcAge(member.birth_date ?? '')}
                     </span>
                   </div>

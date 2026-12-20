@@ -40,7 +40,7 @@ function StatusBadge({ status }: { status: ParishionerStatus }) {
   const s = STATUS_MAP[status] || STATUS_MAP.RESIDING;
   return (
     <span
-      className={`inline-flex items-center px-2.5 py-0.5 rounded text-[10px] font-bold tracking-wider border ${s.bg} ${s.text} ${s.border}`}
+      className={`inline-flex items-center px-2.5 py-0.5 rounded text-[11px] font-bold tracking-wider border ${s.bg} ${s.text} ${s.border}`}
     >
       {s.label}
     </span>
@@ -117,28 +117,28 @@ export function ParishionerTable({ items, total, page, limit, canEdit = false, o
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-[#F5F5F4] border-b border-outline">
-                <th className="px-5 py-4 text-[11px] font-bold text-[#78716C] uppercase tracking-widest w-14">
+                <th className="px-5 py-4 text-[11px] font-bold text-on-surface-variant uppercase tracking-widest w-14">
                   STT
                 </th>
-                <th className="px-5 py-4 text-[11px] font-bold text-[#78716C] uppercase tracking-widest">
+                <th className="px-5 py-4 text-[11px] font-bold text-on-surface-variant uppercase tracking-widest">
                   Tên Thánh
                 </th>
-                <th className="px-5 py-4 text-[11px] font-bold text-[#78716C] uppercase tracking-widest">
+                <th className="px-5 py-4 text-[11px] font-bold text-on-surface-variant uppercase tracking-widest">
                   Họ và Tên
                 </th>
-                <th className="px-5 py-4 text-[11px] font-bold text-[#78716C] uppercase tracking-widest">
+                <th className="px-5 py-4 text-[11px] font-bold text-on-surface-variant uppercase tracking-widest">
                   Ngày sinh
                 </th>
-                <th className="px-5 py-4 text-[11px] font-bold text-[#78716C] uppercase tracking-widest">
+                <th className="px-5 py-4 text-[11px] font-bold text-on-surface-variant uppercase tracking-widest">
                   Giới tính
                 </th>
-                <th className="px-5 py-4 text-[11px] font-bold text-[#78716C] uppercase tracking-widest">
+                <th className="px-5 py-4 text-[11px] font-bold text-on-surface-variant uppercase tracking-widest">
                   Giáo khu
                 </th>
-                <th className="px-5 py-4 text-[11px] font-bold text-[#78716C] uppercase tracking-widest">
+                <th className="px-5 py-4 text-[11px] font-bold text-on-surface-variant uppercase tracking-widest">
                   Trạng thái
                 </th>
-                <th className="px-5 py-4 text-[11px] font-bold text-[#78716C] uppercase tracking-widest text-right">
+                <th className="px-5 py-4 text-[11px] font-bold text-on-surface-variant uppercase tracking-widest text-right">
                   Hành động
                 </th>
               </tr>
@@ -151,7 +151,7 @@ export function ParishionerTable({ items, total, page, limit, canEdit = false, o
                     item.status === 'DECEASED' ? 'opacity-70' : ''
                   }`}
                 >
-                  <td className="px-5 py-4 text-sm text-[#78716C] font-medium">
+                  <td className="px-5 py-4 text-sm text-on-surface-variant font-medium">
                     {(startIdx + index).toString().padStart(2, '0')}
                   </td>
                   <td className="px-5 py-4">
@@ -189,7 +189,7 @@ export function ParishionerTable({ items, total, page, limit, canEdit = false, o
                         id={`preview-parishioner-${item.id}`}
                         title="Xem nhanh"
                         onClick={() => onPreview?.(item.id)}
-                        className="w-9 h-9 flex items-center justify-center rounded hover:bg-primary/10 text-[#78716C] hover:text-primary transition-all focus-visible:ring-2 focus-visible:ring-primary"
+                        className="w-9 h-9 flex items-center justify-center rounded hover:bg-primary/10 text-on-surface-variant hover:text-primary transition-all focus-visible:ring-2 focus-visible:ring-primary"
                       >
                         <span className="material-symbols-outlined text-lg">visibility</span>
                       </button>
@@ -198,7 +198,7 @@ export function ParishionerTable({ items, total, page, limit, canEdit = false, o
                         href={getDetailUrl(item.id)}
                         id={`view-parishioner-${item.id}`}
                         title="Xem chi tiết"
-                        className="w-9 h-9 flex items-center justify-center rounded hover:bg-primary/10 text-[#78716C] hover:text-primary transition-all focus-visible:ring-2 focus-visible:ring-primary"
+                        className="w-9 h-9 flex items-center justify-center rounded hover:bg-primary/10 text-on-surface-variant hover:text-primary transition-all focus-visible:ring-2 focus-visible:ring-primary"
                       >
                         <span className="material-symbols-outlined text-lg">open_in_new</span>
                       </Link>
@@ -207,7 +207,7 @@ export function ParishionerTable({ items, total, page, limit, canEdit = false, o
                           href={`/dashboard/parishioners/${item.id}/edit`}
                           id={`edit-parishioner-${item.id}`}
                           title="Chỉnh sửa"
-                          className="w-9 h-9 flex items-center justify-center rounded hover:bg-primary/10 text-[#78716C] hover:text-primary transition-all focus-visible:ring-2 focus-visible:ring-primary"
+                          className="w-9 h-9 flex items-center justify-center rounded hover:bg-primary/10 text-on-surface-variant hover:text-primary transition-all focus-visible:ring-2 focus-visible:ring-primary"
                         >
                           <span className="material-symbols-outlined text-lg">edit</span>
                         </Link>
@@ -222,7 +222,7 @@ export function ParishionerTable({ items, total, page, limit, canEdit = false, o
 
         {/* Desktop Pagination */}
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 px-5 py-4 bg-[#F5F5F4] border-t border-outline">
-          <p className="text-xs text-[#78716C] font-body">
+          <p className="text-xs text-on-surface-variant font-body">
             Hiển thị&nbsp;
             <span className="font-bold text-on-surface">
               {startIdx}–{endIdx}
@@ -285,7 +285,7 @@ export function ParishionerTable({ items, total, page, limit, canEdit = false, o
               </button>
               <Link
                 href={getDetailUrl(item.id)}
-                className="flex-1 h-12 flex items-center justify-center gap-1 text-xs font-bold text-[#78716C] border border-[#E7E5E4] rounded hover:bg-[#F5F5F4] transition-all active:scale-95"
+                className="flex-1 h-12 flex items-center justify-center gap-1 text-xs font-bold text-on-surface-variant border border-[#E7E5E4] rounded hover:bg-[#F5F5F4] transition-all active:scale-95"
               >
                 <span className="material-symbols-outlined text-sm">open_in_new</span>
                 CHI TIẾT
@@ -296,7 +296,7 @@ export function ParishionerTable({ items, total, page, limit, canEdit = false, o
 
         {/* Mobile Pagination */}
         <div className="flex flex-col items-center gap-3 py-4">
-          <p className="text-xs text-[#78716C] font-body">
+          <p className="text-xs text-on-surface-variant font-body">
             Hiển thị {startIdx}–{endIdx} / {total.toLocaleString('vi-VN')} giáo dân
           </p>
           <PaginationControls

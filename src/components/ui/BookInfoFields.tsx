@@ -45,7 +45,7 @@ export function BookInfoFields({
               errors.bookNo ? 'border-red-500' : 'border-outline text-on-surface'
             } ${disabled ? 'opacity-70 cursor-not-allowed' : ''}`}
           />
-          {errors.bookNo && <p className="mt-1 text-[10px] text-red-500">{errors.bookNo}</p>}
+          {errors.bookNo && <p className="mt-1 text-[11px] text-red-500">{errors.bookNo}</p>}
         </div>
         <div>
           <label className="block text-[11px] font-bold text-on-surface-variant uppercase tracking-widest mb-1">
@@ -61,7 +61,7 @@ export function BookInfoFields({
               errors.pageNo ? 'border-red-500' : 'border-outline text-on-surface'
             } ${disabled ? 'opacity-70 cursor-not-allowed' : ''}`}
           />
-          {errors.pageNo && <p className="mt-1 text-[10px] text-red-500">{errors.pageNo}</p>}
+          {errors.pageNo && <p className="mt-1 text-[11px] text-red-500">{errors.pageNo}</p>}
         </div>
         <div>
           <label className="block text-[11px] font-bold text-on-surface-variant uppercase tracking-widest mb-1">
@@ -77,7 +77,7 @@ export function BookInfoFields({
               errors.registryNumber ? 'border-red-500' : 'border-outline text-on-surface'
             } ${disabled ? 'opacity-70 cursor-not-allowed' : ''}`}
           />
-          {errors.registryNumber && <p className="mt-1 text-[10px] text-red-500">{errors.registryNumber}</p>}
+          {errors.registryNumber && <p className="mt-1 text-[11px] text-red-500">{errors.registryNumber}</p>}
         </div>
       </div>
     </div>

@@ -24,13 +24,13 @@ export default function CreateParishionerPage() {
 
         {/* Page Header */}
         <div className="mb-8">
-          <p className="text-[11px] font-bold text-[#78716C] uppercase tracking-[0.15em] font-body mb-1">
+          <p className="text-[11px] font-bold text-on-surface-variant uppercase tracking-[0.15em] font-body mb-1">
             Giáo dân &rsaquo; Thêm mới
           </p>
           <h1 className="text-3xl md:text-[36px] font-display font-bold text-primary mb-1">
             Thêm Giáo dân mới
           </h1>
-          <p className="text-sm font-body text-[#78716C]">
+          <p className="text-sm font-body text-on-surface-variant">
             Điền đầy đủ thông tin để tạo hồ sơ giáo dân mới trong hệ thống.
           </p>
         </div>

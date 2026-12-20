@@ -133,7 +133,7 @@ export function HouseholdFilterBar({ zones: zonesRaw, total = 0 }: { zones: Zone
               defaultValue={currentSearch}
               onChange={(e) => handleSearch(e.target.value)}
               placeholder="Tên chủ hộ hoặc mã hộ..."
-              className="flex-1 bg-transparent border-none p-0 text-sm text-on-surface focus:ring-0 placeholder:text-on-surface-variant/40 min-h-[44px]"
+              className="flex-1 bg-transparent border-none p-0 text-sm text-on-surface focus:ring-0 placeholder:text-on-surface-variant min-h-[44px]"
             />
           </div>
           <button
@@ -207,7 +207,7 @@ export function HouseholdFilterBar({ zones: zonesRaw, total = 0 }: { zones: Zone
               defaultValue={currentSearch}
               onChange={(e) => handleSearch(e.target.value)}
               placeholder="Tên chủ hộ hoặc mã hộ..."
-              className="bg-transparent border-none p-0 text-on-surface font-body focus:ring-0 placeholder:text-on-surface-variant/40"
+              className="bg-transparent border-none p-0 text-on-surface font-body focus:ring-0 placeholder:text-on-surface-variant"
             />
           </div>
         </div>

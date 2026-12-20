@@ -52,7 +52,7 @@ export function ParishGroupFilterBar({
           value={localSearch}
           onChange={(e) => setLocalSearch(e.target.value)}
           placeholder="Tìm tên hội đoàn..."
-          className="bg-transparent border-none p-0 text-on-surface font-body font-medium focus:ring-0 placeholder:text-on-surface-variant/40 min-h-[24px]"
+          className="bg-transparent border-none p-0 text-on-surface font-body font-medium focus:ring-0 placeholder:text-on-surface-variant min-h-[24px]"
         />
       </div>
 

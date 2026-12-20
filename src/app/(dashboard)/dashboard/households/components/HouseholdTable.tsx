@@ -43,20 +43,20 @@ export function HouseholdTable({ households, total, page, limit }: {
   const getStatusBadge = (status: string) => {
     if (status === 'ACTIVE') {
       return (
-        <span className="bg-tertiary-container text-tertiary text-[10px] px-2 py-0.5 rounded uppercase font-bold tracking-tighter border border-tertiary/20">
+        <span className="bg-tertiary-container text-tertiary text-[11px] px-2 py-0.5 rounded uppercase font-bold tracking-tighter border border-tertiary/20">
           Đang cư trú
         </span>
       );
     }
     if (status === 'DISSOLVED') {
       return (
-        <span className="bg-secondary-container text-secondary text-[10px] px-2 py-0.5 rounded uppercase font-bold tracking-tighter border border-secondary/20">
+        <span className="bg-secondary-container text-secondary text-[11px] px-2 py-0.5 rounded uppercase font-bold tracking-tighter border border-secondary/20">
           Vắng mặt
         </span>
       );
     }
     return (
-      <span className="bg-surface-container text-on-surface-variant text-[10px] px-2 py-0.5 rounded uppercase font-bold tracking-tighter border border-outline-variant/50">
+      <span className="bg-surface-container text-on-surface-variant text-[11px] px-2 py-0.5 rounded uppercase font-bold tracking-tighter border border-outline-variant/50">
         Chuyển xứ
       </span>
     );
@@ -154,12 +154,12 @@ export function HouseholdTable({ households, total, page, limit }: {
           <div key={item.id} className="bg-surface border border-outline rounded p-5 relative corner-accent active:scale-[0.98] transition-transform">
             <div className="flex justify-between items-start mb-4">
               <div>
-                <span className="text-[10px] font-bold text-primary tracking-widest uppercase mb-1 block">{item.household_code}</span>
+                <span className="text-[11px] font-bold text-primary tracking-widest uppercase mb-1 block">{item.household_code}</span>
                 <h3 className="text-lg font-display font-bold text-on-surface">
                   {item.head ? `${item.head.christian_name} ${item.head.full_name}` : 'Không xác định'}
                 </h3>
               </div>
-              <div className="bg-primary/10 text-primary px-2 py-1 rounded text-[10px] font-bold flex items-center gap-1">
+              <div className="bg-primary/10 text-primary px-2 py-1 rounded text-[11px] font-bold flex items-center gap-1">
                 <span className="material-symbols-outlined text-[12px]">groups</span>
                 {item.member_count} THÀNH VIÊN
               </div>

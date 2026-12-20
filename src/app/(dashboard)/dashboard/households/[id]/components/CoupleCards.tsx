@@ -26,7 +26,7 @@ function MaritalStatusBadge({ status }: { status?: string }) {
   
   return (
     <span className={cn(
-      "text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-sm border inline-flex items-center gap-1",
+      "text-[11px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-sm border inline-flex items-center gap-1",
       config.color
     )}>
       <span className="w-1 h-1 rounded-full bg-current opacity-40" />
@@ -72,7 +72,7 @@ export function CoupleCards({ household }: { household: Household }) {
           
           <div className="flex-1 min-w-0">
             <div className="flex flex-wrap items-center gap-2 mb-1">
-              <span className="text-[10px] font-bold text-primary uppercase tracking-widest bg-primary/10 px-2 py-0.5 rounded-sm inline-block">
+              <span className="text-[11px] font-bold text-primary uppercase tracking-widest bg-primary/10 px-2 py-0.5 rounded-sm inline-block">
                 {headRoleLabel}
               </span>
               <MaritalStatusBadge status={head?.marital_status} />
@@ -132,7 +132,7 @@ export function CoupleCards({ household }: { household: Household }) {
             
             <div className="flex-1 min-w-0">
               <div className="flex flex-wrap items-center gap-2 mb-1">
-                <span className="text-[10px] font-bold text-secondary uppercase tracking-widest bg-secondary-container px-2 py-0.5 rounded-sm inline-block">
+                <span className="text-[11px] font-bold text-secondary uppercase tracking-widest bg-secondary-container px-2 py-0.5 rounded-sm inline-block">
                   {spouseRoleLabel}
                 </span>
                 <MaritalStatusBadge status={spouse.marital_status} />
@@ -184,7 +184,7 @@ export function CoupleCards({ household }: { household: Household }) {
             <span className="material-symbols-outlined text-muted group-hover:text-primary transition-colors text-2xl">person_add</span>
           </div>
           <p className="text-muted group-hover:text-primary font-bold text-sm tracking-wide transition-colors">THÊM THÔNG TIN {spouseRoleLabel.toUpperCase()}</p>
-          <p className="text-[10px] text-muted/60 mt-1 uppercase tracking-tighter">Bấm để nhập mới thành viên</p>
+          <p className="text-[11px] text-muted/60 mt-1 uppercase tracking-tighter">Bấm để nhập mới thành viên</p>
         </Link>
       )}
     </section>

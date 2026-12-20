@@ -52,12 +52,12 @@ export function GroupHeader({ group, canEdit }: Props) {
                 </h1>
                 <div className="flex items-center gap-2">
                   {group.category && (
-                    <span className="text-[10px] uppercase tracking-widest font-bold px-3 py-1 rounded-full bg-primary text-white shadow-sm shadow-primary/20">
+                    <span className="text-[11px] uppercase tracking-widest font-bold px-3 py-1 rounded-full bg-primary text-white shadow-sm shadow-primary/20">
                       {group.category}
                     </span>
                   )}
                   <span
-                    className={`text-[10px] uppercase tracking-widest font-bold px-3 py-1 rounded-full border ${
+                    className={`text-[11px] uppercase tracking-widest font-bold px-3 py-1 rounded-full border ${
                       group.is_active
                         ? 'bg-green-50 text-green-700 border-green-200'
                         : 'bg-gray-50 text-gray-600 border-gray-200'

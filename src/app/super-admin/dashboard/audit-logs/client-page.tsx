@@ -103,7 +103,7 @@ function FilterBar({ filters, churches, onChange, onReset }: FilterBarProps) {
     <div className="bg-white border border-outline rounded-sm p-4">
       <div className="flex flex-wrap gap-3 items-end">
         <div className="space-y-1">
-          <label className="text-[10px] font-bold uppercase tracking-widest text-muted">Loại hành động</label>
+          <label className="text-[11px] font-bold uppercase tracking-widest text-muted">Loại hành động</label>
           <select
             value={filters.action_type ?? ''}
             onChange={(e) => onChange({ action_type: e.target.value || undefined, page: 1 })}
@@ -116,7 +116,7 @@ function FilterBar({ filters, churches, onChange, onReset }: FilterBarProps) {
         </div>
 
         <div className="space-y-1">
-          <label className="text-[10px] font-bold uppercase tracking-widest text-muted">Giáo xứ</label>
+          <label className="text-[11px] font-bold uppercase tracking-widest text-muted">Giáo xứ</label>
           <select
             value={filters.church_id ?? ''}
             onChange={(e) => onChange({ church_id: e.target.value || undefined, page: 1 })}
@@ -130,7 +130,7 @@ function FilterBar({ filters, churches, onChange, onReset }: FilterBarProps) {
         </div>
 
         <div className="space-y-1">
-          <label className="text-[10px] font-bold uppercase tracking-widest text-muted">Từ ngày</label>
+          <label className="text-[11px] font-bold uppercase tracking-widest text-muted">Từ ngày</label>
           <input
             type="date"
             value={filters.date_from ?? ''}
@@ -140,7 +140,7 @@ function FilterBar({ filters, churches, onChange, onReset }: FilterBarProps) {
         </div>
 
         <div className="space-y-1">
-          <label className="text-[10px] font-bold uppercase tracking-widest text-muted">Đến ngày</label>
+          <label className="text-[11px] font-bold uppercase tracking-widest text-muted">Đến ngày</label>
           <input
             type="date"
             value={filters.date_to ?? ''}
@@ -207,7 +207,7 @@ export default function AuditLogsClientPage() {
         {/* Table header */}
         <div className="hidden md:grid grid-cols-[90px_100px_1fr_140px_170px] gap-4 px-6 py-3 bg-vellum/60 border-b border-outline">
           {['Hành động', 'Đối tượng', 'Mô tả', 'Người dùng', 'Giáo xứ / Thời gian'].map((h) => (
-            <p key={h} className="text-[10px] font-bold uppercase tracking-widest text-muted">{h}</p>
+            <p key={h} className="text-[11px] font-bold uppercase tracking-widest text-muted">{h}</p>
           ))}
         </div>
 

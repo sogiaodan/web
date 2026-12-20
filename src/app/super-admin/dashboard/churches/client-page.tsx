@@ -57,14 +57,14 @@ function ChurchCard({ church, onClick }: ChurchCardProps) {
 
         <div className="grid grid-cols-2 gap-4 pt-4 border-t border-outline/50">
           <div className="space-y-1">
-            <p className="text-[10px] uppercase tracking-widest text-muted font-bold">Quản trị viên</p>
+            <p className="text-[11px] uppercase tracking-widest text-muted font-bold">Quản trị viên</p>
             <div className="flex items-center gap-2 text-sm text-foreground">
               <User className="h-3.5 w-3.5 text-muted shrink-0" />
               <span className="font-medium truncate">{church.admin?.name ?? '—'}</span>
             </div>
           </div>
           <div className="space-y-1">
-            <p className="text-[10px] uppercase tracking-widest text-muted font-bold">Ngày khởi tạo</p>
+            <p className="text-[11px] uppercase tracking-widest text-muted font-bold">Ngày khởi tạo</p>
             <div className="flex items-center gap-2 text-sm text-foreground">
               <Calendar className="h-3.5 w-3.5 text-muted shrink-0" />
               <span className="font-medium">
@@ -73,7 +73,7 @@ function ChurchCard({ church, onClick }: ChurchCardProps) {
             </div>
           </div>
           <div className="col-span-2 space-y-1">
-            <p className="text-[10px] uppercase tracking-widest text-muted font-bold">Email kỹ thuật</p>
+            <p className="text-[11px] uppercase tracking-widest text-muted font-bold">Email kỹ thuật</p>
             <div className="flex items-center gap-2 text-sm text-foreground">
               <Mail className="h-3.5 w-3.5 text-muted shrink-0" />
               <span className="font-medium truncate">{church.admin?.email ?? '—'}</span>

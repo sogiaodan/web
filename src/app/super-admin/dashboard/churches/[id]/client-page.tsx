@@ -105,7 +105,7 @@ function FormField({ label, value, name, type = 'text', readOnly = false, isEdit
 
   return (
     <div className="space-y-1.5">
-      <label className="text-[10px] font-bold text-muted uppercase tracking-widest">{label}</label>
+      <label className="text-[11px] font-bold text-muted uppercase tracking-widest">{label}</label>
       <input
         type={type}
         value={value}
@@ -200,7 +200,7 @@ function AdminAccountsTable({ church }: { church: ChurchDetail }) {
           <thead className="bg-vellum/60 border-b border-outline">
             <tr>
               {['Tên', 'Email', 'Vai trò', 'Trạng thái', 'Đăng nhập lần cuối'].map((h) => (
-                <th key={h} className="px-6 py-3 text-left text-[10px] font-bold uppercase tracking-widest text-muted">
+                <th key={h} className="px-6 py-3 text-left text-[11px] font-bold uppercase tracking-widest text-muted">
                   {h}
                 </th>
               ))}
@@ -255,7 +255,7 @@ function AdminAccountsTable({ church }: { church: ChurchDetail }) {
               <div className="flex items-center justify-between">
                 <p className="font-medium text-foreground">{admin.name}</p>
                 <span className={clsx(
-                  'inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-bold uppercase',
+                  'inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-bold uppercase',
                   admin.status === 'ACTIVE' ? 'bg-green-50 text-green-700' : 'bg-stone-100 text-stone-500',
                 )}>
                   {admin.status === 'ACTIVE' ? 'Hoạt động' : 'Vô hiệu'}
@@ -290,7 +290,7 @@ function ManagementPanel({ church, onToggleStatus }: ManagementPanelProps) {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="space-y-1">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-muted">Trạng thái</p>
+          <p className="text-[11px] font-bold uppercase tracking-widest text-muted">Trạng thái</p>
           <div className="flex items-center gap-2">
             <span className={clsx(
               'h-2.5 w-2.5 rounded-full shadow-sm',
@@ -306,21 +306,21 @@ function ManagementPanel({ church, onToggleStatus }: ManagementPanelProps) {
         </div>
 
         <div className="space-y-1">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-muted flex items-center gap-1">
+          <p className="text-[11px] font-bold uppercase tracking-widest text-muted flex items-center gap-1">
             <Users className="h-3 w-3" /> Tổng tài khoản
           </p>
           <p className="text-sm font-bold text-foreground">{church.user_count}</p>
         </div>
 
         <div className="space-y-1">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-muted flex items-center gap-1">
+          <p className="text-[11px] font-bold uppercase tracking-widest text-muted flex items-center gap-1">
             <Calendar className="h-3 w-3" /> Ngày khởi tạo
           </p>
           <p className="text-sm text-foreground">{formatDate(church.created_at)}</p>
         </div>
 
         <div className="space-y-1">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-muted flex items-center gap-1">
+          <p className="text-[11px] font-bold uppercase tracking-widest text-muted flex items-center gap-1">
             <Clock className="h-3 w-3" /> Lần sao lưu cuối
           </p>
           <p className="text-sm text-foreground">{formatDateTime(church.last_backup_at)}</p>
@@ -401,7 +401,7 @@ function BackupHealthPanel({ lastBackupAt }: { lastBackupAt: string | null }) {
 
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="space-y-1">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-muted flex items-center gap-1">
+          <p className="text-[11px] font-bold uppercase tracking-widest text-muted flex items-center gap-1">
             <Clock className="h-3 w-3" /> Sao lưu tự động gần nhất
           </p>
           <p className="text-sm font-medium text-foreground">
@@ -626,7 +626,7 @@ export default function ChurchDetailClientPage({ id }: Props) {
             />
             {/* Giáo phận select */}
             <div className="space-y-1.5">
-              <label className="text-[10px] font-bold text-muted uppercase tracking-widest">Giáo Phận</label>
+              <label className="text-[11px] font-bold text-muted uppercase tracking-widest">Giáo Phận</label>
               {!isEditing ? (
                 <input
                   type="text"
@@ -655,7 +655,7 @@ export default function ChurchDetailClientPage({ id }: Props) {
 
             {/* Giáo hạt select */}
             <div className="space-y-1.5">
-              <label className="text-[10px] font-bold text-muted uppercase tracking-widest">Giáo Hạt</label>
+              <label className="text-[11px] font-bold text-muted uppercase tracking-widest">Giáo Hạt</label>
               {!isEditing ? (
                 <input
                   type="text"
@@ -697,7 +697,7 @@ export default function ChurchDetailClientPage({ id }: Props) {
             />
             {/* Full-width address */}
             <div className="md:col-span-2 space-y-1.5">
-              <label className="text-[10px] font-bold text-muted uppercase tracking-widest">Địa Chỉ</label>
+              <label className="text-[11px] font-bold text-muted uppercase tracking-widest">Địa Chỉ</label>
               <input
                 type="text"
                 value={formState.address}

@@ -111,7 +111,7 @@ function TypeaheadInput<T>({
     <div className="space-y-1.5 relative" ref={containerRef}>
       <FieldLabel required={required}>{label}</FieldLabel>
       <div className="relative">
-        <span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-[#78716C] text-lg pointer-events-none">
+        <span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-lg pointer-events-none">
           person_search
         </span>
         <input
@@ -127,7 +127,7 @@ function TypeaheadInput<T>({
           <button
             type="button"
             onClick={() => { onClear(); onDisplayTextChange(''); setResults([]); setOpen(false); }}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-[#78716C] hover:text-primary transition-colors"
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-primary transition-colors"
           >
             <span className="material-symbols-outlined text-lg">close</span>
           </button>
@@ -139,7 +139,7 @@ function TypeaheadInput<T>({
       {open && displayText && (
         <div className="absolute left-0 right-0 top-full mt-1 bg-surface border border-[#E7E5E4] rounded shadow-lg z-30 max-h-52 overflow-y-auto">
           {loading ? (
-            <div className="p-4 text-center text-sm text-[#78716C] font-body">Đang tìm kiếm...</div>
+            <div className="p-4 text-center text-sm text-on-surface-variant font-body">Đang tìm kiếm...</div>
           ) : results.length > 0 ? (
             <ul>
               {results.map((r) => (
@@ -150,14 +150,14 @@ function TypeaheadInput<T>({
                 >
                   <div>
                     <p className="text-sm font-semibold text-[#1C1917] font-body">{r.label}</p>
-                    {r.sub && <p className="text-xs text-[#78716C] font-body">{r.sub}</p>}
+                    {r.sub && <p className="text-xs text-on-surface-variant font-body">{r.sub}</p>}
                   </div>
-                  <span className="material-symbols-outlined text-sm text-[#78716C] shrink-0 mt-0.5">check_circle</span>
+                  <span className="material-symbols-outlined text-sm text-on-surface-variant shrink-0 mt-0.5">check_circle</span>
                 </li>
               ))}
             </ul>
           ) : (
-            <div className="p-4 text-center text-sm text-[#78716C] font-body italic">Không tìm thấy kết quả</div>
+            <div className="p-4 text-center text-sm text-on-surface-variant font-body italic">Không tìm thấy kết quả</div>
           )}
         </div>
       )}
@@ -389,7 +389,7 @@ export function AddMemberForm({ household }: { household: Household }) {
     <form onSubmit={handleSubmit} noValidate className="space-y-8 pb-20">
       <div className="mb-8 md:mb-10 text-center">
         <h2 className="text-xl md:text-3xl font-display font-bold text-[#1C1917] mb-3">Thêm thành viên Hộ giáo</h2>
-        <div className="inline-flex items-center justify-center gap-2 text-[#78716C] bg-[#F5F5F4] px-4 py-2 rounded-full border border-[#E7E5E4]">
+        <div className="inline-flex items-center justify-center gap-2 text-on-surface-variant bg-[#F5F5F4] px-4 py-2 rounded-full border border-[#E7E5E4]">
           <span className="material-symbols-outlined text-lg text-primary">family_history</span>
           <span className="text-sm font-medium font-body">Hộ giáo: {household.head?.full_name || 'Không rõ chủ hộ'}</span>
         </div>
@@ -413,7 +413,7 @@ export function AddMemberForm({ household }: { household: Household }) {
           className={`flex items-center gap-2 px-4 py-2 rounded-full transition-all duration-300 ${
             showSearch 
               ? 'bg-primary text-white shadow-md' 
-              : 'text-[#78716C] bg-[#F5F5F4] hover:bg-[#E7E5E4] border border-[#E7E5E4]'
+              : 'text-on-surface-variant bg-[#F5F5F4] hover:bg-[#E7E5E4] border border-[#E7E5E4]'
           }`}
         >
           <span className="material-symbols-outlined text-lg">
@@ -477,14 +477,14 @@ export function AddMemberForm({ household }: { household: Household }) {
                           {!hideSpouseOption && <option value="SPOUSE">Vợ/Chồng</option>}
                           <option value="PARENT">Cha mẹ</option>
                         </select>
-                        <span className="absolute right-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-[#78716C] text-lg pointer-events-none">expand_more</span>
+                        <span className="absolute right-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-lg pointer-events-none">expand_more</span>
                       </div>
                     </div>
                 </div>
               )}
             </div>
             {!formData.existing_parishioner_id && (
-              <p className="mt-3 text-[11px] text-[#78716C] italic font-body">
+              <p className="mt-3 text-[11px] text-on-surface-variant italic font-body">
                 * Sử dụng tính năng này để liên kết giáo dân đã có hộ riêng về hộ gốc (genealogy link).
               </p>
             )}
@@ -566,7 +566,7 @@ export function AddMemberForm({ household }: { household: Household }) {
                   <option value="MOVED">Chuyển xứ</option>
                   <option value="DECEASED">Đã qua đời</option>
                 </select>
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-[#78716C] text-lg pointer-events-none">expand_more</span>
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-lg pointer-events-none">expand_more</span>
               </div>
             </div>
 
@@ -596,7 +596,7 @@ export function AddMemberForm({ household }: { household: Household }) {
                     <option value="RELIGIOUS">Tu sĩ</option>
                     <option value="PRIEST">Linh mục</option>
                   </select>
-                  <span className="absolute right-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-[#78716C] text-lg pointer-events-none">expand_more</span>
+                  <span className="absolute right-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-lg pointer-events-none">expand_more</span>
                 </div>
               </div>
             )}
@@ -634,7 +634,7 @@ export function AddMemberForm({ household }: { household: Household }) {
                       <option value="PARENT">Cha mẹ</option>
                       <option value="GRANDCHILD">Cháu</option>
                     </select>
-                    <span className="absolute right-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-[#78716C] text-lg pointer-events-none">expand_more</span>
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-lg pointer-events-none">expand_more</span>
                   </div>
                 )}
                 {formData.relationship_to_head === 'PARENT' && (
@@ -711,7 +711,7 @@ export function AddMemberForm({ household }: { household: Household }) {
                 <div className="p-3 border border-[#E7E5E4] bg-[#F5F5F4] rounded flex items-center justify-between">
                   <div>
                     <p className="text-sm font-semibold text-[#1C1917] font-body">{[head.christian_name, head.full_name].filter(Boolean).join(' ')}</p>
-                    <p className="text-xs text-[#78716C] font-body">Vai trò: Chủ hộ</p>
+                    <p className="text-xs text-on-surface-variant font-body">Vai trò: Chủ hộ</p>
                   </div>
                   <span className="material-symbols-outlined text-[#8B2635] text-xl">favorite</span>
                 </div>
@@ -746,7 +746,7 @@ export function AddMemberForm({ household }: { household: Household }) {
               placeholder="Nhập mã hộ hoặc tên chủ hộ của gia đình cha mẹ..."
               disabled={isSubmitting}
             />
-            <p className="mt-2 text-[10px] text-[#78716C] italic font-body">
+            <p className="mt-2 text-[11px] text-on-surface-variant italic font-body">
               * Hệ thống sẽ tự động liên kết thành viên này là con cái trong hộ giáo được chọn.
             </p>
           </div>
@@ -758,9 +758,9 @@ export function AddMemberForm({ household }: { household: Household }) {
                 <div className="p-3 border border-[#E7E5E4] bg-[#F5F5F4] rounded flex items-center justify-between">
                   <div>
                     <p className="text-sm font-semibold text-[#1C1917] font-body">{[inferredFather.christian_name, inferredFather.full_name].filter(Boolean).join(' ')}</p>
-                    <p className="text-xs text-[#78716C] font-body">Đã nhận diện từ Hộ giáo</p>
+                    <p className="text-xs text-on-surface-variant font-body">Đã nhận diện từ Hộ giáo</p>
                   </div>
-                  <span className="material-symbols-outlined text-[#78716C] text-xl">shield_person</span>
+                  <span className="material-symbols-outlined text-on-surface-variant text-xl">shield_person</span>
                 </div>
               </div>
             ) : (
@@ -785,9 +785,9 @@ export function AddMemberForm({ household }: { household: Household }) {
                 <div className="p-3 border border-[#E7E5E4] bg-[#F5F5F4] rounded flex items-center justify-between">
                   <div>
                     <p className="text-sm font-semibold text-[#1C1917] font-body">{[inferredMother.christian_name, inferredMother.full_name].filter(Boolean).join(' ')}</p>
-                    <p className="text-xs text-[#78716C] font-body">Đã nhận diện từ Hộ giáo</p>
+                    <p className="text-xs text-on-surface-variant font-body">Đã nhận diện từ Hộ giáo</p>
                   </div>
-                  <span className="material-symbols-outlined text-[#78716C] text-xl">pregnant_woman</span>
+                  <span className="material-symbols-outlined text-on-surface-variant text-xl">pregnant_woman</span>
                 </div>
               </div>
             ) : (
@@ -821,7 +821,7 @@ export function AddMemberForm({ household }: { household: Household }) {
             <div className="space-y-1.5">
               <FieldLabel>Số điện thoại</FieldLabel>
               <div className="relative">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-[#78716C] text-lg pointer-events-none">phone</span>
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-lg pointer-events-none">phone</span>
                 <input
                   type="tel"
                   value={formData.phone_number}
@@ -835,7 +835,7 @@ export function AddMemberForm({ household }: { household: Household }) {
             <div className="space-y-1.5">
               <FieldLabel>Nghề nghiệp</FieldLabel>
               <div className="relative">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-[#78716C] text-lg pointer-events-none">work</span>
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-lg pointer-events-none">work</span>
                 <input
                   type="text"
                   value={formData.occupation}

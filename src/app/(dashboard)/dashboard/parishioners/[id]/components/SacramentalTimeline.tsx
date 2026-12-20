@@ -71,7 +71,7 @@ function TimelineEntry({
           {/* Details */}
           <div className="space-y-1.5">
             {sacrament.place && (
-              <div className="flex items-center gap-1.5 text-sm text-[#78716C]">
+              <div className="flex items-center gap-1.5 text-sm text-on-surface-variant">
                 <span className="material-symbols-outlined text-sm shrink-0">
                   location_on
                 </span>
@@ -79,7 +79,7 @@ function TimelineEntry({
               </div>
             )}
             {sacrament.minister_name && (
-              <div className="flex items-center gap-1.5 text-sm text-[#78716C]">
+              <div className="flex items-center gap-1.5 text-sm text-on-surface-variant">
                 <span className="material-symbols-outlined text-sm shrink-0">
                   person
                 </span>
@@ -87,7 +87,7 @@ function TimelineEntry({
               </div>
             )}
             {sacrament.godparent_name && (
-              <div className="flex items-center gap-1.5 text-sm text-[#78716C]">
+              <div className="flex items-center gap-1.5 text-sm text-on-surface-variant">
                 <span className="material-symbols-outlined text-sm shrink-0">
                   favorite
                 </span>
@@ -99,10 +99,10 @@ function TimelineEntry({
       ) : (
         /* Not received — muted dashed style per spec */
         <div className="pb-4">
-          <p className="font-body font-medium text-base text-[#78716C]">
+          <p className="font-body font-medium text-base text-on-surface-variant">
             {meta?.label || 'Bí tích'}
           </p>
-          <p className="text-xs text-[#78716C]/50 font-body italic">Chưa ghi nhận</p>
+          <p className="text-xs text-on-surface-variant/50 font-body italic">Chưa ghi nhận</p>
         </div>
       )}
     </div>
@@ -163,7 +163,7 @@ function MarriageEntry({ marriage, isLast }: { marriage: MarriageInfo | null; is
               open_in_new
             </span>
           </p>
-          <div className="flex items-center gap-1.5 text-sm text-[#78716C]">
+          <div className="flex items-center gap-1.5 text-sm text-on-surface-variant">
             <span className="material-symbols-outlined text-sm shrink-0">person</span>
             <span className="font-body">
               {marriage.spouse.christian_name && `${marriage.spouse.christian_name} `}
@@ -171,7 +171,7 @@ function MarriageEntry({ marriage, isLast }: { marriage: MarriageInfo | null; is
             </span>
           </div>
           {marriage.minister_name && (
-            <div className="flex items-center gap-1.5 text-sm text-[#78716C] mt-1.5">
+            <div className="flex items-center gap-1.5 text-sm text-on-surface-variant mt-1.5">
               <span className="material-symbols-outlined text-sm shrink-0">person</span>
               <span className="font-body">{formatMinisterName(marriage.minister_name)}</span>
             </div>
@@ -179,8 +179,8 @@ function MarriageEntry({ marriage, isLast }: { marriage: MarriageInfo | null; is
         </>
       ) : (
         <div className="pb-4">
-          <p className="font-body font-medium text-base text-[#78716C]">Hôn phối</p>
-          <p className="text-xs text-[#78716C]/50 font-body italic">Chưa ghi nhận</p>
+          <p className="font-body font-medium text-base text-on-surface-variant">Hôn phối</p>
+          <p className="text-xs text-on-surface-variant/50 font-body italic">Chưa ghi nhận</p>
         </div>
       )}
     </div>

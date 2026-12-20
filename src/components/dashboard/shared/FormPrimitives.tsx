@@ -7,7 +7,7 @@ import React from 'react';
  */
 export function FieldLabel({ children, required, className = '' }: { children: React.ReactNode; required?: boolean; className?: string }) {
   return (
-    <label className={`block text-[10px] font-bold text-[#78716C] uppercase tracking-[0.12em] font-body mb-2 ${className}`}>
+    <label className={`block text-[11px] font-bold text-on-surface-variant uppercase tracking-[0.12em] font-body mb-2 ${className}`}>
       {children}
       {required && <span className="text-primary ml-0.5">*</span>}
     </label>
@@ -38,7 +38,7 @@ export function SectionHeader({ icon, title, subtitle, className = '' }: { icon:
       </div>
       <div>
         <h2 className="font-display font-bold text-[#1C1917] text-base">{title}</h2>
-        {subtitle && <p className="text-xs font-body text-[#78716C] mt-0.5">{subtitle}</p>}
+        {subtitle && <p className="text-xs font-body text-on-surface-variant mt-0.5">{subtitle}</p>}
       </div>
     </div>
   );

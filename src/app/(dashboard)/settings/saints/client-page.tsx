@@ -265,11 +265,11 @@ function SaintCard({
         </h3>
         <div className="mt-2 text-sm font-bold">
           {saint.gender === 'MALE' ? (
-            <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] uppercase bg-blue-100 text-blue-700">
+            <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] uppercase bg-blue-100 text-blue-700">
               NAM
             </span>
           ) : (
-            <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] uppercase bg-pink-100 text-pink-700">
+            <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] uppercase bg-pink-100 text-pink-700">
               NỮ
             </span>
           )}

@@ -90,7 +90,7 @@ export function StatusSyncAlert({ household }: { household: Household }) {
         {/* Sync Options Grid */}
         {showOptions && (
           <div className="px-5 pb-5 pt-2 border-t border-border-color bg-primary/[0.02] animate-in zoom-in-95 duration-200">
-            <p className="text-[10px] font-bold text-primary uppercase tracking-widest mb-3">Chọn tình trạng chung cho cặp đôi:</p>
+            <p className="text-[11px] font-bold text-primary uppercase tracking-widest mb-3">Chọn tình trạng chung cho cặp đôi:</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               {maritalStatusOptions.map((opt) => (
                 <button

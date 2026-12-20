@@ -88,7 +88,7 @@ export function SacramentFilterDrawer() {
         <span className="material-symbols-outlined text-sm">filter_list</span>
         <span className="hidden md:inline">Lọc</span>
         {activeCount > 0 && (
-          <span className="inline-flex items-center justify-center w-5 h-5 bg-primary text-white text-[10px] font-bold rounded-full ml-1">
+          <span className="inline-flex items-center justify-center w-5 h-5 bg-primary text-white text-[11px] font-bold rounded-full ml-1">
             {activeCount}
           </span>
         )}
@@ -130,7 +130,7 @@ export function SacramentFilterDrawer() {
 
         <div className="flex-1 overflow-y-auto px-6 py-6 space-y-8">
           <div className="space-y-4">
-            <label className="block text-[10px] font-bold text-on-surface-variant uppercase tracking-[0.12em]">
+            <label className="block text-[11px] font-bold text-on-surface-variant uppercase tracking-[0.12em]">
               Khoảng thời gian lãnh nhận
             </label>
             <div className="flex items-center gap-3">

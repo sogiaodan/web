@@ -51,7 +51,7 @@ export function SaintNameSelect({
   return (
     <div className={`space-y-1.5 ${className}`}>
       {label && (
-        <label className="block text-[10px] font-bold text-[#78716C] uppercase tracking-[0.12em] font-body mb-2">
+        <label className="block text-[11px] font-bold text-on-surface-variant uppercase tracking-[0.12em] font-body mb-2">
           {label}
           {required && <span className="text-primary ml-0.5">*</span>}
         </label>
@@ -73,7 +73,7 @@ export function SaintNameSelect({
               </option>
             ))}
           </select>
-          <span className="absolute right-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-[#78716C] text-lg pointer-events-none">
+          <span className="absolute right-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-lg pointer-events-none">
             expand_more
           </span>
         </div>

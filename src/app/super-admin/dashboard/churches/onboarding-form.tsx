@@ -90,7 +90,7 @@ export function ChurchOnboardingForm({ onSuccess, onCancel, mutation }: ChurchOn
           </div>
           <div>
             <h2 className="font-serif text-lg font-bold text-foreground">Onboard Giáo Xứ Mới</h2>
-            <p className="text-[10px] uppercase tracking-widest text-muted font-bold">Thực thể Tenant mới</p>
+            <p className="text-[11px] uppercase tracking-widest text-muted font-bold">Thực thể Tenant mới</p>
           </div>
         </div>
         <button
@@ -121,7 +121,7 @@ export function ChurchOnboardingForm({ onSuccess, onCancel, mutation }: ChurchOn
 
               {/* Schema name — auto-generated, lockable for manual override */}
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-widest text-muted mb-1.5">
+                <p className="text-[11px] font-bold uppercase tracking-widest text-muted mb-1.5">
                   Schema Name (Database)
                 </p>
 
@@ -166,7 +166,7 @@ export function ChurchOnboardingForm({ onSuccess, onCancel, mutation }: ChurchOn
                 )}
 
                 {!isSchemaEditable && (
-                  <p className="text-[10px] text-muted mt-1.5 italic">
+                  <p className="text-[11px] text-muted mt-1.5 italic">
                     Tự động sinh từ tên giáo xứ. Hover và bấm vào biểu tượng bút để chỉnh sửa thủ công.
                   </p>
                 )}

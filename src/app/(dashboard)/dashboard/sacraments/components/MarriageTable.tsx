@@ -126,8 +126,8 @@ export function MarriageTable({ items, page, limit, total }: MarriageTableProps)
           <div key={item.id} className="bg-surface border border-outline rounded-md p-4 shadow-sm relative overflow-hidden">
             {/* Type Badge */}
             <div className="flex items-center justify-between mb-2">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-primary">
-                MARRIAGE • BÍ TÍCH HÔN PHỐI
+              <span className="text-[11px] font-bold uppercase tracking-wider text-primary">
+                BÍ TÍCH HÔN PHỐI
               </span>
               
               {/* Decorative Icon Background */}
@@ -146,13 +146,13 @@ export function MarriageTable({ items, page, limit, total }: MarriageTableProps)
             
             <div className="grid grid-cols-2 gap-4 mb-4 relative z-10 border-t border-outline/50 pt-3">
               <div>
-                <span className="text-[10px] text-on-surface-variant uppercase font-bold tracking-wider block mb-1">Date</span>
+                <span className="text-[11px] text-on-surface-variant uppercase font-bold tracking-wider block mb-1">Ngày Hôn phối</span>
                 <span className="text-sm font-medium text-on-surface font-body">
                   {item.marriage_date ? formatDate(item.marriage_date) : <span className="text-amber-600">Đang rao</span>}
                 </span>
               </div>
               <div>
-                <span className="text-[10px] text-on-surface-variant uppercase font-bold tracking-wider block mb-1">Minister</span>
+                <span className="text-[11px] text-on-surface-variant uppercase font-bold tracking-wider block mb-1">Linh mục Chứng hôn</span>
                 <span className="text-sm font-medium text-on-surface font-body">
                   {item.minister ? `Lm. ${item.minister.full_name}` : '-'}
                 </span>
@@ -160,7 +160,7 @@ export function MarriageTable({ items, page, limit, total }: MarriageTableProps)
             </div>
             
             <div className="relative z-10">
-              <span className="text-[10px] text-on-surface-variant uppercase font-bold tracking-wider block mb-1">Witnesses</span>
+              <span className="text-[11px] text-on-surface-variant uppercase font-bold tracking-wider block mb-1">Người làm chứng</span>
               <div className="flex gap-2">
                 <span className="text-sm font-medium text-on-surface font-body">{item.witness_1_name || '-'} &amp; {item.witness_2_name || '-'}</span>
               </div>

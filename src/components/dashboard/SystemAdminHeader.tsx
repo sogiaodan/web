@@ -40,7 +40,7 @@ export default function SystemAdminHeader({ onMenuClick }: SystemAdminHeaderProp
 
       <div className="flex items-center gap-x-4 lg:gap-x-6">
         <div className="hidden sm:block text-right">
-            <p className="text-[10px] uppercase tracking-widest text-primary font-bold">Trạng thái hệ thống</p>
+            <p className="text-[11px] uppercase tracking-widest text-primary font-bold">Trạng thái hệ thống</p>
             <p className="text-xs text-green-600 font-medium">Hoạt động bình thường</p>
         </div>
       </div>

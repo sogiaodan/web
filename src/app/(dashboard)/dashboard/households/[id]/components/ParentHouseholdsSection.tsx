@@ -39,7 +39,7 @@ function OriginHouseholdCard({
     >
       {/* Label */}
       <div className="flex items-center justify-between">
-        <span className="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest">
+        <span className="text-[11px] font-bold text-on-surface-variant uppercase tracking-widest">
           {title}
         </span>
         <span className="material-symbols-outlined text-sm text-muted group-hover:text-primary transition-colors">

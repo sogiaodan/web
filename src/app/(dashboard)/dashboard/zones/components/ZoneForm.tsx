@@ -123,7 +123,7 @@ export function ZoneForm({ initialData, isEdit }: ZoneFormProps) {
 
       <form onSubmit={handleSubmit} className="space-y-6 relative">
         <div className="space-y-2">
-          <label className="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest">
+          <label className="text-[11px] font-bold text-on-surface-variant uppercase tracking-widest">
             Tên Giáo khu *
           </label>
           <input
@@ -139,7 +139,7 @@ export function ZoneForm({ initialData, isEdit }: ZoneFormProps) {
         </div>
 
         <div className="space-y-2 relative" ref={dropdownRef}>
-          <label className="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest">
+          <label className="text-[11px] font-bold text-on-surface-variant uppercase tracking-widest">
             Trưởng Giáo khu
           </label>
           <div className="relative">
@@ -187,7 +187,7 @@ export function ZoneForm({ initialData, isEdit }: ZoneFormProps) {
         </div>
 
         <div className="space-y-2">
-          <label className="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest">
+          <label className="text-[11px] font-bold text-on-surface-variant uppercase tracking-widest">
             Mô tả / Địa giới
           </label>
           <textarea
@@ -241,7 +241,7 @@ export function ZoneForm({ initialData, isEdit }: ZoneFormProps) {
           <span className="material-symbols-outlined text-[14px]">info</span>
           Tất cả thông tin sẽ được lưu trữ vào kho lưu trữ Sacred Vellum.
         </p>
-        <p className="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest">
+        <p className="text-[11px] font-bold text-on-surface-variant uppercase tracking-widest">
           ID: AUTO_GEN_01
         </p>
       </div>

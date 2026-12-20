@@ -264,12 +264,12 @@ export function CertificateTable({
 
               <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs font-body border-t border-outline/50 pt-2 mt-2">
                 <div>
-                  <span className="text-on-surface-variant uppercase text-[10px] font-bold tracking-wider block mb-0.5">Nơi cấp</span>
+                  <span className="text-on-surface-variant uppercase text-[11px] font-bold tracking-wider block mb-0.5">Nơi cấp</span>
                   <span className="text-on-surface">{item.issued_by || '—'}</span>
                 </div>
                 {item.certificate_no && (
                   <div>
-                    <span className="text-on-surface-variant uppercase text-[10px] font-bold tracking-wider block mb-0.5">Số hiệu</span>
+                    <span className="text-on-surface-variant uppercase text-[11px] font-bold tracking-wider block mb-0.5">Số hiệu</span>
                     <span className="font-semibold text-primary">{item.certificate_no}</span>
                   </div>
                 )}
