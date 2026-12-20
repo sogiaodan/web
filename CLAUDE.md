@@ -48,6 +48,16 @@ Source of truth: `src/app/globals.css` (`@theme inline` and `:root`); there is n
 - Use token classes, not hex values. A class built from a token that does not exist (e.g. `bg-surface-hover`, `muted-foreground`) silently does nothing: check `globals.css` first.
 - Icons: Material Symbols (`<span className="material-symbols-outlined">`) or `lucide-react`; match what the surrounding screen uses.
 - The product name shown to users is "Sổ Giáo Dân".
+- `PRODUCT.md` (users, purpose, constraints) and `DESIGN.md` (the design system in words, "The Parish Register") describe the intent; `globals.css` stays the source of truth for values. Update `DESIGN.md` in the same PR when a token or a recurring component changes.
+
+## Design reviews (Impeccable)
+
+The `impeccable` skill, when installed, reads `PRODUCT.md`, `DESIGN.md` and `.impeccable/`.
+- Routine UI changes (a field, a column, a bug): follow `DESIGN.md`; don't load the skill.
+- Asked to review, redesign or polish a screen: use `/impeccable <command> <one screen or component>` (`critique`, `audit`, `harden`, `adapt`, `polish`, `clarify`, `onboard`). Avoid `bolder`, `delight`, `overdrive`, `animate`, `colorize`: they work against this product's restraint.
+- Before opening a web PR that changes how a screen looks, run `/impeccable audit <changed screen>` against localhost or staging and fix P0/P1 findings or say why not in the PR.
+- Never point Impeccable (or any screenshot tool) at production: it holds real parishioners' data.
+- Detector ignores live in `.impeccable/config.json` (`cream-palette` is ignored: the vellum background is the brand).
 
 ## Sentry
 
