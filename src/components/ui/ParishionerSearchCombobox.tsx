@@ -24,7 +24,7 @@ export function ParishionerSearchCombobox({
   value,
   onChange,
   label = 'Người lãnh nhận',
-  placeholder = 'Tìm kiếm tên hoặc mã giáo dân...',
+  placeholder = 'Nhập họ tên giáo dân...',
   error,
   disabled = false,
   initialSelected = null,
@@ -165,6 +165,13 @@ export function ParishionerSearchCombobox({
               setIsOpen(true);
             }}
             onFocus={() => setIsOpen(true)}
+            onKeyDown={(e) => {
+              // Enter picks the first result instead of submitting the form.
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                if (visibleResults.length > 0) handleSelect(visibleResults[0]);
+              }
+            }}
             disabled={disabled}
           />
           {isLoading && (
