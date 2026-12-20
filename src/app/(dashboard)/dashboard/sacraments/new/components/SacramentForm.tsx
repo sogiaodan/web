@@ -17,6 +17,8 @@ import { Loader2 } from 'lucide-react';
 import { useAuth } from '@/components/providers/auth-provider';
 import { DatePicker } from '@/components/dashboard/shared/DatePicker';
 import { formatDate } from '@/lib/utils';
+import { focusFirstInvalid, getInputCls } from '@/components/dashboard/shared/FormPrimitives';
+import { useLeaveGuard } from '@/components/dashboard/shared/UnsavedChanges';
 
 const sacramentSchema = z.object({
   parishioner_id: z.string().min(1, 'Vui lòng chọn người lãnh nhận'),
@@ -58,7 +60,7 @@ export function SacramentForm({ type, id, initialData, initialParishioner, readO
     control,
     register,
     handleSubmit,
-    formState: { errors },
+    formState: { errors, isDirty, isSubmitSuccessful },
   } = useForm<SacramentFormValues>({
     resolver: zodResolver(sacramentSchema),
     defaultValues: {
@@ -79,6 +81,7 @@ export function SacramentForm({ type, id, initialData, initialParishioner, readO
   const isEdit = !!id;
   const typeLabel = SACRAMENT_TYPE_LABELS[type];
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const { requestLeave, dialog: leaveDialog } = useLeaveGuard(!readOnly && isDirty && !isSubmitSuccessful);
 
   // One live record per person and type (API rule): warn as soon as the
   // recipient is picked instead of after the whole form is filled in.
@@ -123,20 +126,45 @@ export function SacramentForm({ type, id, initialData, initialParishioner, readO
 
   const isSubmitting = createMutation.isPending || updateMutation.isPending;
 
+  // Fields in on-screen order, so the caret lands on the first one to fix.
+  const onInvalid = (errs: Partial<Record<keyof SacramentFormValues, unknown>>) => {
+    const order: [keyof SacramentFormValues, string][] = [
+      ['parishioner_id', 'sf-parishioner'],
+      ['date', 'sf-date'],
+    ];
+    focusFirstInvalid(order.filter(([k]) => errs[k]).map(([, id]) => id));
+  };
+
+  const fieldCls = (extra = '') =>
+    `${getInputCls(readOnly)} rounded-sm ${readOnly ? 'bg-surface-container' : ''} ${extra}`;
+
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-      <div className="bg-surface rounded-sm border border-outline p-6">
+    <form onSubmit={handleSubmit(onSubmit, onInvalid)} noValidate className="space-y-6">
+      {leaveDialog}
+      <div className="bg-surface rounded-sm border border-outline p-4 sm:p-6">
         <div className="space-y-6">
           <Controller
             control={control}
             name="parishioner_id"
             render={({ field }) => (
               <ParishionerSearchCombobox
+                id="sf-parishioner"
+                required
                 value={field.value}
                 onChange={(id) => field.onChange(id || '')}
                 error={errors.parishioner_id?.message}
                 disabled={readOnly || isEdit}
                 initialSelected={initialParishioner}
+                emptyAction={
+                  <Link
+                    href="/dashboard/parishioners/new"
+                    target="_blank"
+                    rel="noopener"
+                    className="inline-flex min-h-11 items-center gap-1 font-semibold text-primary underline"
+                  >
+                    Thêm giáo dân mới (mở tab mới)
+                  </Link>
+                }
               />
             )}
           />
@@ -160,6 +188,7 @@ export function SacramentForm({ type, id, initialData, initialParishioner, readO
               name="date"
               render={({ field }) => (
                 <DatePicker
+                  id="sf-date"
                   label="Ngày lãnh nhận"
                   required
                   value={field.value}
@@ -173,15 +202,16 @@ export function SacramentForm({ type, id, initialData, initialParishioner, readO
             />
 
             <div>
-              <label className="block text-[11px] font-bold text-on-surface-variant uppercase tracking-widest mb-1">
+              <label htmlFor="sf-place" className="block text-[11px] font-bold text-on-surface-variant uppercase tracking-widest mb-1">
                 Nơi lãnh nhận
               </label>
               <input
+                id="sf-place"
                 type="text"
                 disabled={readOnly}
                 {...register('place')}
                 placeholder="Ví dụ: Giáo xứ Kẻ Sặt..."
-                className={`w-full bg-surface border border-outline rounded-sm px-3 py-3 text-sm font-body text-on-surface focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all ${readOnly ? 'opacity-70 cursor-not-allowed bg-surface-container' : ''}`}
+                className={fieldCls()}
               />
             </div>
           </div>
@@ -192,6 +222,7 @@ export function SacramentForm({ type, id, initialData, initialParishioner, readO
               name="minister_id"
               render={({ field }) => (
                 <PriestDropdown
+                  id="sf-minister"
                   value={field.value || null}
                   onChange={(id) => field.onChange(id || '')}
                   error={errors.minister_id?.message}
@@ -201,15 +232,17 @@ export function SacramentForm({ type, id, initialData, initialParishioner, readO
             />
 
             <div>
-              <label className="block text-[11px] font-bold text-on-surface-variant uppercase tracking-widest mb-1">
+              <label htmlFor="sf-godparent" className="block text-[11px] font-bold text-on-surface-variant uppercase tracking-widest mb-1">
                 Người đỡ đầu
               </label>
               <input
+                id="sf-godparent"
                 type="text"
                 disabled={readOnly}
                 {...register('godparent_name')}
                 placeholder="VD: Giuse Nguyễn Văn A"
-                className={`w-full bg-surface border border-outline rounded-sm px-3 py-3 text-sm font-body text-on-surface focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all ${readOnly ? 'opacity-70 cursor-not-allowed bg-surface-container' : ''}`}
+                autoComplete="off"
+                className={fieldCls()}
               />
             </div>
           </div>
@@ -243,15 +276,16 @@ export function SacramentForm({ type, id, initialData, initialParishioner, readO
         />
 
         <div className="mt-6">
-          <label className="block text-[11px] font-bold text-on-surface-variant uppercase tracking-widest mb-1">
+          <label htmlFor="sf-note" className="block text-[11px] font-bold text-on-surface-variant uppercase tracking-widest mb-1">
             Ghi chú
           </label>
           <textarea
+            id="sf-note"
             {...register('note')}
             disabled={readOnly}
             rows={3}
             placeholder="Ghi chú thêm về bí tích..."
-            className={`w-full bg-surface border border-outline rounded-sm px-3 py-3 text-sm font-body text-on-surface focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all resize-none ${readOnly ? 'opacity-70 cursor-not-allowed bg-surface-container' : ''}`}
+            className={fieldCls('resize-none')}
           />
         </div>
       </div>
@@ -270,20 +304,20 @@ export function SacramentForm({ type, id, initialData, initialParishioner, readO
             disabled={isSubmitting || !!existingRecord}
             className="w-full sm:w-auto flex items-center justify-center gap-2 bg-primary text-white px-6 py-3 rounded-sm font-bold text-sm hover:bg-primary/90 transition-colors shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed order-1 sm:order-2"
           >
-            {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
+            {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
             {isEdit ? 'CẬP NHẬT BẢN GHI' : 'GHI NHẬN BẢN GHI'}
           </button>
         )}
         <button
           type="button"
-          onClick={() => {
+          onClick={() => requestLeave(() => {
             if (onCancel) {
               onCancel();
             } else {
-              router.push('/dashboard/sacraments');
+              router.push(`/dashboard/sacraments?type=${type}`);
             }
-          }}
-          className="w-full sm:w-auto px-6 py-3 text-sm font-bold text-primary hover:bg-hover-bg rounded-sm transition-colors border border-primary sm:border-transparent focus-visible:border-outline order-2 sm:order-1"
+          })}
+          className="w-full sm:w-auto min-h-11 px-6 py-3 text-sm font-bold text-primary hover:bg-hover-bg rounded-sm transition-colors border border-primary sm:border-transparent focus-visible:border-outline order-2 sm:order-1"
         >
           Hủy bỏ
         </button>

@@ -106,7 +106,7 @@ export function HouseholdDetailHeader({ household }: { household: Household }) {
                      min-h-[48px] rounded-sm shadow-sm transition-all active:scale-95 hover:bg-primary/90
                      flex-1 sm:flex-none sm:w-auto"
         >
-          <span className="material-symbols-outlined text-lg">person_add</span>
+          <span className="material-symbols-outlined text-lg" aria-hidden="true">person_add</span>
           Thêm thành viên
         </Link>
         
@@ -118,7 +118,7 @@ export function HouseholdDetailHeader({ household }: { household: Household }) {
             onClick={() => setIsMenuOpen((o) => !o)}
             className={`flex items-center justify-center p-2 min-h-[48px] min-w-[48px] rounded-full transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${isMenuOpen ? 'bg-hover-bg text-foreground' : 'text-muted hover:bg-hover-bg hover:text-foreground'}`}
           >
-            <MoreVertical className="w-5 h-5" />
+            <MoreVertical className="w-5 h-5" aria-hidden="true" />
           </button>
 
           {isMenuOpen && (
@@ -128,7 +128,7 @@ export function HouseholdDetailHeader({ household }: { household: Household }) {
                 className="w-full flex items-center gap-3 px-4 py-3 min-h-[48px] text-sm text-foreground hover:bg-hover-bg transition-colors text-left"
                 onClick={() => { setIsMenuOpen(false); setIsEditModalOpen(true); }}
               >
-                <Edit2 className="h-4 w-4 text-muted" />
+                <Edit2 className="h-4 w-4 text-muted" aria-hidden="true" />
                 Chỉnh sửa thông tin
               </button>
               {canSplit && <button
@@ -136,7 +136,7 @@ export function HouseholdDetailHeader({ household }: { household: Household }) {
                 onClick={() => { setIsMenuOpen(false); setIsSplitModalOpen(true); }}
                 className="w-full flex items-center gap-3 px-4 py-3 min-h-[48px] text-sm text-foreground hover:bg-hover-bg transition-colors text-left"
               >
-                <span className="material-symbols-outlined text-[16px] text-muted shrink-0">church</span>
+                <span className="material-symbols-outlined text-[16px] text-muted shrink-0" aria-hidden="true">church</span>
                 Tách hộ
               </button>}
             </div>

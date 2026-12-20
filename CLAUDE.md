@@ -33,7 +33,8 @@ Next.js 16 (App Router) + React Query + Tailwind v4 on Vercel. One app serves th
 ## Forms and components
 
 - New forms: react-hook-form + `zodResolver`, schema at module scope, `import * as z from 'zod'` (zod v4), Vietnamese error messages. Disable the submit button while pending; report success and API errors with `toast` from `sonner`.
-- Form primitives: `FieldLabel`, `FieldError`, `SectionHeader` (icon = Material Symbol name), `getInputCls(disabled, error)` in `src/components/dashboard/shared/FormPrimitives.tsx`.
+- Form primitives: `FieldLabel` (pass `htmlFor`), `FieldError` (pass `id={errorId(id)}`), `fieldA11y(id, error)`, `SectionHeader` (icon = Material Symbol name), `getInputCls(disabled, error)`, `focusFirstInvalid(ids)` in `src/components/dashboard/shared/FormPrimitives.tsx`. The domain inputs take an `id` too.
+- Data-entry forms guard unsaved input with `useLeaveGuard(dirty)` (`src/components/dashboard/shared/UnsavedChanges.tsx`): wrap Hủy/back in `requestLeave(...)` and render the returned `dialog`.
 - Use the domain inputs instead of raw elements: `DatePicker` (value ISO `YYYY-MM-DD`, shows `dd/MM/yyyy`), `GenderSelect` (MALE/FEMALE), `SaintNameSelect` in `src/components/dashboard/shared/`; `PriestDropdown`, `ParishionerSearchCombobox`, `HouseholdSearchCombobox`, `BookInfoFields`, `PaginationControls`, `LoadingSection`, `ErrorSection` in `src/components/ui/`.
 - Dates for display: `formatDate()` from `src/lib/utils.ts` (vi-VN), not a local copy. Class names: `cn()` from the same file.
 - Images: `next/image`, never `<img>`. Tables need a card layout on mobile.
