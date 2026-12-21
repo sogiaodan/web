@@ -111,13 +111,51 @@ export function AddMemberForm({ household }: { household: Household }) {
   const [saved, setSaved] = useState(false);
   // What the form held when it opened, to tell whether anything was typed.
   const snapshot = JSON.stringify([formData, fatherText, motherText, originText, existingText]);
-  const [initialSnapshot] = useState(snapshot);
-  const isDirty = !saved && snapshot !== initialSnapshot;
+  const [baseline, setBaseline] = useState(snapshot);
+  const isDirty = !saved && snapshot !== baseline;
+  // People saved with "Lưu và thêm người khác" since the form opened.
+  const [addedNames, setAddedNames] = useState<string[]>([]);
   const { requestLeave, dialog: leaveDialog } = useLeaveGuard(isDirty);
   const detailHref = `/dashboard/households/${household.id}`;
 
   const set = (key: keyof FormData, value: FormData[keyof FormData]) =>
     setFormData((p) => ({ ...p, [key]: value }));
+
+  // After "Lưu và thêm người khác": clear the person, keep what siblings
+  // share (relationship, status, chosen parents and origin), ask gender first.
+  const startNext = () => {
+    const keepRel = formData.relationship_to_head === 'CHILD' || formData.relationship_to_head === 'GRANDCHILD';
+    const next: FormData = {
+      christian_name: '', full_name: '', nick_name: '', gender: '', birth_date: '',
+      father_id: keepRel ? formData.father_id : '',
+      mother_id: keepRel ? formData.mother_id : '',
+      phone_number: '', occupation: '', is_non_catholic: false,
+      status: formData.status === 'DECEASED' ? 'RESIDING' : formData.status,
+      marital_status: 'SINGLE', date_of_death: '',
+      relationship_to_head: keepRel ? formData.relationship_to_head : 'CHILD',
+      origin_household_id: keepRel ? formData.origin_household_id : '',
+      existing_parishioner_id: '',
+    };
+    const nextFather = keepRel ? fatherText : '';
+    const nextMother = keepRel ? motherText : '';
+    const nextOrigin = keepRel ? originText : '';
+    setFormData(next);
+    setFatherText(nextFather);
+    setMotherText(nextMother);
+    setOriginText(nextOrigin);
+    setExistingText('');
+    setShowSearch(false);
+    setSelectedParishionerRole(null);
+    setSelectedParishionerBirthDate(null);
+    setSelectedHouseholdId(null);
+    setSelectedMarried(false);
+    setErrors({});
+    setBaseline(JSON.stringify([next, nextFather, nextMother, nextOrigin, '']));
+    // Opened from the spouse card (?relationship=SPOUSE locks the field): the
+    // next person is a child, so drop the lock.
+    if (paramRel || paramGender) router.replace(`/dashboard/households/${household.id}/add-member`, { scroll: false });
+    requestAnimationFrame(() => focusFirstInvalid(['am-gender']));
+  };
   const clearError = (key: keyof FormErrors) =>
     setErrors((p) => (p[key] ? { ...p, [key]: undefined } : p));
 
@@ -146,8 +184,10 @@ export function AddMemberForm({ household }: { household: Household }) {
     return newErrors;
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    // "Lưu và thêm người khác" stays on the form for the next family member.
+    const again = (e.nativeEvent as SubmitEvent).submitter?.getAttribute('data-again') === 'true';
     const found = validate();
     const invalid = FIELD_ORDER.filter((f) => found[f.key]);
     if (invalid.length > 0) {
@@ -179,10 +219,17 @@ export function AddMemberForm({ household }: { household: Household }) {
       };
 
       const result = await addMemberMutation.mutateAsync(payload);
-      setSaved(true);
-      toast.success(result?.linked_only
+      const message = result?.linked_only
         ? 'Đã gắn quan hệ. Người này vẫn ở hộ của mình.'
-        : formData.existing_parishioner_id ? 'Đã thêm giáo dân vào hộ' : 'Thêm thành viên mới thành công');
+        : formData.existing_parishioner_id ? 'Đã thêm giáo dân vào hộ' : 'Thêm thành viên mới thành công';
+      if (again) {
+        toast.success(`${message} Nhập tiếp người khác.`);
+        setAddedNames((n) => [...n, formData.full_name || existingText]);
+        startNext();
+        return;
+      }
+      setSaved(true);
+      toast.success(message);
       router.push(detailHref);
       router.refresh();
     } catch (err: unknown) {
@@ -803,6 +850,13 @@ export function AddMemberForm({ household }: { household: Household }) {
         </div>
       )}
 
+      {addedNames.length > 0 && (
+        <p role="status" className="flex items-start gap-2 rounded-sm border border-success/20 bg-success-bg px-4 py-3 text-sm text-success">
+          <span className="material-symbols-outlined text-lg leading-none" aria-hidden="true">check_circle</span>
+          <span>Đã lưu {addedNames.length} người trong lượt này: {addedNames.join(', ')}.</span>
+        </p>
+      )}
+
       {/* SUBMIT BUTTONS */}
       <div className="flex flex-col-reverse sm:flex-row items-center justify-end gap-3 pt-6 border-t border-outline">
         <button
@@ -812,6 +866,15 @@ export function AddMemberForm({ household }: { household: Household }) {
           className="w-full sm:w-auto h-12 px-6 border border-outline text-on-surface text-sm font-medium rounded hover:bg-hover-bg transition-all active:scale-95 disabled:opacity-50"
         >
           Hủy
+        </button>
+        <button
+          type="submit"
+          data-again="true"
+          disabled={isSubmitting}
+          className="w-full sm:w-auto h-12 px-6 border border-primary text-primary text-sm font-bold rounded hover:bg-hover-bg transition-all active:scale-95 disabled:opacity-50 flex items-center justify-center gap-2"
+        >
+          <span className="material-symbols-outlined text-lg" aria-hidden="true">person_add</span>
+          <span>Lưu và thêm người khác</span>
         </button>
         <button
           type="submit"

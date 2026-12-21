@@ -167,12 +167,12 @@ export function MarriageForm({ id, initialData, initialHusband, initialWife, rea
 
   const addParishionerLink = (
     <Link
-      href="/dashboard/parishioners/new"
+      href="/dashboard/households"
       target="_blank"
       rel="noopener"
       className="inline-flex min-h-11 items-center gap-1 font-semibold text-primary underline"
     >
-      Thêm giáo dân mới (mở tab mới)
+      Thêm giáo dân từ trang Hộ giáo (mở tab mới)
     </Link>
   );
 
