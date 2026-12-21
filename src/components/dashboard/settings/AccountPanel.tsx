@@ -140,16 +140,22 @@ export default function AccountPanel({ isOpen, onClose }: AccountPanelProps) {
       />
 
       <div className={clsx(
-        "fixed inset-y-0 right-0 z-[70] flex w-full lg:w-[320px] flex-col bg-background border-l border-outline shadow-xl transition-transform duration-300 ease-in-out lg:z-40",
-        isOpen ? "translate-x-0" : "translate-x-full"
-      )}>
+        "fixed inset-y-0 right-0 z-[70] flex w-full lg:w-[320px] flex-col bg-background border-l border-outline transition-[transform,visibility,box-shadow] duration-300 ease-in-out lg:z-40",
+        // Closed: no shadow bleeding into the page, and invisible so its
+        // buttons and fields leave the Tab order.
+        isOpen ? "translate-x-0 shadow-xl visible" : "translate-x-full shadow-none invisible"
+      )}
+        role="dialog"
+        aria-labelledby="account-panel-title"
+      >
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-outline">
-          <h2 className="font-sans text-base font-semibold text-foreground">
-            {mode === 'VIEW' ? 'Account Information' : mode === 'EDIT' ? 'Edit Account' : 'Change Password'}
+          <h2 id="account-panel-title" className="font-sans text-base font-semibold text-foreground">
+            {mode === 'VIEW' ? 'Thông tin tài khoản' : mode === 'EDIT' ? 'Sửa thông tin tài khoản' : 'Đổi mật khẩu'}
           </h2>
           <button 
             type="button" 
+            aria-label="Đóng"
             className="p-2 -mr-2 text-muted hover:text-foreground inline-flex min-h-[48px] min-w-[48px] items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
             onClick={onClose}
           >

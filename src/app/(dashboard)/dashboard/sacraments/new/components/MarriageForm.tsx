@@ -135,9 +135,9 @@ export function MarriageForm({ id, initialData, initialHusband, initialWife, rea
         
         {/* Tân nương / Tân lang */}
         <div>
-          <h3 className="font-display font-bold text-sm text-on-surface mb-4 pb-2 border-b border-outline uppercase">
+          <h2 className="font-display font-bold text-sm text-on-surface mb-4 pb-2 border-b border-outline uppercase">
             Thông tin Tân hôn
-          </h3>
+          </h2>
           <div className="mb-4 hidden">
             <label className="flex items-center gap-2 cursor-pointer w-max">
               <input
@@ -239,9 +239,9 @@ export function MarriageForm({ id, initialData, initialHusband, initialWife, rea
 
         {/* Thông tin Cử hành */}
         <div>
-          <h3 className="font-display font-bold text-sm text-on-surface mb-4 pb-2 border-b border-outline uppercase">
+          <h2 className="font-display font-bold text-sm text-on-surface mb-4 pb-2 border-b border-outline uppercase">
             Thông tin Cử hành
-          </h3>
+          </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <Controller
               control={control}
@@ -306,9 +306,9 @@ export function MarriageForm({ id, initialData, initialHusband, initialWife, rea
 
         {/* Người làm chứng */}
         <div>
-          <h3 className="font-display font-bold text-sm text-on-surface mb-4 pb-2 border-b border-outline uppercase">
+          <h2 className="font-display font-bold text-sm text-on-surface mb-4 pb-2 border-b border-outline uppercase">
             Người làm chứng
-          </h3>
+          </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
               <label className="block text-[11px] font-bold text-on-surface-variant uppercase tracking-widest mb-1">

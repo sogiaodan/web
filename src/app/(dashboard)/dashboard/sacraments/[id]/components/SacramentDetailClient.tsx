@@ -216,7 +216,7 @@ export function SacramentDetailClient({ id }: { id: string }) {
                 <span className="text-base font-bold text-on-surface">{sacrament.page_no || '-'}</span>
               </div>
               <div className="flex justify-between items-end">
-                <span className="text-sm font-body text-on-surface-variant">Số thứ tự (Entry No.)</span>
+                <span className="text-sm font-body text-on-surface-variant">Số Danh Bộ</span>
                 <span className="text-base font-bold text-on-surface">{sacrament.registry_number || '-'}</span>
               </div>
             </div>

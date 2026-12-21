@@ -6,7 +6,8 @@ import { toast } from 'sonner';
 import { Loader2 } from 'lucide-react';
 import { ParishionerDetail, ParishionerLookup, ParishionerGender } from '@/types/parishioner';
 import { SaintNameSelect } from '@/components/dashboard/shared/SaintNameSelect';
-import { FieldLabel, FieldError, SectionHeader, getInputCls } from '@/components/dashboard/shared/FormPrimitives';
+import { FieldLabel, FieldError, SectionHeader, getInputCls, errorId, fieldA11y, focusFirstInvalid } from '@/components/dashboard/shared/FormPrimitives';
+import { useLeaveGuard } from '@/components/dashboard/shared/UnsavedChanges';
 import { GenderSelect } from '@/components/dashboard/shared/GenderSelect';
 import { DatePicker } from '@/components/dashboard/shared/DatePicker';
 import Link from 'next/link';
@@ -20,7 +21,14 @@ interface TypeaheadResult {
   sub?: string;
 }
 
+const TYPEAHEAD_DEBOUNCE_MS = 250;
+
+/**
+ * Free-text search that links a record, following the WAI-ARIA combobox
+ * pattern: arrow keys move through the results, Enter picks, Escape closes.
+ */
 function TypeaheadInput<T>({
+  id,
   label,
   required,
   value,
@@ -35,6 +43,7 @@ function TypeaheadInput<T>({
   error,
   gender,
 }: {
+  id: string;
   label: string;
   required?: boolean;
   value: string;
@@ -49,11 +58,17 @@ function TypeaheadInput<T>({
   error?: string;
   gender?: 'MALE' | 'FEMALE';
 }) {
+  const listboxId = `${id}-listbox`;
   const [results, setResults] = useState<TypeaheadResult[]>([]);
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(-1);
   const debounceRef = useRef<NodeJS.Timeout | null>(null);
+  // Bumped on every search so a slow answer to an older query is ignored.
+  const requestRef = useRef(0);
   const containerRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const handler = (e: MouseEvent) => {
@@ -65,38 +80,56 @@ function TypeaheadInput<T>({
     return () => document.removeEventListener('mousedown', handler);
   }, []);
 
+  useEffect(() => () => {
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+  }, []);
+
   const search = useCallback(
     (q: string) => {
-      if (!q.trim() || q.trim().length < 1) {
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+      if (!q.trim()) {
+        requestRef.current++;
+        setLoading(false);
         setResults([]);
         setOpen(false);
         return;
       }
-      if (debounceRef.current) clearTimeout(debounceRef.current);
       setLoading(true);
       setOpen(true);
+      const request = ++requestRef.current;
       debounceRef.current = setTimeout(async () => {
         try {
           let url = fetchUrl(q);
           if (gender) url += `&gender=${gender}`;
-          const res = await fetch(url, { credentials: 'include' });
-          if (res.ok) {
-            const body = await res.json() as { data?: { items?: unknown[] } | unknown[] };
-            const data = (body.data && !Array.isArray(body.data) ? (body.data.items || []) : (body.data || [])).map((item) => mapResult(item as T));
-            setResults(data);
-          }
+          const body = await apiFetch<{ items?: unknown[] } | unknown[]>(url);
+          if (request !== requestRef.current) return;
+          const rows = Array.isArray(body) ? body : (body?.items || []);
+          const data = rows.map((item) => mapResult(item as T));
+          setResults(data);
+          setFailed(false);
+          setActiveIndex(data.length > 0 ? 0 : -1);
         } catch {
+          if (request !== requestRef.current) return;
           setResults([]);
+          setFailed(true);
         } finally {
-          setLoading(false);
+          if (request === requestRef.current) setLoading(false);
         }
-      }, 600);
+      }, TYPEAHEAD_DEBOUNCE_MS);
     },
     [fetchUrl, mapResult, gender]
   );
 
+  const pick = (r: TypeaheadResult) => {
+    onSelect(r);
+    onDisplayTextChange(r.label);
+    setOpen(false);
+    setActiveIndex(-1);
+  };
+
   const handleChange = (v: string) => {
     onDisplayTextChange(v);
+    setActiveIndex(-1);
     // Editing the text after a pick must not keep the old link (the field
     // would show one person while the record links another).
     if (value) onClear();
@@ -109,65 +142,116 @@ function TypeaheadInput<T>({
     search(v);
   };
 
+  const showPanel = open && !!displayText;
+  const showList = showPanel && !loading && results.length > 0;
+  const activeOption = showList && activeIndex >= 0 ? `${listboxId}-${activeIndex}` : undefined;
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    switch (e.key) {
+      case 'ArrowDown':
+        e.preventDefault();
+        if (displayText) setOpen(true);
+        if (results.length > 0) setActiveIndex((i) => (i + 1) % results.length);
+        break;
+      case 'ArrowUp':
+        e.preventDefault();
+        if (results.length > 0) setActiveIndex((i) => (i <= 0 ? results.length - 1 : i - 1));
+        break;
+      case 'Enter':
+        // Enter picks the highlighted (or first) result instead of submitting the whole form.
+        e.preventDefault();
+        if (showList) pick(results[activeIndex >= 0 ? activeIndex : 0]);
+        break;
+      case 'Escape':
+        if (open) {
+          e.preventDefault();
+          setOpen(false);
+        }
+        break;
+    }
+  };
+
   return (
     <div className="space-y-1.5 relative" ref={containerRef}>
-      <FieldLabel required={required}>{label}</FieldLabel>
+      <FieldLabel htmlFor={id} required={required}>{label}</FieldLabel>
       <div className="relative">
-        <span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-lg pointer-events-none">
+        <span aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-lg pointer-events-none">
           person_search
         </span>
         <input
+          ref={inputRef}
+          id={id}
           type="text"
+          role="combobox"
+          aria-autocomplete="list"
+          aria-expanded={showList}
+          aria-controls={listboxId}
+          aria-activedescendant={activeOption}
+          aria-required={required || undefined}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? errorId(id) : undefined}
+          autoComplete="off"
+          autoCorrect="off"
+          spellCheck={false}
           value={displayText}
           onChange={(e) => handleChange(e.target.value)}
-          onKeyDown={(e) => {
-            // Enter picks the first result instead of submitting the whole form.
-            if (e.key === 'Enter') {
-              e.preventDefault();
-              if (open && !loading && results.length > 0) {
-                onSelect(results[0]); onDisplayTextChange(results[0].label); setOpen(false);
-              }
-            }
-          }}
+          onKeyDown={handleKeyDown}
           placeholder={placeholder}
           disabled={disabled}
-          className={`${getInputCls(disabled, !!error)} pl-10 pr-10`}
+          className={`${getInputCls(disabled, !!error)} pl-10 pr-12`}
         />
         {value && (
           <button
             type="button"
-            onClick={() => { onClear(); onDisplayTextChange(''); setResults([]); setOpen(false); }}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-primary transition-colors"
+            aria-label={`Xóa ${label.toLowerCase()} đã chọn`}
+            onClick={() => {
+              onClear(); onDisplayTextChange(''); setResults([]); setOpen(false);
+              inputRef.current?.focus();
+            }}
+            className="absolute right-0.5 top-1/2 -translate-y-1/2 h-11 w-11 flex items-center justify-center rounded-md text-on-surface-variant hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
-            <span className="material-symbols-outlined text-lg">close</span>
+            <span className="material-symbols-outlined text-lg" aria-hidden="true">close</span>
           </button>
         )}
       </div>
-      <FieldError message={error} />
+      <FieldError id={errorId(id)} message={error} />
 
-      {/* Dropdown */}
-      {open && displayText && (
-        <div className="absolute left-0 right-0 top-full mt-1 bg-surface border border-[#E7E5E4] rounded shadow-lg z-30 max-h-52 overflow-y-auto">
+      {/* The listbox stays in the DOM so aria-controls always points somewhere. */}
+      <ul
+        id={listboxId}
+        role="listbox"
+        aria-label={`Kết quả tìm ${label.toLowerCase()}`}
+        hidden={!showList}
+        className="absolute left-0 right-0 top-full mt-1 bg-surface border border-outline rounded shadow-lg z-30 max-h-52 overflow-y-auto"
+      >
+        {results.map((r, index) => (
+          <li
+            key={r.id}
+            id={`${listboxId}-${index}`}
+            role="option"
+            aria-selected={index === activeIndex}
+            // mousedown keeps focus in the input; click picks.
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => pick(r)}
+            onMouseEnter={() => setActiveIndex(index)}
+            className={`px-4 py-3 cursor-pointer border-b border-outline last:border-0 transition-colors ${
+              index === activeIndex ? 'bg-hover-bg' : ''
+            }`}
+          >
+            <p className="text-sm font-semibold text-on-surface font-body">{r.label}</p>
+            {r.sub && <p className="text-xs text-on-surface-variant font-body">{r.sub}</p>}
+          </li>
+        ))}
+      </ul>
+
+      {showPanel && !showList && (
+        <div role="status" className="absolute left-0 right-0 top-full mt-1 bg-surface border border-outline rounded shadow-lg z-30 p-4 text-center text-sm font-body">
           {loading ? (
-            <div className="p-4 text-center text-sm text-on-surface-variant font-body">Đang tìm kiếm...</div>
-          ) : results.length > 0 ? (
-            <ul>
-              {results.map((r) => (
-                <li
-                  key={r.id}
-                  onClick={() => { onSelect(r); onDisplayTextChange(r.label); setOpen(false); }}
-                  className="px-4 py-3 hover:bg-[#F5F5F4] cursor-pointer flex items-start justify-between gap-2 border-b border-[#E7E5E4] last:border-0 transition-colors"
-                >
-                  <div>
-                    <p className="text-sm font-semibold text-[#1C1917] font-body">{r.label}</p>
-                    {r.sub && <p className="text-xs text-on-surface-variant font-body">{r.sub}</p>}
-                  </div>
-                  <span className="material-symbols-outlined text-sm text-on-surface-variant shrink-0 mt-0.5">check_circle</span>
-                </li>
-              ))}
-            </ul>
+            <span className="text-on-surface-variant">Đang tìm kiếm...</span>
+          ) : failed ? (
+            <span className="text-error">Không tìm được, vui lòng thử lại.</span>
           ) : (
-            <div className="p-4 text-center text-sm text-on-surface-variant font-body italic">Không tìm thấy kết quả</div>
+            <span className="text-on-surface-variant">Không tìm thấy kết quả</span>
           )}
         </div>
       )}
@@ -204,6 +288,18 @@ interface FormErrors {
   household_id?: string;
 }
 
+// On-screen order of the validated fields, with the id each control carries
+// and the name used in the "please check" toast.
+const FIELD_ORDER: { key: keyof FormErrors; id: string; name: string }[] = [
+  { key: 'gender', id: 'pf-gender', name: 'Giới tính' },
+  { key: 'christian_name', id: 'pf-christian-name', name: 'Tên Thánh' },
+  { key: 'full_name', id: 'pf-full-name', name: 'Họ và tên' },
+  { key: 'birth_date', id: 'pf-birth-date', name: 'Ngày sinh' },
+  { key: 'father_id', id: 'pf-father', name: 'Thân phụ' },
+  { key: 'mother_id', id: 'pf-mother', name: 'Thân mẫu' },
+  { key: 'household_id', id: 'pf-household', name: 'Hộ giáo' },
+];
+
 interface DuplicateMatch {
   id: string;
   christian_name: string | null;
@@ -231,7 +327,7 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
 
   const [errors, setErrors] = useState<FormErrors>({});
 
-  const [formData, setFormData] = useState<FormData>({
+  const [formData, setFormData] = useState<FormData>(() => ({
     christian_name: initialData?.christian_name ?? '',
     full_name: initialData?.full_name ?? '',
     nick_name: initialData?.nick_name ?? '',
@@ -247,7 +343,7 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
     status: initialData?.status ?? 'RESIDING',
     marital_status: initialData?.marital_status ?? 'SINGLE',
     date_of_death: initialData?.date_of_death ? initialData.date_of_death.split('T')[0] : '',
-  });
+  }));
 
   // Typeahead display texts
   const [fatherText, setFatherText] = useState(
@@ -265,12 +361,20 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
   );
 
   const [duplicates, setDuplicates] = useState<DuplicateMatch[] | null>(null);
+  const [saved, setSaved] = useState(false);
+
+  // What the form held when it opened, to tell whether anything was typed.
+  const snapshot = JSON.stringify([formData, fatherText, motherText, householdText]);
+  const [initialSnapshot] = useState(snapshot);
+  const isDirty = !saved && snapshot !== initialSnapshot;
+  const { requestLeave, dialog: leaveDialog } = useLeaveGuard(isDirty);
+  const exitHref = isEdit && initialData?.id ? `/dashboard/parishioners/${initialData.id}` : '/dashboard/parishioners';
 
   const set = (key: keyof FormData, value: FormData[keyof FormData]) =>
     setFormData((p) => ({ ...p, [key]: value }));
 
   // ── Validation ────────────────────────────────────────────────────────────
-  const validate = (): boolean => {
+  const validate = (): FormErrors => {
     const newErrors: FormErrors = {};
     if (!formData.is_non_catholic && !formData.christian_name.trim()) {
       newErrors.christian_name = 'Tên Thánh là bắt buộc đối với Giáo dân';
@@ -283,7 +387,7 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
     if (motherText.trim() && !formData.mother_id) newErrors.mother_id = 'Chưa chọn giáo dân từ danh sách gợi ý';
     if (householdText.trim() && !formData.household_id) newErrors.household_id = 'Chưa chọn hộ giáo từ danh sách gợi ý';
     setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
+    return newErrors;
   };
 
   // ── Submit ────────────────────────────────────────────────────────────────
@@ -304,8 +408,11 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
 
   const handleSubmit = async (e: React.SyntheticEvent, confirmedDuplicate = false) => {
     e.preventDefault();
-    if (!validate()) {
-      toast.error('Vui lòng kiểm tra lại thông tin');
+    const found = validate();
+    const invalid = FIELD_ORDER.filter((f) => found[f.key]);
+    if (invalid.length > 0) {
+      toast.error(`Vui lòng kiểm tra: ${invalid.map((f) => f.name).join(', ')}`);
+      focusFirstInvalid(invalid.map((f) => f.id));
       return;
     }
 
@@ -358,8 +465,10 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
         }
         
         await updateMutation.mutateAsync(updateData);
+        setSaved(true);
       } else {
         const result = await createMutation.mutateAsync(payload);
+        setSaved(true);
         const targetId = result.id;
         router.push(`/dashboard/parishioners/${targetId}`);
         router.refresh();
@@ -418,9 +527,10 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
 
   return (
     <form onSubmit={handleSubmit} noValidate>
+      {leaveDialog}
       <div className="space-y-8">
         {/* ── Section 1: Personal Info ──────────────────────────────────────── */}
-        <div className="bg-surface border border-[#E7E5E4] rounded p-6">
+        <div className="bg-surface border border-outline rounded p-4 sm:p-6">
           <SectionHeader
             icon="person"
             title="Thông tin cá nhân"
@@ -428,6 +538,7 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
           />
 
           <GenderSelect
+            id="pf-gender"
             value={formData.gender}
             onChange={(g) => { set('gender', g); if (errors.gender) setErrors(p => ({ ...p, gender: undefined })); }}
             disabled={isSubmitting}
@@ -439,6 +550,7 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {!formData.is_non_catholic && (
               <SaintNameSelect
+                id="pf-christian-name"
                 value={formData.christian_name}
                 onChange={(val) => {
                   set('christian_name', val);
@@ -453,23 +565,28 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
 
             {/* Full Name */}
             <div className="space-y-1.5">
-              <FieldLabel required>Họ và Tên</FieldLabel>
+              <FieldLabel htmlFor="pf-full-name" required>Họ và Tên</FieldLabel>
               <input
+                {...fieldA11y('pf-full-name', errors.full_name)}
+                aria-required="true"
                 type="text"
+                autoComplete="off"
                 value={formData.full_name}
                 onChange={(e) => { set('full_name', e.target.value); if (errors.full_name) setErrors(p => ({ ...p, full_name: undefined })); }}
                 placeholder="Nguyễn Văn An"
                 disabled={isSubmitting}
                 className={getInputCls(isSubmitting, !!errors.full_name)}
               />
-              <FieldError message={errors.full_name} />
+              <FieldError id={errorId('pf-full-name')} message={errors.full_name} />
             </div>
 
             {/* Nick Name */}
             <div className="space-y-1.5">
-              <FieldLabel>Bí danh</FieldLabel>
+              <FieldLabel htmlFor="pf-nick-name">Bí danh</FieldLabel>
               <input
+                id="pf-nick-name"
                 type="text"
+                autoComplete="off"
                 value={formData.nick_name}
                 onChange={(e) => set('nick_name', e.target.value)}
                 placeholder="Tên hay gọi (nếu có)"
@@ -480,6 +597,7 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
 
             {/* Birth Date */}
             <DatePicker
+              id="pf-birth-date"
               label="Ngày sinh"
               required
               value={formData.birth_date}
@@ -494,10 +612,11 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
 
             <div className="space-y-1.5">
               <div className="flex items-center gap-2 h-6 mb-2">
-                <FieldLabel required className="!mb-0">Trạng thái</FieldLabel>
+                <FieldLabel htmlFor="pf-status" required className="!mb-0">Trạng thái</FieldLabel>
               </div>
               <div className="relative">
                 <select
+                  id="pf-status"
                   value={formData.status}
                   onChange={(e) => set('status', e.target.value)}
                   disabled={isSubmitting}
@@ -508,7 +627,7 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
                   <option value="MOVED">Chuyển xứ</option>
                   <option value="DECEASED">Đã qua đời</option>
                 </select>
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-lg pointer-events-none">
+                <span aria-hidden="true" className="absolute right-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-lg pointer-events-none">
                   expand_more
                 </span>
               </div>
@@ -517,7 +636,7 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
             {/* Marital Status */}
             <div className="space-y-1.5">
               <div className="flex items-center gap-2 group/label relative h-6 mb-2">
-                <FieldLabel required className="!mb-0">Tình trạng hôn phối</FieldLabel>
+                <FieldLabel htmlFor="pf-marital-status" required className="!mb-0">Tình trạng hôn phối</FieldLabel>
                 
                 {/* Info Icon & Popover for protected status */}
                 {isEdit && !!initialData?.household?.id && (initialData?.relationship_to_head === 'HEAD' || initialData?.relationship_to_head === 'SPOUSE') && (
@@ -548,6 +667,7 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
               </div>
               <div className="relative">
                 <select
+                  id="pf-marital-status"
                   value={formData.marital_status}
                   onChange={(e) => set('marital_status', e.target.value)}
                   disabled={isSubmitting || (isEdit && !!initialData?.household?.id && (initialData?.relationship_to_head === 'HEAD' || initialData?.relationship_to_head === 'SPOUSE'))}
@@ -558,7 +678,7 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
                   <option value="RELIGIOUS">Tu Sĩ</option>
                   <option value="PRIEST">Linh Mục</option>
                 </select>
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-lg pointer-events-none">
+                <span aria-hidden="true" className="absolute right-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-lg pointer-events-none">
                   expand_more
                 </span>
               </div>
@@ -567,6 +687,7 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
             {/* Date of Death (Conditional) */}
             {formData.status === 'DECEASED' && (
               <DatePicker
+                id="pf-date-of-death"
                 label="Ngày qua đời"
                 value={formData.date_of_death}
                 onChange={(val) => set('date_of_death', val)}
@@ -578,27 +699,23 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
 
           {/* Non-Catholic checkbox */}
           <div className="mt-4">
-            <label className="flex items-center gap-3 cursor-pointer group w-fit">
-              <div
-                className={`w-5 h-5 rounded border-2 flex items-center justify-center transition-all ${
-                  formData.is_non_catholic
-                    ? 'bg-primary border-primary'
-                    : 'border-[#E7E5E4] group-hover:border-primary/50'
-                }`}
-                onClick={() => {
-                  const newVal = !formData.is_non_catholic;
+            <label className="inline-flex min-h-11 items-center gap-3 cursor-pointer w-fit">
+              <input
+                type="checkbox"
+                checked={formData.is_non_catholic}
+                disabled={isSubmitting}
+                onChange={(e) => {
+                  const newVal = e.target.checked;
                   setFormData(p => ({
                     ...p,
                     is_non_catholic: newVal,
                     christian_name: newVal ? '' : p.christian_name
                   }));
+                  if (newVal && errors.christian_name) setErrors(p => ({ ...p, christian_name: undefined }));
                 }}
-              >
-                {formData.is_non_catholic && (
-                  <span className="material-symbols-outlined text-white text-xs">check</span>
-                )}
-              </div>
-              <span className="text-sm font-body text-[#1C1917]">
+                className="h-5 w-5 shrink-0 cursor-pointer rounded-sm accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+              />
+              <span className="text-sm font-body text-on-surface">
                 Không phải Công giáo (vợ/chồng khác đạo)
               </span>
             </label>
@@ -606,7 +723,7 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
         </div>
 
         {/* ── Section 2: Family Info ────────────────────────────────────────── */}
-        <div className="bg-surface border border-[#E7E5E4] rounded p-6">
+        <div className="bg-surface border border-outline rounded p-4 sm:p-6">
           <SectionHeader
             icon="family_restroom"
             title="Thông tin gia đình"
@@ -616,6 +733,7 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Father */}
             <TypeaheadInput
+              id="pf-father"
               label="Thân phụ (Cha)"
               value={formData.father_id}
               displayText={fatherText}
@@ -632,6 +750,7 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
 
             {/* Mother */}
             <TypeaheadInput
+              id="pf-mother"
               label="Thân mẫu (Mẹ)"
               value={formData.mother_id}
               displayText={motherText}
@@ -650,6 +769,7 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
           {/* Household */}
           <div className="mt-6">
             <TypeaheadInput
+              id="pf-household"
               label="Hộ giáo"
               value={formData.household_id}
               displayText={householdText}
@@ -669,7 +789,7 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
         </div>
 
         {/* ── Section 3: Contact Info ───────────────────────────────────────── */}
-        <div className="bg-surface border border-[#E7E5E4] rounded p-6">
+        <div className="bg-surface border border-outline rounded p-4 sm:p-6">
           <SectionHeader
             icon="contact_phone"
             title="Thông tin liên hệ"
@@ -678,13 +798,16 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-1.5">
-              <FieldLabel>Số điện thoại</FieldLabel>
+              <FieldLabel htmlFor="pf-phone">Số điện thoại</FieldLabel>
               <div className="relative">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-lg pointer-events-none">
+                <span aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-lg pointer-events-none">
                   phone
                 </span>
                 <input
+                  id="pf-phone"
                   type="tel"
+                  inputMode="tel"
+                  autoComplete="off"
                   value={formData.phone_number}
                   onChange={(e) => set('phone_number', e.target.value)}
                   placeholder="09xxx..."
@@ -695,12 +818,13 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
             </div>
 
             <div className="space-y-1.5">
-              <FieldLabel>Nghề nghiệp</FieldLabel>
+              <FieldLabel htmlFor="pf-occupation">Nghề nghiệp</FieldLabel>
               <div className="relative">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-lg pointer-events-none">
+                <span aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-lg pointer-events-none">
                   work
                 </span>
                 <input
+                  id="pf-occupation"
                   type="text"
                   value={formData.occupation}
                   onChange={(e) => set('occupation', e.target.value)}
@@ -764,9 +888,9 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
         <div className="flex flex-col-reverse sm:flex-row items-center justify-end gap-3 pt-2">
           <button
             type="button"
-            onClick={() => router.back()}
+            onClick={() => requestLeave(() => router.push(exitHref))}
             disabled={isSubmitting}
-            className="w-full sm:w-auto h-12 px-6 border border-[#E7E5E4] text-[#1C1917] text-sm font-medium rounded hover:bg-[#F5F5F4] transition-all active:scale-95 disabled:opacity-50"
+            className="w-full sm:w-auto h-12 px-6 border border-outline text-on-surface text-sm font-medium rounded hover:bg-hover-bg transition-all active:scale-95 disabled:opacity-50"
           >
             Hủy
           </button>

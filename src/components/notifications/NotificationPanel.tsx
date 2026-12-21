@@ -59,9 +59,9 @@ export default function NotificationPanel({ notifications }: NotificationPanelPr
         aria-label={`${unread.length} thông báo chưa đọc`}
         aria-expanded={open}
       >
-        <Bell className="h-5 w-5" />
+        <Bell className="h-5 w-5" aria-hidden="true" />
         {unread.length > 0 && (
-          <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-red-500 animate-pulse" />
+          <span aria-hidden="true" className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-error motion-safe:animate-pulse" />
         )}
       </button>
 
