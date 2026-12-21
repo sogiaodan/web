@@ -163,9 +163,9 @@ Small, precise corners: 2px (`rounded-sm`) for buttons, 4px (`rounded`, `rounded
 
 **Buttons.** Primary: oxblood background, white bold 14px text, 2px corners, 48px tall (44px in dense toolbars), `shadow-sm`, hover at 90% opacity, focus ring oxblood with offset, disabled at 50% opacity. Secondary: white with an Outline border and Ink Muted text, hover Surface Container. Destructive actions use Error.
 
-**Inputs.** White, Outline border, 4px corners, 12px by 16px padding, 14px Work Sans in Ink (16px below `md`, so iOS Safari does not zoom into the field); focus shows a 1px oxblood ring; errors switch the border to Error and show `FieldError` (icon plus 12px Error text). Labels above the field use the Label style; required fields add an oxblood asterisk. Every label points at its control (`htmlFor`/`id`), and an invalid control carries `aria-invalid` and `aria-describedby` to its error. A failed submit names the fields to fix and moves the caret to the first one.
+**Inputs.** White, Outline border, 4px corners, 12px by 16px padding, 14px Work Sans in Ink (16px below `md`, so iOS Safari does not zoom into the field); focus shows a 1px oxblood ring; errors switch the border to Error and show `FieldError` (icon plus 12px Error text). Labels above the field use the Label style; required fields add an oxblood asterisk. Every label points at its control (`htmlFor`/`id`), and an invalid control carries `aria-invalid` and `aria-describedby` to its error. A failed submit names the fields to fix and moves the caret to the first one. Forms set `noValidate` and validate themselves, so browser bubbles never appear. A choice with no safe default (Giới tính) starts empty and is asked first, because it decides which saints' names are offered.
 
-**Search pickers.** Linking a person or household is a combobox: type at least two letters, arrow keys move through the results, Enter picks, Escape closes. "No results" and "search failed" are different messages, and "no results" may offer the next step (add the person).
+**Search pickers.** Linking a person or household is a combobox: type at least two letters, arrow keys move through the results, Enter picks, Escape closes. "No results" and "search failed" are different messages, and "no results" may offer the next step (add the person). Text typed without picking a result links nobody, so submit flags it ("Chưa chọn từ danh sách gợi ý") instead of dropping it.
 
 **Cards.** White, Outline border, 4px corners, 24px padding, optional `shadow-sm`. Feature cards may carry the corner accent.
 
@@ -175,9 +175,9 @@ Small, precise corners: 2px (`rounded-sm`) for buttons, 4px (`rounded`, `rounded
 
 **Status badges.** Small uppercase bold 11px text on the matching semantic background with a 20% border: Success for residing, Amber for absent or dissolved, neutral grey for moved.
 
-**Dialogs.** Hand-written `fixed inset-0` overlays: a white panel with `shadow-2xl` over a dimmed page, `role="dialog"` (or `alertdialog`) with `aria-modal` and a labelled title; focus moves in on open, Tab stays inside, Escape closes and focus returns to the trigger.
+**Dialogs.** Hand-written `fixed inset-0` overlays: a white panel with `shadow-2xl` over a dimmed page, `role="dialog"` (or `alertdialog`) with `aria-modal` and a labelled title; focus moves in on open, Tab stays inside, Escape closes (not while saving) and focus returns to the trigger. A failed save keeps the dialog open and says why.
 
-**Leaving a form.** A form with unsaved input asks before Hủy, the back arrow or closing the tab ("Bỏ thông tin đang nhập?"), with "Tiếp tục nhập" as the default.
+**Leaving a form.** A form with unsaved input asks before Hủy, the back arrow, any in-app link (breadcrumb, sidebar) or closing the tab ("Bỏ thông tin đang nhập?"), with "Tiếp tục nhập" as the default. A failed save keeps asking; only a save that went through lets the page go.
 
 ## Do's and Don'ts
 

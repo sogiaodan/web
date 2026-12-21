@@ -3,12 +3,14 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
-import { Loader2, ArrowLeft, Trash2, Printer, Plus, CheckCircle2 } from 'lucide-react';
+import { Loader2, ArrowLeft, Trash2, Plus, CheckCircle2 } from 'lucide-react';
 import { ParishionerSearchCombobox } from '@/components/ui/ParishionerSearchCombobox';
 import { PriestDropdown } from '@/components/ui/PriestDropdown';
 import { HouseholdSearchCombobox } from '@/components/ui/HouseholdSearchCombobox';
 import { SaintNameSelect } from '@/components/dashboard/shared/SaintNameSelect';
-import { FieldLabel, SectionHeader, getInputCls } from '@/components/dashboard/shared/FormPrimitives';
+import { FieldLabel, SectionHeader, getInputCls, focusFirstInvalid } from '@/components/dashboard/shared/FormPrimitives';
+import { useLeaveGuard } from '@/components/dashboard/shared/UnsavedChanges';
+import { formatDate } from '@/lib/utils';
 import { GenderSelect } from '@/components/dashboard/shared/GenderSelect';
 import { useBatchCreateSacraments } from '../../queries/useSacramentMutations';
 import { useAuth } from '@/components/providers/auth-provider';
@@ -67,7 +69,8 @@ export function BatchSacramentClient() {
   const [activeTab, setActiveTab] = useState<SacramentType>('BAPTISM');
 
   const [generalInfo, setGeneralInfo] = useState<GeneralInfo>({
-    date: new Date().toISOString().substring(0, 10),
+    // Local calendar day: toISOString() is UTC, which is still yesterday before 07:00 in Vietnam.
+    date: new Date().toLocaleDateString('en-CA'),
     place: user?.church_name 
       ? (user.church_name.toLowerCase().startsWith('giáo xứ') ? user.church_name : `Giáo xứ ${user.church_name}`) 
       : 'Tại Giáo xứ',
@@ -87,7 +90,8 @@ export function BatchSacramentClient() {
   const [bMotherName, setBMotherName] = useState('');
   const [bChristianName, setBChristianName] = useState('');
   const [bFullName, setBFullName] = useState('');
-  const [bGender, setBGender] = useState<'MALE' | 'FEMALE'>('MALE');
+  // No default: a skipped choice must not silently record a girl as Nam.
+  const [bGender, setBGender] = useState<'MALE' | 'FEMALE' | ''>('');
   const [bBirthDate, setBBirthDate] = useState('');
   const [bGodparent, setBGodparent] = useState('');
 
@@ -95,6 +99,14 @@ export function BatchSacramentClient() {
   const [sParishionerId, setSParishionerId] = useState('');
   const [sParishionerData, setSParishionerData] = useState<ParishionerPreview | null>(null);
   const [sGodparent, setSGodparent] = useState('');
+
+  // Anything typed or queued is lost on leaving: ask first.
+  const [saved, setSaved] = useState(false);
+  const hasInput = participants.length > 0 || !!(
+    bHouseholdId || bFatherId || bMotherId || bChristianName || bFullName.trim() || bGender || bBirthDate || bGodparent.trim()
+    || sParishionerId || sGodparent.trim()
+  );
+  const { requestLeave, dialog: leaveDialog } = useLeaveGuard(!saved && hasInput);
 
   // ── Handlers ──
 
@@ -106,7 +118,7 @@ export function BatchSacramentClient() {
     setBMotherName('');
     setBChristianName('');
     setBFullName('');
-    setBGender('MALE');
+    setBGender('');
     setBBirthDate('');
     setBGodparent('');
   };
@@ -128,14 +140,23 @@ export function BatchSacramentClient() {
   };
 
   const handleAddBaptism = () => {
-    if (!bFullName.trim()) return toast.error('Vui lòng nhập Họ và Tên khai sinh.');
-    if (!bBirthDate) return toast.error('Vui lòng nhập Ngày sinh.');
+    const missing: [boolean, string, string][] = [
+      [!bGender, 'bs-gender', 'Giới tính'],
+      [!bFullName.trim(), 'bs-full-name', 'Họ và tên khai sinh'],
+      [!bBirthDate, 'bs-birth-date', 'Ngày sinh'],
+    ];
+    const invalid = missing.filter(([bad]) => bad);
+    if (invalid.length > 0) {
+      toast.error(`Vui lòng kiểm tra: ${invalid.map(([, , name]) => name).join(', ')}`);
+      focusFirstInvalid(invalid.map(([, id]) => id));
+      return;
+    }
 
     const newRow: TempBaptism = {
       tempId: Date.now().toString(),
       christian_name: bChristianName,
       full_name: bFullName,
-      gender: bGender,
+      gender: bGender as 'MALE' | 'FEMALE',
       birth_date: bBirthDate,
       father_id: bFatherId,
       mother_id: bMotherId,
@@ -150,12 +171,17 @@ export function BatchSacramentClient() {
     setBChristianName('');
     setBFullName('');
     setBBirthDate('');
-    setBGender('MALE');
+    setBGender('');
     setBGodparent('');
+    focusFirstInvalid(['bs-gender']);
   };
 
   const handleAddStandard = () => {
-    if (!sParishionerId) return toast.error('Vui lòng chọn Người lãnh nhận.');
+    if (!sParishionerId) {
+      toast.error('Vui lòng chọn Người lãnh nhận.');
+      focusFirstInvalid(['bs-parishioner']);
+      return;
+    }
 
     // Check duplicate
     if (participants.some((p) => (p as TempStandard).parishioner_id === sParishionerId)) {
@@ -173,6 +199,7 @@ export function BatchSacramentClient() {
     };
     setParticipants([...participants, newRow]);
     clearStandardForm();
+    focusFirstInvalid(['bs-parishioner']);
   };
 
   const removeRow = (tempId: string) => {
@@ -183,8 +210,16 @@ export function BatchSacramentClient() {
 
   const handleSubmitBatch = async () => {
     if (participants.length === 0) return toast.error('Danh sách trống!');
-    if (!generalInfo.date) return toast.error('Vui lòng chọn Ngày cử hành.');
-    if (!generalInfo.minister_id) return toast.error('Vui lòng chọn Linh mục cử hành.');
+    if (!generalInfo.date) {
+      toast.error('Vui lòng chọn Ngày cử hành.');
+      focusFirstInvalid(['bs-date']);
+      return;
+    }
+    if (!generalInfo.minister_id) {
+      toast.error('Vui lòng chọn Linh mục cử hành.');
+      focusFirstInvalid(['bs-minister']);
+      return;
+    }
     
     setIsSubmitting(true);
     try {
@@ -230,8 +265,9 @@ export function BatchSacramentClient() {
 
       await batchMutation.mutateAsync({ endpoint, payload });
 
+      setSaved(true);
       toast.success(`Đã ghi nhận ${participants.length} hồ sơ thành công!`);
-      router.push('/dashboard/sacraments');
+      router.push(`/dashboard/sacraments?type=${activeTab}`);
     } catch (errValue: unknown) {
       const err = errValue as Error;
       toast.error(err.message || 'Lỗi hệ thống');
@@ -244,27 +280,35 @@ export function BatchSacramentClient() {
 
   return (
     <div className="max-w-7xl mx-auto space-y-6">
+      {leaveDialog}
       {/* HEADER */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <button onClick={() => router.back()} className="text-primary hover:bg-primary/10 p-2 rounded-full transition-colors flex items-center justify-center">
-            <ArrowLeft className="w-6 h-6" />
+          <button
+            type="button"
+            onClick={() => requestLeave(() => router.push('/dashboard/sacraments'))}
+            aria-label="Quay lại danh sách bí tích"
+            className="text-primary hover:bg-primary/10 h-11 w-11 rounded-full transition-colors flex items-center justify-center shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            <ArrowLeft className="w-6 h-6" aria-hidden="true" />
           </button>
           <div>
-            <h1 className="text-2xl md:text-3xl font-display font-bold text-[#1C1917] mb-1">
-              Nhập Hàng Loạt
+            <h1 className="text-2xl md:text-3xl font-display font-bold text-on-surface mb-1">
+              Nhập theo đợt
             </h1>
             <p className="text-on-surface-variant font-body text-sm">Ghi nhận nhanh nhiều hồ sơ bí tích trong cùng một nghi lễ.</p>
           </div>
         </div>
         
         {/* TABS */}
-        <div className="bg-surface border border-[#E7E5E4] p-1 rounded inline-flex">
+        <div role="group" aria-label="Loại bí tích" className="bg-surface border border-outline p-1 rounded inline-flex">
           {(['BAPTISM', 'EUCHARIST', 'CONFIRMATION'] as SacramentType[]).map((t) => (
             <button
               key={t}
+              type="button"
+              aria-pressed={activeTab === t}
               onClick={() => handleTabChange(t)}
-              className={`px-4 py-2 rounded text-sm font-bold font-body transition-all ${activeTab === t ? 'bg-primary text-white shadow-sm' : 'text-on-surface-variant hover:text-[#1C1917]'}`}
+              className={`min-h-11 px-4 py-2 rounded text-sm font-bold font-body transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${activeTab === t ? 'bg-primary text-white shadow-sm' : 'text-on-surface-variant hover:text-on-surface'}`}
             >
               {t === 'BAPTISM' ? 'Rửa Tội' : (t === 'EUCHARIST' ? 'Rước Lễ' : 'Thêm Sức')}
             </button>
@@ -273,19 +317,20 @@ export function BatchSacramentClient() {
       </div>
 
       {/* TOP CARD: GENERAL INFO */}
-      <div className="bg-surface border border-[#E7E5E4] p-6 rounded shadow-sm relative overflow-hidden">
-        <div className="absolute top-0 right-0 pt-6 pr-6">
-          <span className="bg-amber-100 text-amber-800 text-[11px] font-bold px-2 py-1 uppercase tracking-wider rounded">
+      <div className="bg-surface border border-outline p-4 sm:p-6 rounded shadow-sm relative overflow-hidden">
+        <div className="absolute top-0 right-0 pt-4 pr-4 sm:pt-6 sm:pr-6">
+          <span className="bg-secondary-container text-secondary text-[11px] font-bold px-2 py-1 uppercase tracking-wider rounded">
             BẢN NHÁP
           </span>
         </div>
-        <h2 className="text-xl font-display font-bold text-[#1C1917] mb-6 border-b border-[#E7E5E4] pb-4">
+        <h2 className="text-xl font-display font-bold text-on-surface mb-6 border-b border-outline pb-4 pr-24">
           {activeTab === 'BAPTISM' ? 'Khóa Rửa Tội Trẻ Sơ Sinh' : (activeTab === 'EUCHARIST' ? 'Khóa Rước Lễ Lần Đầu' : 'Khóa Thêm Sức')}
         </h2>
         
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div>
             <DatePicker
+              id="bs-date"
               label="Ngày cử hành"
               required
               value={generalInfo.date}
@@ -294,14 +339,14 @@ export function BatchSacramentClient() {
             />
           </div>
           <div>
-            <FieldLabel required>Địa điểm cử hành</FieldLabel>
+            <FieldLabel htmlFor="bs-place">Địa điểm cử hành</FieldLabel>
             <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-[18px]">location_on</span>
-              <input type="text" value={generalInfo.place} onChange={e => setGeneralInfo({...generalInfo, place: e.target.value})} className={`${getInputCls(isSubmitting)} pl-10`} placeholder="Ví dụ: Tại Giáo xứ" />
+              <span aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-[18px]">location_on</span>
+              <input id="bs-place" type="text" value={generalInfo.place} onChange={e => setGeneralInfo({...generalInfo, place: e.target.value})} className={`${getInputCls(isSubmitting)} pl-10`} placeholder="Ví dụ: Tại Giáo xứ" />
             </div>
           </div>
           <div>
-             <PriestDropdown value={generalInfo.minister_id} onChange={val => setGeneralInfo({...generalInfo, minister_id: val || ''})} />
+             <PriestDropdown id="bs-minister" required value={generalInfo.minister_id} onChange={val => setGeneralInfo({...generalInfo, minister_id: val || ''})} />
           </div>
         </div>
       </div>
@@ -310,8 +355,8 @@ export function BatchSacramentClient() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         
         {/* LEFT COMPONENT */}
-        <div className="lg:col-span-4 bg-surface rounded border border-[#E7E5E4] shadow-sm">
-          <div className="p-4 border-b border-[#E7E5E4]">
+        <div className="lg:col-span-4 bg-surface rounded border border-outline shadow-sm">
+          <div className="p-4 border-b border-outline">
              <SectionHeader icon="person_add" title="Thêm Thụ nhân mới" className="mb-0 border-b-0 pb-0" />
           </div>
           <div className="p-5 space-y-5">
@@ -319,20 +364,32 @@ export function BatchSacramentClient() {
                <>
                  {/* Household */}
                  <div>
-                   <HouseholdSearchCombobox value={bHouseholdId} onChange={(id) => setBHouseholdId(id || '')} placeholder="Nhập mã hộ giáo (nếu có)" />
+                   <HouseholdSearchCombobox id="bs-household" label="Hộ giáo" value={bHouseholdId} onChange={(id) => setBHouseholdId(id || '')} placeholder="Nhập mã hộ giáo (nếu có)" />
                  </div>
 
                  {/* Father & Mother */}
-                 <div className="grid grid-cols-2 gap-3">
+                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-3">
                    <div>
-                     <ParishionerSearchCombobox label="Cha (Thân phụ)" value={bFatherId} onChange={(id, p) => { setBFatherId(id || ''); setBFatherName(p ? `${p.christian_name || ''} ${p.full_name}`.trim() : ''); }} placeholder="Tên cha..." />
+                     <ParishionerSearchCombobox id="bs-father" label="Cha (Thân phụ)" value={bFatherId} onChange={(id, p) => { setBFatherId(id || ''); setBFatherName(p ? `${p.christian_name || ''} ${p.full_name}`.trim() : ''); }} placeholder="Tên cha..." />
                    </div>
                    <div>
-                      <ParishionerSearchCombobox label="Mẹ (Thân mẫu)" value={bMotherId} onChange={(id, p) => { setBMotherId(id || ''); setBMotherName(p ? `${p.christian_name || ''} ${p.full_name}`.trim() : ''); }} placeholder="Tên mẹ..." />
+                      <ParishionerSearchCombobox id="bs-mother" label="Mẹ (Thân mẫu)" value={bMotherId} onChange={(id, p) => { setBMotherId(id || ''); setBMotherName(p ? `${p.christian_name || ''} ${p.full_name}`.trim() : ''); }} placeholder="Tên mẹ..." />
                    </div>
                  </div>
 
+                 {/* Gender first: it decides which saints' names are offered. */}
+                 <GenderSelect
+                   id="bs-gender"
+                   value={bGender}
+                   onChange={(g) => setBGender(g)}
+                   disabled={isSubmitting}
+                   variant="toggle"
+                   label="Giới tính"
+                   required
+                 />
+
                  <SaintNameSelect
+                   id="bs-christian-name"
                    value={bChristianName}
                    onChange={setBChristianName}
                    gender={bGender}
@@ -342,40 +399,28 @@ export function BatchSacramentClient() {
                  
                  {/* Full Name */}
                  <div className="space-y-1.5">
-                    <FieldLabel required>Họ và tên khai sinh</FieldLabel>
-                    <input type="text" value={bFullName} onChange={e => setBFullName(e.target.value)} placeholder="Nhập họ và tên..." className={getInputCls(isSubmitting)} />
+                    <FieldLabel htmlFor="bs-full-name" required>Họ và tên khai sinh</FieldLabel>
+                    <input id="bs-full-name" aria-required="true" autoComplete="off" type="text" value={bFullName} onChange={e => setBFullName(e.target.value)} placeholder="Nhập họ và tên..." className={getInputCls(isSubmitting)} />
                   </div>
 
-                  {/* Gender & BirthDate */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-1">
-                    <GenderSelect
-                      value={bGender}
-                      onChange={(g) => setBGender(g as 'MALE' | 'FEMALE')}
-                      disabled={isSubmitting}
-                      variant="toggle"
-                      label="Giới tính"
-                      required
-                    />
-                    <div className="flex-1">
-                      <DatePicker
-                        label="Ngày sinh"
-                        required
-                        value={bBirthDate}
-                        onChange={(val) => setBBirthDate(val)}
-                        max={new Date().toLocaleDateString('en-CA')}
-                      />
-                    </div>
-                  </div>
+                  <DatePicker
+                    id="bs-birth-date"
+                    label="Ngày sinh"
+                    required
+                    value={bBirthDate}
+                    onChange={(val) => setBBirthDate(val)}
+                    max={new Date().toLocaleDateString('en-CA')}
+                  />
 
                   {/* Godparent */}
                   <div className="space-y-1.5">
-                    <FieldLabel>Người đỡ đầu</FieldLabel>
-                    <input type="text" value={bGodparent} onChange={e => setBGodparent(e.target.value)} placeholder="VD: Giuse Nguyễn Văn A" className={getInputCls(isSubmitting)} />
+                    <FieldLabel htmlFor="bs-godparent">Người đỡ đầu</FieldLabel>
+                    <input id="bs-godparent" autoComplete="off" type="text" value={bGodparent} onChange={e => setBGodparent(e.target.value)} placeholder="VD: Giuse Nguyễn Văn A" className={getInputCls(isSubmitting)} />
                   </div>
 
                  {/* Add button */}
-                 <button onClick={handleAddBaptism} className="w-full flex items-center justify-center gap-2 bg-primary text-white h-11 rounded font-bold hover:bg-primary/90 transition-colors">
-                    <Plus className="w-5 h-5" /> Thêm vào danh sách
+                 <button type="button" onClick={handleAddBaptism} className="w-full flex items-center justify-center gap-2 bg-primary text-white h-11 rounded font-bold hover:bg-primary/90 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+                    <Plus className="w-5 h-5" aria-hidden="true" /> Thêm vào danh sách
                  </button>
                </>
             ) : (
@@ -384,7 +429,9 @@ export function BatchSacramentClient() {
                      <p className="text-sm text-on-surface-variant font-body mb-4">
                        Tìm kiếm giáo dân đã có hồ sơ để ghi nhận vào khóa bí tích này.
                      </p>
-                     <ParishionerSearchCombobox 
+ <ParishionerSearchCombobox 
+                      id="bs-parishioner"
+                      required
                       value={sParishionerId} 
                       onChange={(id, p) => { 
                         setSParishionerId(id || ''); 
@@ -394,12 +441,12 @@ export function BatchSacramentClient() {
                   </div>
 
                   <div className="mb-6 space-y-1.5">
-                    <FieldLabel>Người đỡ đầu (NẾU CÓ)</FieldLabel>
-                    <input type="text" value={sGodparent} onChange={e => setSGodparent(e.target.value)} placeholder="VD: Giuse Nguyễn Văn A" className={getInputCls(isSubmitting)} />
+                    <FieldLabel htmlFor="bs-godparent">Người đỡ đầu (nếu có)</FieldLabel>
+                    <input id="bs-godparent" autoComplete="off" type="text" value={sGodparent} onChange={e => setSGodparent(e.target.value)} placeholder="VD: Giuse Nguyễn Văn A" className={getInputCls(isSubmitting)} />
                   </div>
 
-                  <button onClick={handleAddStandard} className="w-full flex items-center justify-center gap-2 bg-primary text-white h-11 rounded font-bold hover:bg-primary/90 transition-colors">
-                    <Plus className="w-5 h-5" /> Thêm vào danh sách
+                  <button type="button" onClick={handleAddStandard} className="w-full flex items-center justify-center gap-2 bg-primary text-white h-11 rounded font-bold hover:bg-primary/90 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+                    <Plus className="w-5 h-5" aria-hidden="true" /> Thêm vào danh sách
                   </button>
                </>
             )}
@@ -408,41 +455,40 @@ export function BatchSacramentClient() {
 
         {/* RIGHT COMPONENT */}
         <div className="lg:col-span-8 flex flex-col h-full space-y-4">
-          <div className="flex items-center justify-between pb-2 border-b border-[#E7E5E4]">
-             <h3 className="font-display font-bold text-lg text-[#1C1917]">Danh sách chờ ghi sổ ({participants.length.toString().padStart(2, '0')})</h3>
-             <div className="flex gap-2">
-                <button className="flex items-center gap-2 px-3 py-1.5 text-xs font-bold border border-[#E7E5E4] rounded hover:bg-[#F5F5F4] text-on-surface-variant transition-colors"><Printer className="w-3.5 h-3.5" /> IN NHÁP</button>
-                <button onClick={() => { if(window.confirm('Xóa toàn bộ danh sách?')) setParticipants([]); }} className="flex items-center gap-2 px-3 py-1.5 text-xs font-bold border border-red-200 bg-red-50 text-red-600 rounded hover:bg-red-100 transition-colors"><Trash2 className="w-3.5 h-3.5" /> XÓA HẾT</button>
-             </div>
+          <div className="flex items-center justify-between gap-3 pb-2 border-b border-outline">
+             <h2 className="font-display font-bold text-lg text-on-surface">Danh sách chờ ghi sổ ({participants.length.toString().padStart(2, '0')})</h2>
+             {participants.length > 0 && (
+               <button type="button" onClick={() => { if(window.confirm('Xóa toàn bộ danh sách?')) setParticipants([]); }} className="flex min-h-11 items-center gap-2 px-3 py-1.5 text-xs font-bold border border-error/30 bg-error-bg text-error rounded hover:opacity-90 transition-colors"><Trash2 className="w-3.5 h-3.5" aria-hidden="true" /> XÓA HẾT</button>
+             )}
           </div>
 
-          <div className="flex-1 min-h-[400px] border border-[#E7E5E4] bg-surface rounded shadow-sm overflow-hidden flex flex-col">
+          <div className="flex-1 min-h-[400px] border border-outline bg-surface rounded shadow-sm overflow-hidden flex flex-col">
              {participants.length === 0 ? (
                <div className="flex-1 flex flex-col items-center justify-center text-on-surface-variant p-8">
-                  <span className="material-symbols-outlined text-5xl opacity-20 mb-3">group_add</span>
+                  <span className="material-symbols-outlined text-5xl opacity-20 mb-3" aria-hidden="true">group_add</span>
                   <p className="font-body text-sm text-center max-w-sm">Danh sách hiện đang trống.<br/>Vui lòng sử dụng form bên trái để thêm thủ nhân vào khóa cử hành bí tích.</p>
                </div>
              ) : (
                <div className="overflow-x-auto h-full">
                  <table className="w-full text-left font-body text-sm whitespace-nowrap">
-                   <thead className="bg-[#F5F5F4] text-on-surface-variant text-[11px] uppercase tracking-widest border-b border-[#E7E5E4]">
+                   <thead className="bg-surface-container text-on-surface-variant text-[11px] uppercase tracking-widest border-b border-outline">
                      <tr>
                        <th className="px-4 py-3 w-16 text-center text-xs">STT</th>
                        <th className="px-4 py-3 font-bold">Tên Thánh & Họ Tên</th>
                        <th className="px-4 py-3 font-bold">Ngày Sinh</th>
                        {activeTab === 'BAPTISM' && <th className="px-4 py-3 font-bold">Phụ Huynh</th>}
                        <th className="px-4 py-3 font-bold">Người Đỡ Đầu</th>
-                       <th className="px-4 py-3 w-16"></th>
+                       <th className="px-4 py-3 w-16"><span className="sr-only">Thao tác</span></th>
                      </tr>
                    </thead>
                    <tbody>
                      {participants.map((p, idx) => (
-                       <tr key={p.tempId} className="border-b border-[#E7E5E4] last:border-0 hover:bg-[#F5F5F4]/50">
-                         <td className="px-4 py-4 text-center text-[#A8A29E] font-medium">
+                       <tr key={p.tempId} className="border-b border-outline last:border-0 hover:bg-hover-bg">
+                         <td className="px-4 py-4 text-center text-on-surface-variant font-medium">
                            {(idx + 1).toString().padStart(2, '0')}
                          </td>
                          <td className="px-4 py-4">
-                           <div className="font-display font-medium text-[#1C1917] text-[15px]">
+                           <div className="font-display font-medium text-on-surface text-[15px]">
                              {activeTab === 'BAPTISM' ? (
                                <>
                                   <span className="text-primary">{p.christian_name || ''}</span>
@@ -463,22 +509,29 @@ export function BatchSacramentClient() {
                          </td>
                          <td className="px-4 py-4 text-on-surface-variant">
                              {activeTab === 'BAPTISM' 
-                               ? ((p as TempBaptism).birth_date ? new Date((p as TempBaptism).birth_date!).toLocaleDateString('vi-VN') : '')
-                               : ((p as TempStandard).birth_date ? new Date((p as TempStandard).birth_date!).toLocaleDateString('vi-VN') : '')}
+                               ? ((p as TempBaptism).birth_date ? formatDate((p as TempBaptism).birth_date) : '')
+                               : ((p as TempStandard).birth_date ? formatDate((p as TempStandard).birth_date!) : '')}
                          </td>
                          {activeTab === 'BAPTISM' && (
                            <td className="px-4 py-4">
                              <div className="text-xs space-y-1">
-                               <div className="text-[#1C1917]">C: {(p as TempBaptism).father_name || '...'}</div>
+                               <div className="text-on-surface">C: {(p as TempBaptism).father_name || '...'}</div>
                                <div className="text-on-surface-variant">M: {(p as TempBaptism).mother_name || '...'}</div>
                              </div>
                            </td>
                          )}
-                         <td className="px-4 py-4 text-[#1C1917]">
+                         <td className="px-4 py-4 text-on-surface">
                            {p.godparentBase || ''}
                          </td>
                          <td className="px-4 py-4 text-center">
-                           <button onClick={() => removeRow(p.tempId)} className="text-[#A8A29E] hover:text-red-500 transition-colors p-1 rounded-full"><Trash2 className="w-4 h-4" /></button>
+                           <button
+                             type="button"
+                             onClick={() => removeRow(p.tempId)}
+                             aria-label={`Bỏ ${p.full_name || 'người này'} khỏi danh sách`}
+                             className="text-on-surface-variant hover:text-error transition-colors h-11 w-11 inline-flex items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                           >
+                             <Trash2 className="w-4 h-4" aria-hidden="true" />
+                           </button>
                          </td>
                        </tr>
                      ))}
@@ -487,17 +540,18 @@ export function BatchSacramentClient() {
                </div>
              )}
           </div>
-          <div className="text-right text-[11px] italic text-[#A8A29E] font-body mt-2">
+          <div className="text-right text-[11px] italic text-on-surface-variant font-body mt-2">
             * Dữ liệu hiện tại đang lưu ở trạng thái bản nháp. Vui lòng kiểm tra kỹ trước khi hoàn tất ghi vào Sổ Cái Giáo xứ.
           </div>
 
           <div className="pt-4 flex justify-end">
             <button
+              type="button"
               onClick={handleSubmitBatch}
               disabled={isSubmitting || participants.length === 0}
               className="bg-primary text-white h-12 px-8 rounded font-bold hover:bg-primary/90 transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed text-[15px]"
             >
-              {isSubmitting ? <Loader2 className="w-5 h-5 animate-spin" /> : <CheckCircle2 className="w-5 h-5" />}
+              {isSubmitting ? <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" /> : <CheckCircle2 className="w-5 h-5" aria-hidden="true" />}
               Hoàn tất & Ghi Sổ
             </button>
           </div>

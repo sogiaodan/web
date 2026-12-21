@@ -59,15 +59,10 @@ export default function HouseholdSplitClient({ id }: { id: string }) {
     }
   });
 
-  const { requestLeave, dialog: leaveDialog } = useLeaveGuard(isDirty && !done);
+  // Links on this page (back arrow, Hủy bỏ) are guarded by useLeaveGuard itself.
+  const { dialog: leaveDialog } = useLeaveGuard(isDirty && !done);
   const detailHref = `/dashboard/households/${id}`;
   // A Link that asks first when the form has input; plain navigation otherwise.
-  const guardedLeave = (e: React.MouseEvent) => {
-    if (!isDirty || done) return;
-    e.preventDefault();
-    requestLeave(() => router.push(detailHref));
-  };
-
   const closeConfirm = () => {
     setPendingValues(null);
     requestAnimationFrame(() => submitButtonRef.current?.focus());
@@ -145,7 +140,6 @@ export default function HouseholdSplitClient({ id }: { id: string }) {
       <header className="h-16 flex items-center px-4 md:px-8 border-b border-outline bg-surface shrink-0">
         <Link
           href={detailHref}
-          onClick={guardedLeave}
           aria-label="Quay lại chi tiết hộ"
           className="flex items-center justify-center h-11 w-11 -ml-2 mr-2 rounded-md text-on-surface-variant hover:text-on-surface hover:bg-hover-bg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
@@ -237,14 +231,14 @@ export default function HouseholdSplitClient({ id }: { id: string }) {
               </div>
 
               <div>
-                <FieldLabel htmlFor="split-book-no">Số quyển / STT</FieldLabel>
+                <FieldLabel htmlFor="split-book-no">Số Sổ</FieldLabel>
                 <input
                   id="split-book-no"
                   type="text"
                   {...register('physical_book_no')}
                   className={getInputCls()}
                   autoComplete="off"
-                  placeholder="Số quyển sổ gốc (nếu có)"
+                  placeholder="Số sổ gia đình mới (nếu có)"
                 />
               </div>
 
@@ -285,8 +279,7 @@ export default function HouseholdSplitClient({ id }: { id: string }) {
           <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 pt-6 border-t border-outline">
             <Link
               href={detailHref}
-              onClick={guardedLeave}
-              className="min-h-11 flex items-center justify-center px-6 rounded-sm border border-outline font-semibold text-on-surface hover:bg-hover-bg transition-colors"
+                  className="min-h-11 flex items-center justify-center px-6 rounded-sm border border-outline font-semibold text-on-surface hover:bg-hover-bg transition-colors"
             >
               Hủy bỏ
             </Link>

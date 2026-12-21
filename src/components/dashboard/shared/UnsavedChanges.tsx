@@ -1,14 +1,40 @@
 'use client';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
 
 /**
  * Guards a form with unsaved input: the browser asks before closing or
- * reloading the tab, and `requestLeave` asks before an in-app exit
+ * reloading the tab, a click on any in-app link (breadcrumb, sidebar) asks
+ * first, and `requestLeave` asks before an exit the form drives itself
  * (Hủy, back arrow). Returns the dialog to render somewhere in the form.
+ * The browser's own Back button is not covered.
  */
 export function useLeaveGuard(dirty: boolean) {
+  const router = useRouter();
   const [pending, setPending] = useState<(() => void) | null>(null);
+
+  // Capture phase runs before next/link's handler, which skips navigation
+  // when the click was already default-prevented.
+  useEffect(() => {
+    if (!dirty) return;
+    const onClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const link = (e.target as Element | null)?.closest?.('a[href]');
+      if (!(link instanceof HTMLAnchorElement)) return;
+      if (link.target && link.target !== '_self') return; // opens elsewhere: nothing is lost
+      if (link.hasAttribute('download')) return;
+      const url = new URL(link.href, window.location.href);
+      if (url.origin !== window.location.origin) return;
+      if (url.pathname === window.location.pathname && url.search === window.location.search) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const href = url.pathname + url.search + url.hash;
+      setPending(() => () => router.push(href));
+    };
+    document.addEventListener('click', onClick, true);
+    return () => document.removeEventListener('click', onClick, true);
+  }, [dirty, router]);
 
   useEffect(() => {
     if (!dirty) return;
