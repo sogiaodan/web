@@ -33,7 +33,7 @@ interface ContactFormModalProps {
 function FieldError({ message }: { message?: string }) {
   if (!message) return null;
   return (
-    <p role="alert" className="mt-1.5 font-sans text-[12px] text-red-600">
+    <p role="alert" className="mt-1.5 font-sans text-[12px] text-error">
       {message}
     </p>
   );

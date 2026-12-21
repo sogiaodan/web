@@ -141,13 +141,13 @@ function DeleteConfirmDialog({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-foreground/30 backdrop-blur-sm" onClick={onCancel} />
-      <div className="relative bg-white border border-outline rounded-sm shadow-2xl max-w-sm w-full p-8 space-y-6 animate-in zoom-in-95 duration-200">
+      <div role="alertdialog" aria-modal="true" aria-labelledby="notif-delete-title" className="relative bg-white border border-outline rounded-sm shadow-2xl max-w-sm w-full p-8 space-y-6 animate-in zoom-in-95 duration-200">
         <div className="flex items-start gap-3">
-          <div className="p-3 bg-red-50 rounded-sm text-red-600 shrink-0">
+          <div className="p-3 bg-error-bg rounded-sm text-error shrink-0">
             <Trash2 className="h-5 w-5" />
           </div>
           <div>
-            <h3 className="font-serif text-lg font-bold text-foreground">Xóa thông báo?</h3>
+            <h2 id="notif-delete-title" className="font-serif text-lg font-bold text-foreground">Xóa thông báo?</h2>
             <p className="text-sm text-muted mt-1">
               Thông báo <strong>&quot;{notif.title}&quot;</strong> sẽ bị xóa vĩnh viễn.
             </p>
@@ -155,8 +155,10 @@ function DeleteConfirmDialog({
         </div>
         <div className="flex gap-3">
           <button
+            type="button"
             onClick={onCancel}
             disabled={mutation.isPending}
+            autoFocus
             className="flex-1 min-h-[48px] rounded-sm border border-outline text-sm font-bold text-foreground hover:bg-hover-bg transition-colors"
           >
             Hủy
@@ -261,19 +263,21 @@ function NotificationDrawer({ editing, onClose }: DrawerProps) {
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
       <div className="absolute inset-0 bg-foreground/30 backdrop-blur-sm animate-in fade-in duration-200" onClick={onClose} />
-      <div className="relative w-full max-w-lg flex flex-col bg-white shadow-2xl border-l border-outline h-full animate-in slide-in-from-right duration-300">
+      <div role="dialog" aria-modal="true" aria-labelledby="notif-form-title" className="relative w-full max-w-lg flex flex-col bg-white shadow-2xl border-l border-outline h-full animate-in slide-in-from-right duration-300">
         <div className="flex items-center justify-between p-6 border-b border-outline bg-vellum/50">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-primary/10 rounded-sm text-primary">
               <Bell className="h-5 w-5" />
             </div>
-            <h2 className="font-serif text-lg font-bold text-foreground">
+            <h2 id="notif-form-title" className="font-serif text-lg font-bold text-foreground">
               {editing ? 'Sửa thông báo' : 'Tạo thông báo mới'}
             </h2>
           </div>
           <button
+            type="button"
             onClick={onClose}
             disabled={isPending}
+            aria-label="Đóng"
             className="p-2 min-h-[48px] min-w-[48px] flex items-center justify-center hover:bg-hover-bg rounded-full transition-colors"
           >
             <X className="h-5 w-5 text-muted" />
@@ -284,6 +288,7 @@ function NotificationDrawer({ editing, onClose }: DrawerProps) {
           <form id="notif-form" onSubmit={handleSubmit(onSubmit)} className="space-y-6">
             <FormInput
               {...register('title')}
+              id="notif-title"
               label="Tiêu đề"
               placeholder="Nâng cấp hệ thống định kỳ"
               error={errors.title?.message}
@@ -291,23 +296,27 @@ function NotificationDrawer({ editing, onClose }: DrawerProps) {
             />
 
             <div className="space-y-1.5">
-              <label className="text-[11px] font-bold uppercase tracking-widest text-muted">
+              <label htmlFor="notif-message" className="text-[11px] font-bold uppercase tracking-widest text-muted">
                 Mô tả ngắn
               </label>
               <textarea
                 {...register('message')}
+                id="notif-message"
+                aria-invalid={errors.message ? true : undefined}
+                aria-describedby={errors.message ? 'notif-message-error' : undefined}
                 rows={3}
                 placeholder="Mô tả tóm tắt hiển thị trực tiếp trong banner / panel / popup..."
                 disabled={isPending}
                 className="w-full px-3 py-2.5 text-sm border border-outline rounded-sm bg-white focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none resize-none transition-all disabled:bg-vellum/60 disabled:text-muted"
               />
-              {errors.message && <p className="text-xs text-red-600">{errors.message.message}</p>}
+              {errors.message && <p id="notif-message-error" className="text-xs text-error">{errors.message.message}</p>}
             </div>
 
             <div className="space-y-1.5">
               <button
                 type="button"
                 onClick={() => setShowExtended(!showExtended)}
+                aria-expanded={showExtended}
                 className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-muted hover:text-primary transition-colors group"
               >
                 {showExtended ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
@@ -319,6 +328,7 @@ function NotificationDrawer({ editing, onClose }: DrawerProps) {
                 <div className="space-y-1.5 animate-in slide-in-from-top-2 duration-200">
                   <textarea
                     {...register('extended_content')}
+                    aria-label="Nội dung chi tiết (HTML)"
                     rows={8}
                     placeholder={'<h2>Tiêu đề</h2>\n<p>Nội dung chi tiết...</p>\n<ul><li>Điểm 1</li></ul>'}
                     disabled={isPending}
@@ -332,10 +342,10 @@ function NotificationDrawer({ editing, onClose }: DrawerProps) {
             </div>
 
             <div className="space-y-2">
-              <label className="text-[11px] font-bold uppercase tracking-widest text-muted">
+              <p id="notif-type-label" className="text-[11px] font-bold uppercase tracking-widest text-muted">
                 Loại hiển thị
-              </label>
-              <div className="grid grid-cols-1 gap-2">
+              </p>
+              <div role="radiogroup" aria-labelledby="notif-type-label" className="grid grid-cols-1 gap-2">
                 {TYPE_OPTIONS.map((o) => {
                   const meta = getTypeMeta(o.value);
                   const Icon = meta.icon;
@@ -344,7 +354,7 @@ function NotificationDrawer({ editing, onClose }: DrawerProps) {
                     <label
                       key={o.value}
                       className={clsx(
-                        'flex items-center gap-3 p-3 rounded-sm border cursor-pointer transition-all',
+                        'flex items-center gap-3 p-3 rounded-sm border cursor-pointer transition-all has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary',
                         selected
                           ? 'border-primary bg-primary/[0.03]'
                           : 'border-outline hover:border-primary/40 hover:bg-vellum/50',
@@ -381,10 +391,11 @@ function NotificationDrawer({ editing, onClose }: DrawerProps) {
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <label className="text-[11px] font-bold uppercase tracking-widest text-muted flex items-center gap-1">
+                <label htmlFor="notif-starts-at" className="text-[11px] font-bold uppercase tracking-widest text-muted flex items-center gap-1">
                   <Calendar className="h-3 w-3" /> Bắt đầu
                 </label>
                 <input
+                  id="notif-starts-at"
                   type="datetime-local"
                   {...register('starts_at')}
                   disabled={isPending}
@@ -392,10 +403,11 @@ function NotificationDrawer({ editing, onClose }: DrawerProps) {
                 />
               </div>
               <div className="space-y-1.5">
-                <label className="text-[11px] font-bold uppercase tracking-widest text-muted flex items-center gap-1">
+                <label htmlFor="notif-ends-at" className="text-[11px] font-bold uppercase tracking-widest text-muted flex items-center gap-1">
                   <Calendar className="h-3 w-3" /> Kết thúc
                 </label>
                 <input
+                  id="notif-ends-at"
                   type="datetime-local"
                   {...register('ends_at')}
                   disabled={isPending}
@@ -494,6 +506,7 @@ function NotificationCard({
               onClick={() => onStartNow(notif)}
               disabled={isActioning}
               title="Kích hoạt ngay"
+              aria-label={`Kích hoạt ngay: ${notif.title}`}
               className="p-2 min-h-[40px] min-w-[40px] flex items-center justify-center rounded-sm hover:bg-blue-50 transition-colors text-muted hover:text-blue-600 disabled:opacity-50"
             >
               <Play className="h-4 w-4" />
@@ -504,6 +517,7 @@ function NotificationCard({
               onClick={() => onEndNow(notif)}
               disabled={isActioning}
               title="Kết thúc ngay"
+              aria-label={`Kết thúc ngay: ${notif.title}`}
               className="p-2 min-h-[40px] min-w-[40px] flex items-center justify-center rounded-sm hover:bg-amber-50 transition-colors text-muted hover:text-amber-600 disabled:opacity-50"
             >
               <CircleStop className="h-4 w-4" />
@@ -511,13 +525,17 @@ function NotificationCard({
           )}
           <button
             onClick={() => onEdit(notif)}
+            aria-label={`Sửa thông báo: ${notif.title}`}
+            title="Sửa"
             className="p-2 min-h-[40px] min-w-[40px] flex items-center justify-center rounded-sm hover:bg-hover-bg transition-colors text-muted hover:text-primary"
           >
             <Pencil className="h-4 w-4" />
           </button>
           <button
             onClick={() => onDelete(notif)}
-            className="p-2 min-h-[40px] min-w-[40px] flex items-center justify-center rounded-sm hover:bg-red-50 transition-colors text-muted hover:text-red-600"
+            aria-label={`Xóa thông báo: ${notif.title}`}
+            title="Xóa"
+            className="p-2 min-h-[40px] min-w-[40px] flex items-center justify-center rounded-sm hover:bg-error-bg transition-colors text-muted hover:text-error"
           >
             <Trash2 className="h-4 w-4" />
           </button>

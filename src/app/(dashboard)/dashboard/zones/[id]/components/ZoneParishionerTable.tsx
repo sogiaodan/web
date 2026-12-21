@@ -138,9 +138,10 @@ export function ZoneParishionerTable({ zoneId, items, total, page, limit }: Zone
                 <td className="px-6 py-4 text-right">
                   <Link 
                     href={`/dashboard/parishioners/${item.id}`}
-                    className="text-primary hover:text-primary/70 transition-colors inline-flex p-2"
+                    aria-label={`Xem hồ sơ ${[item.christian_name, item.full_name].filter(Boolean).join(' ')}`}
+                    className="text-primary hover:text-primary/70 transition-colors inline-flex items-center justify-center h-11 w-11"
                   >
-                    <span className="material-symbols-outlined text-[20px]">visibility</span>
+                    <span className="material-symbols-outlined text-[20px]" aria-hidden="true">visibility</span>
                   </Link>
                 </td>
               </tr>

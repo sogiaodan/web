@@ -97,6 +97,8 @@ function StatusChanger({ request }: { request: ContactRequest }) {
         id={`btn-status-${request.id}`}
         onClick={() => setOpen((p) => !p)}
         disabled={mutation.isPending}
+        aria-haspopup="menu"
+        aria-expanded={open}
         className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[40px] rounded-sm border border-outline bg-white text-xs font-bold text-muted hover:bg-hover-bg transition-colors disabled:opacity-50"
       >
         {mutation.isPending ? 'Đang lưu...' : 'Đổi trạng thái'}
@@ -143,13 +145,22 @@ function RequestCard({ request }: { request: ContactRequest }) {
     >
       {/* Header */}
       <div
-        className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-5 cursor-pointer select-none hover:bg-vellum/30 transition-colors rounded-t-sm"
+        className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-5 cursor-pointer select-none hover:bg-vellum/30 transition-colors rounded-t-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
         onClick={() => setExpanded((p) => !p)}
+        role="button"
+        tabIndex={0}
+        aria-expanded={expanded}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            setExpanded((p) => !p);
+          }
+        }}
       >
         <div className="flex items-start gap-3">
           <div className={clsx(
             'h-10 w-10 rounded-full flex items-center justify-center text-sm font-bold shrink-0 mt-0.5',
-            request.status === 'NEW' ? 'bg-blue-100 text-blue-700' : 'bg-stone-100 text-stone-500',
+            request.status === 'NEW' ? 'bg-blue-100 text-blue-700' : 'bg-surface-container text-on-surface-variant',
           )}>
             {request.full_name.charAt(0).toUpperCase()}
           </div>
@@ -229,6 +240,7 @@ function FilterTabs({
         <button
           key={t.id}
           onClick={() => onChange(t.id)}
+          aria-pressed={active === t.id}
           className={clsx(
             'inline-flex items-center gap-2 px-4 py-2 min-h-[40px] rounded-sm text-sm font-bold transition-all duration-150',
             active === t.id

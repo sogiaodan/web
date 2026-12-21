@@ -64,7 +64,7 @@ function TimelineEntry({
           {/* Sacrament name + link cue */}
           <p className="font-body font-semibold text-[#1C1917] text-base mb-2 leading-tight flex items-center gap-1">
             {meta?.label || sacrament.type}
-            <span className="material-symbols-outlined text-sm text-[#A8A29E] group-hover:text-primary transition-colors mt-[1px] leading-none">
+            <span className="material-symbols-outlined text-sm text-on-surface-variant group-hover:text-primary transition-colors mt-[1px] leading-none">
               open_in_new
             </span>
           </p>
@@ -121,7 +121,7 @@ function TimelineEntry({
         >
           <span
             className={`material-symbols-outlined text-sm ${
-              received ? 'text-white' : 'text-[#A8A29E]'
+              received ? 'text-white' : 'text-on-surface-variant'
             }`}
           >
             {meta?.icon ?? 'radio_button_unchecked'}
@@ -159,7 +159,7 @@ function MarriageEntry({ marriage, isLast }: { marriage: MarriageInfo | null; is
           </p>
           <p className="font-body font-semibold text-[#1C1917] text-base mb-1 leading-tight flex items-center gap-1">
             Hôn phối
-            <span className="material-symbols-outlined text-sm text-[#A8A29E] group-hover:text-primary transition-colors mt-[1px] leading-none">
+            <span className="material-symbols-outlined text-sm text-on-surface-variant group-hover:text-primary transition-colors mt-[1px] leading-none">
               open_in_new
             </span>
           </p>
@@ -198,7 +198,7 @@ function MarriageEntry({ marriage, isLast }: { marriage: MarriageInfo | null; is
         >
           <span
             className={`material-symbols-outlined text-sm ${
-              received ? 'text-white' : 'text-[#A8A29E]'
+              received ? 'text-white' : 'text-on-surface-variant'
             }`}
           >
             favorite

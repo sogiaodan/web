@@ -48,9 +48,9 @@ export default function DashboardHeader({ onMenuClick, onHelpClick }: DashboardH
         {isLoading ? (
           <div className="h-6 w-48 bg-outline/30 animate-pulse rounded"></div>
         ) : (
-          <h1 className="font-serif text-lg font-bold text-foreground truncate max-w-full">
+          <p className="font-serif text-lg font-bold text-foreground truncate max-w-full">
             {data?.church_name || 'Đang tải...'}
-          </h1>
+          </p>
         )}
       </div>
 
@@ -58,9 +58,9 @@ export default function DashboardHeader({ onMenuClick, onHelpClick }: DashboardH
         {isLoading ? (
           <div className="h-7 w-96 bg-outline/30 animate-pulse rounded"></div>
         ) : (
-          <h1 className="font-serif text-xl font-bold text-foreground truncate pr-4">
+          <p className="font-serif text-xl font-bold text-foreground truncate pr-4">
              {data?.church_name || 'Đang tải...'}
-          </h1>
+          </p>
         )}
       </div>
 

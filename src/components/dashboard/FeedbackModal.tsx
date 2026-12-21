@@ -65,10 +65,12 @@ Nội dung:
               </p>
             </div>
             <button
+              type="button"
               onClick={onClose}
-              className="text-muted hover:text-foreground transition-colors p-2 -mr-2 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              aria-label="Đóng"
+              className="text-muted hover:text-foreground transition-colors h-11 w-11 -mr-2 inline-flex items-center justify-center rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
-              <X className="h-5 w-5" />
+              <X className="h-5 w-5" aria-hidden="true" />
             </button>
           </div>
 

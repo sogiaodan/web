@@ -51,6 +51,8 @@ export function SystemAdminLoginForm() {
     <form onSubmit={handleSubmit(onSubmit)} className="flex w-full flex-col gap-4">
       <FormInput
         {...register('email')}
+        id="system-admin-email"
+        autoComplete="username"
         label="TÀI KHOẢN CENTRAL"
         placeholder="admin@sogiaodan.io.vn"
         type="email"
@@ -60,6 +62,8 @@ export function SystemAdminLoginForm() {
 
       <FormInput
         {...register('password')}
+        id="system-admin-password"
+        autoComplete="current-password"
         label="CHÌA KHÓA HỆ THỐNG"
         placeholder="••••••••"
         type="password"

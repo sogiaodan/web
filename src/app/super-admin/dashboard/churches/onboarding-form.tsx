@@ -89,7 +89,7 @@ export function ChurchOnboardingForm({ onSuccess, onCancel, mutation }: ChurchOn
             <Church className="h-5 w-5" />
           </div>
           <div>
-            <h2 className="font-serif text-lg font-bold text-foreground">Onboard Giáo Xứ Mới</h2>
+            <h2 id="onboarding-title" className="font-serif text-lg font-bold text-foreground">Onboard Giáo Xứ Mới</h2>
             <p className="text-[11px] uppercase tracking-widest text-muted font-bold">Thực thể Tenant mới</p>
           </div>
         </div>
@@ -113,6 +113,7 @@ export function ChurchOnboardingForm({ onSuccess, onCancel, mutation }: ChurchOn
               {/* Church name — auto-generates schema_name on change */}
               <FormInput
                 {...register('name')}
+                id="onboard-name"
                 label="Tên Giáo Xứ"
                 placeholder="Giáo xứ Đa Minh"
                 error={errors.name?.message}
@@ -131,6 +132,7 @@ export function ChurchOnboardingForm({ onSuccess, onCancel, mutation }: ChurchOn
                     <div className="flex-1">
                       <FormInput
                         {...register('schema_name')}
+                        id="onboard-schema-name"
                         label="Schema Name"
                         placeholder="church_da_minh"
                         error={errors.schema_name?.message}
@@ -143,6 +145,7 @@ export function ChurchOnboardingForm({ onSuccess, onCancel, mutation }: ChurchOn
                       onClick={() => { setIsSchemaEditable(false); setIsManuallyLocked(true); }}
                       className="p-2 min-h-[40px] min-w-[40px] rounded-sm bg-primary/10 text-primary hover:bg-primary/20 transition-colors flex items-center justify-center"
                       title="Xác nhận"
+                      aria-label="Xác nhận schema name"
                     >
                       <Check className="h-4 w-4" />
                     </button>
@@ -156,8 +159,9 @@ export function ChurchOnboardingForm({ onSuccess, onCancel, mutation }: ChurchOn
                     <button
                       type="button"
                       onClick={() => { setIsSchemaEditable(true); setIsManuallyLocked(false); }}
-                      className="p-1.5 rounded hover:bg-outline/60 transition-colors text-muted hover:text-foreground opacity-0 group-hover:opacity-100"
+                      className="p-1.5 rounded hover:bg-outline/60 transition-colors text-muted hover:text-foreground opacity-0 group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                       title="Chỉnh sửa Schema Name thủ công"
+                      aria-label="Chỉnh sửa schema name thủ công"
                       disabled={isPending}
                     >
                       <Pencil className="h-3.5 w-3.5" />
@@ -181,6 +185,7 @@ export function ChurchOnboardingForm({ onSuccess, onCancel, mutation }: ChurchOn
             <div className="grid gap-4">
               <FormInput
                 {...register('admin_name')}
+                id="onboard-admin-name"
                 label="Tên Quản Trị Viên"
                 placeholder="Lm. Gioan Baotixita"
                 error={errors.admin_name?.message}
@@ -188,6 +193,7 @@ export function ChurchOnboardingForm({ onSuccess, onCancel, mutation }: ChurchOn
               />
               <FormInput
                 {...register('admin_email')}
+                id="onboard-admin-email"
                 label="Email Quản Trị"
                 placeholder="admin@giaoparish.org"
                 type="email"
@@ -197,6 +203,7 @@ export function ChurchOnboardingForm({ onSuccess, onCancel, mutation }: ChurchOn
               />
               <FormInput
                 {...register('admin_password')}
+                id="onboard-admin-password"
                 label="Mật Khẩu Ban Đầu"
                 placeholder="Tối thiểu 8 ký tự"
                 type="password"

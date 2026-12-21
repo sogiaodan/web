@@ -51,7 +51,7 @@ export default function SystemAdminSidebar({ isOpen, onClose }: SystemAdminSideb
           <Image src="/brand/icon-512.png" alt="Logo" width={48} height={48} className="h-full w-full object-contain p-1" />
         </div>
         <div className="flex flex-col">
-          <h1 className="font-serif text-lg font-bold text-primary leading-none mb-1">Sổ Giáo Dân</h1>
+          <p className="font-serif text-lg font-bold text-primary leading-none mb-1">Sổ Giáo Dân</p>
           <p className="text-[11px] uppercase tracking-widest text-muted font-bold">QUẢN TRỊ HỆ THỐNG</p>
         </div>
       </div>
@@ -130,6 +130,7 @@ export default function SystemAdminSidebar({ isOpen, onClose }: SystemAdminSideb
         <div className="absolute top-4 right-4 lg:hidden">
           <button 
             type="button" 
+            aria-label="Đóng menu"
             className="p-2 min-h-[48px] min-w-[48px] inline-flex items-center justify-center text-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
             onClick={onClose}
           >
