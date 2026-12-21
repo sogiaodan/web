@@ -96,6 +96,10 @@ export function MarriageForm({ id, initialData, initialHusband, initialWife, rea
   const { requestLeave, dialog: leaveDialog } = useLeaveGuard(!readOnly && isDirty && !saved);
   // eslint-disable-next-line react-hooks/incompatible-library
   const isMixedReligion = watch('is_mixed_religion');
+  const nonCatholicGender = watch('non_catholic_gender');
+  // Each party's search offers only possible spouses of the other one.
+  const husbandId = watch('husband_id');
+  const wifeId = watch('wife_id');
 
   // A married couple gets its own household (domain.md, "Family links"): a
   // party living as a child in a household must leave it, so the new
@@ -212,6 +216,9 @@ export function MarriageForm({ id, initialData, initialHusband, initialWife, rea
                     id="mf-husband"
                     label="Chú rể (Tân lang)"
                     required
+                    gender="MALE"
+                    forMarriage
+                    spouseFor={wifeId || null}
                     emptyAction={addParishionerLink}
                     value={field.value}
                     onChange={(id, person) => {
@@ -232,6 +239,9 @@ export function MarriageForm({ id, initialData, initialHusband, initialWife, rea
                     id="mf-wife"
                     label="Cô dâu (Tân nương)"
                     required
+                    gender="FEMALE"
+                    forMarriage
+                    spouseFor={husbandId || null}
                     emptyAction={addParishionerLink}
                     value={field.value}
                     onChange={(id, person) => {
@@ -258,6 +268,9 @@ export function MarriageForm({ id, initialData, initialHusband, initialWife, rea
                     <ParishionerSearchCombobox
                       id="mf-husband"
                       label="Người Công giáo"
+                      forMarriage
+                      // The other gender from the non-Catholic party, once chosen.
+                      gender={nonCatholicGender === 'MALE' ? 'FEMALE' : nonCatholicGender === 'FEMALE' ? 'MALE' : undefined}
                       value={field.value}
                       onChange={(id, person) => {
                         field.onChange(id || '');

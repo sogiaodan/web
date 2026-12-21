@@ -107,6 +107,7 @@ export function AddMemberForm({ household }: { household: Household }) {
   const [selectedParishionerBirthDate, setSelectedParishionerBirthDate] = useState<string | null>(null);
   const [selectedHouseholdId, setSelectedHouseholdId] = useState<string | null>(null);
   const [selectedMarried, setSelectedMarried] = useState(false);
+  const [selectedGender, setSelectedGender] = useState<string | null>(null);
 
   const [saved, setSaved] = useState(false);
   // What the form held when it opened, to tell whether anything was typed.
@@ -149,6 +150,7 @@ export function AddMemberForm({ household }: { household: Household }) {
     setSelectedParishionerBirthDate(null);
     setSelectedHouseholdId(null);
     setSelectedMarried(false);
+    setSelectedGender(null);
     setErrors({});
     setBaseline(JSON.stringify([next, nextFather, nextMother, nextOrigin, '']));
     // Opened from the spouse card (?relationship=SPOUSE locks the field): the
@@ -252,6 +254,7 @@ export function AddMemberForm({ household }: { household: Household }) {
       birth_date: p.birth_date,
       household_id: p.household_id ?? null,
       marital_status: p.marital_status ?? null,
+      gender: p.gender ?? null,
     }
   });
   
@@ -325,7 +328,9 @@ export function AddMemberForm({ household }: { household: Household }) {
     }
   }
 
-  const hideSpouseOption = !!household.spouse || isSelectedUserHead || isSelectedUserSpouse || isPersonAlreadyAuthoritative;
+  // A spouse is of the other gender (the API also checks kinship and marriages).
+  const isSameGenderAsHead = !!selectedGender && !!head?.gender && selectedGender === head.gender;
+  const hideSpouseOption = !!household.spouse || isSelectedUserHead || isSelectedUserSpouse || isPersonAlreadyAuthoritative || isSameGenderAsHead;
   // A married person without a household cannot move in as a child (domain.md, "Family links").
   const selectedLivesElsewhere = !!selectedHouseholdId && selectedHouseholdId !== household.id;
   const hideChildOption = isPersonAlreadyChild || isPersonOlderThanHead || (selectedMarried && !selectedHouseholdId);
@@ -400,6 +405,7 @@ export function AddMemberForm({ household }: { household: Household }) {
                     setSelectedParishionerBirthDate(bDate);
                     setSelectedHouseholdId((item.meta?.household_id as string | null) ?? null);
                     setSelectedMarried(item.meta?.marital_status === 'MARRIED');
+                    setSelectedGender((item.meta?.gender as string | null) ?? null);
                   }}
                   onClear={() => {
                     set('existing_parishioner_id', '');
@@ -408,6 +414,7 @@ export function AddMemberForm({ household }: { household: Household }) {
                     setSelectedParishionerBirthDate(null);
                     setSelectedHouseholdId(null);
                     setSelectedMarried(false);
+                    setSelectedGender(null);
                   }}
                   fetchUrl={parishionerFetchUrlAll}
                   mapResult={mapParishioner}

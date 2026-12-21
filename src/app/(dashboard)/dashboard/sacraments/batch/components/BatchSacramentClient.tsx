@@ -375,10 +375,10 @@ export function BatchSacramentClient() {
                  {/* Father & Mother */}
                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-3">
                    <div>
-                     <ParishionerSearchCombobox id="bs-father" label="Cha (Thân phụ)" value={bFatherId} onChange={(id, p) => { setBFatherId(id || ''); setBFatherName(p ? `${p.christian_name || ''} ${p.full_name}`.trim() : ''); }} placeholder="Tên cha..." />
+                     <ParishionerSearchCombobox id="bs-father" label="Cha (Thân phụ)" gender="MALE" value={bFatherId} onChange={(id, p) => { setBFatherId(id || ''); setBFatherName(p ? `${p.christian_name || ''} ${p.full_name}`.trim() : ''); }} placeholder="Tên cha..." />
                    </div>
                    <div>
-                      <ParishionerSearchCombobox id="bs-mother" label="Mẹ (Thân mẫu)" value={bMotherId} onChange={(id, p) => { setBMotherId(id || ''); setBMotherName(p ? `${p.christian_name || ''} ${p.full_name}`.trim() : ''); }} placeholder="Tên mẹ..." />
+                      <ParishionerSearchCombobox id="bs-mother" label="Mẹ (Thân mẫu)" gender="FEMALE" value={bMotherId} onChange={(id, p) => { setBMotherId(id || ''); setBMotherName(p ? `${p.christian_name || ''} ${p.full_name}`.trim() : ''); }} placeholder="Tên mẹ..." />
                    </div>
                  </div>
 
