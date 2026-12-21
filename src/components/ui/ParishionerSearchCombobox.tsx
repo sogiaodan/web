@@ -13,6 +13,9 @@ export interface ParishionerLookup {
   /** Returned by the search endpoint; absent on initialSelected. */
   household_id?: string | null;
   relationship_to_head?: string | null;
+  gender?: 'MALE' | 'FEMALE' | null;
+  /** Set by a marriage search: why this person cannot be picked. */
+  unavailable_reason?: string | null;
 }
 
 interface ParishionerSearchComboboxProps {
@@ -28,6 +31,15 @@ interface ParishionerSearchComboboxProps {
   id?: string;
   /** Shown under "no results", e.g. a link to add the parishioner first. */
   emptyAction?: ReactNode;
+  /** Only people of this gender. */
+  gender?: 'MALE' | 'FEMALE';
+  /**
+   * A bride or groom: the deceased are left out, and people who cannot marry
+   * (married to someone else, priest, religious) are shown but cannot be picked.
+   */
+  forMarriage?: boolean;
+  /** A spouse for this person: also the other gender, and no blood relatives. */
+  spouseFor?: string | null;
 }
 
 const SEARCH_DEBOUNCE_MS = 250;
@@ -47,6 +59,9 @@ export function ParishionerSearchCombobox({
   initialSelected = null,
   id,
   emptyAction,
+  gender,
+  forMarriage = false,
+  spouseFor = null,
 }: ParishionerSearchComboboxProps) {
   const autoId = useId();
   const inputId = id ?? `parishioner-${autoId}`;
@@ -109,9 +124,11 @@ export function ParishionerSearchCombobox({
     const fetchResults = async () => {
       setIsLoading(true);
       try {
-        const data = await apiFetch<ParishionerLookup[]>(
-          `/api/v1/parishioners/search?q=${encodeURIComponent(query)}&limit=10`,
-        );
+        const params = new URLSearchParams({ q: query, limit: '10' });
+        if (gender) params.set('gender', gender);
+        if (forMarriage) params.set('for_marriage', 'true');
+        if (spouseFor) params.set('spouse_for', spouseFor);
+        const data = await apiFetch<ParishionerLookup[]>(`/api/v1/parishioners/search?${params.toString()}`);
         if (stale) return;
         setResults(data || []);
         setResultsFor(query);
@@ -132,9 +149,10 @@ export function ParishionerSearchCombobox({
       stale = true;
       clearTimeout(debounce);
     };
-  }, [query]);
+  }, [query, gender, forMarriage, spouseFor]);
 
   const handleSelect = (person: ParishionerLookup) => {
+    if (person.unavailable_reason) return;
     setSelected(person);
     setQuery('');
     setIsOpen(false);
@@ -288,21 +306,25 @@ export function ParishionerSearchCombobox({
             id={`${listboxId}-${index}`}
             role="option"
             aria-selected={index === activeIndex}
+            aria-disabled={person.unavailable_reason ? true : undefined}
             // mousedown keeps focus in the input; click picks.
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => handleSelect(person)}
             onMouseEnter={() => setActiveIndex(index)}
-            className={`px-4 py-2 min-h-11 cursor-pointer transition-colors flex flex-col justify-center ${
-              index === activeIndex ? 'bg-hover-bg' : ''
-            }`}
+            className={`px-4 py-2 min-h-11 transition-colors flex flex-col justify-center ${
+              person.unavailable_reason ? 'cursor-not-allowed' : 'cursor-pointer'
+            } ${index === activeIndex ? 'bg-hover-bg' : ''}`}
           >
-            <span className="font-display font-medium text-on-surface">
+            <span className={`font-display font-medium ${person.unavailable_reason ? 'text-on-surface-variant' : 'text-on-surface'}`}>
               {formatName(person)}
             </span>
             {person.birth_date && (
               <span className="text-xs text-on-surface-variant font-body">
                 Sinh ngày: {formatDate(person.birth_date)}
               </span>
+            )}
+            {person.unavailable_reason && (
+              <span className="text-xs text-error font-body">Không chọn được: {person.unavailable_reason}</span>
             )}
           </li>
         ))}
