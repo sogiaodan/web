@@ -10,10 +10,10 @@ import { SaintNameSelect } from '@/components/dashboard/shared/SaintNameSelect';
 import { FieldLabel, FieldError, SectionHeader, getInputCls, errorId, fieldA11y, focusFirstInvalid } from '@/components/dashboard/shared/FormPrimitives';
 import { TypeaheadInput, type TypeaheadResult } from '@/components/dashboard/shared/TypeaheadInput';
 import { useLeaveGuard } from '@/components/dashboard/shared/UnsavedChanges';
-import { formatDate } from '@/lib/utils';
 import { GenderSelect } from '@/components/dashboard/shared/GenderSelect';
 import { useAddMemberToHousehold } from '../../../queries/useHouseholdMutations';
 import { DatePicker } from '@/components/dashboard/shared/DatePicker';
+import { householdDetails, personDetails, personName, type HouseholdLike } from '@/lib/person-label';
 
 // ─── Form state ───────────────────────────────────────────────────────────────
 
@@ -247,8 +247,8 @@ export function AddMemberForm({ household }: { household: Household }) {
 
   const mapParishioner = (p: ParishionerLookup): TypeaheadResult => ({
     id: p.id,
-    label: [p.christian_name, p.full_name].filter(Boolean).join(' ') + (p.nick_name ? ` (${p.nick_name})` : ''),
-    sub: p.birth_date ? `Ngày sinh: ${formatDate(p.birth_date)}` : undefined,
+    label: personName(p),
+    sub: personDetails(p),
     meta: {
       role: p.relationship_to_head,
       birth_date: p.birth_date,
@@ -261,28 +261,31 @@ export function AddMemberForm({ household }: { household: Household }) {
   const householdFetchUrl = (q: string) =>
     `/api/v1/households?search=${encodeURIComponent(q)}&limit=8&exclude_ids=${household.id}`;
 
-  const mapHouseholdResult = (h: {
+  const mapHouseholdResult = (h: HouseholdLike & {
     id: string;
-    household_code: string;
-    head?: { id: string; full_name: string };
-    spouse?: { id: string };
-  }): TypeaheadResult => ({
-    id: h.id,
-    label: `Hộ giáo: ${h.household_code}`,
-    sub: h.head ? `Chủ hộ: ${h.head.full_name}` : 'Không rõ chủ hộ',
-    meta: {
-      head_id: h.head?.id,
-      spouse_id: h.spouse?.id
-    }
-  });
+    head?: HouseholdLike['head'] & { id: string };
+    spouse?: HouseholdLike['spouse'] & { id: string };
+  }): TypeaheadResult => {
+    // The couple's father and mother by gender (the head is not always the man).
+    const couple = [h.head, h.spouse].filter((p): p is NonNullable<typeof p> => !!p);
+    return {
+      id: h.id,
+      label: `Hộ giáo: ${h.household_code}`,
+      sub: householdDetails(h),
+      meta: {
+        father_id: couple.find((p) => p.gender === 'MALE')?.id,
+        mother_id: couple.find((p) => p.gender === 'FEMALE')?.id,
+      },
+    };
+  };
 
   const handleSelectHousehold = (item: TypeaheadResult) => {
-    const meta = item.meta as { head_id?: string; spouse_id?: string } | undefined;
+    const meta = item.meta as { father_id?: string; mother_id?: string } | undefined;
     setFormData(p => ({
       ...p,
       origin_household_id: item.id,
-      father_id: meta?.head_id || p.father_id,
-      mother_id: meta?.spouse_id || p.mother_id
+      father_id: meta?.father_id || p.father_id,
+      mother_id: meta?.mother_id || p.mother_id
     }));
     clearError('origin_household_id');
   };

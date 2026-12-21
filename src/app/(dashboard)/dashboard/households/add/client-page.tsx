@@ -14,6 +14,7 @@ import { TypeaheadInput, type TypeaheadResult } from '@/components/dashboard/sha
 import { useLeaveGuard } from '@/components/dashboard/shared/UnsavedChanges';
 import { ApiError } from '@/lib/api-client';
 import { useCreateHousehold } from '../queries/useHouseholdMutations';
+import { householdDetails, type HouseholdLike } from '@/lib/person-label';
 
 interface FormErrors {
   household_code?: string;
@@ -89,15 +90,14 @@ export default function AddHouseholdPage() {
   const householdFetchUrl = (q: string) =>
     `/api/v1/households?search=${encodeURIComponent(q)}&limit=8`;
 
-  const mapHouseholdResult = (h: {
+  const mapHouseholdResult = (h: HouseholdLike & {
     id: string;
-    household_code: string;
-    head?: { id: string; full_name: string; gender: string };
-    spouse?: { id: string; gender: string };
+    head?: HouseholdLike['head'] & { id: string; gender: string };
+    spouse?: HouseholdLike['spouse'] & { id: string; gender: string };
   }): TypeaheadResult => ({
     id: h.id,
     label: `Hộ giáo: ${h.household_code}`,
-    sub: h.head ? `Chủ hộ: ${h.head.full_name}` : 'Không rõ chủ hộ',
+    sub: householdDetails(h),
     meta: {
       head: h.head,
       spouse: h.spouse

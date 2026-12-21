@@ -70,6 +70,7 @@ interface Props {
 }
 
 import { useCreateParishioner, useUpdateParishioner } from '../queries/useParishionerMutations';
+import { personDetails, personName } from '@/lib/person-label';
 
 export function ParishionerForm({ initialData, isEdit = false }: Props) {
   const router = useRouter();
@@ -241,10 +242,8 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
 
   const mapParishioner = (p: ParishionerLookup): TypeaheadResult => ({
     id: p.id,
-    label: [p.christian_name, p.full_name].filter(Boolean).join(' ') + (p.nick_name ? ` (${p.nick_name})` : ''),
-    sub: p.birth_date
-      ? `Ngày sinh: ${new Date(p.birth_date).toLocaleDateString('vi-VN')}`
-      : undefined,
+    label: personName(p),
+    sub: personDetails(p),
   });
 
 
