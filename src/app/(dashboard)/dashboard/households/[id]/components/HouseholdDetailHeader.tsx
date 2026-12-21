@@ -74,7 +74,7 @@ export function HouseholdDetailHeader({ household }: { household: Household }) {
           {household.physical_book_no && (
             <div className="flex items-center gap-2">
               <span className="material-symbols-outlined text-base shrink-0">book</span>
-              <span>Số quyển / STT: <span className="font-medium text-foreground">{household.physical_book_no}</span></span>
+              <span>Số sổ: <span className="font-medium text-foreground">{household.physical_book_no}</span></span>
             </div>
           )}
           {household.book_issue_date && (

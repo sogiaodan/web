@@ -58,7 +58,7 @@ export function GenderSelect({
         aria-describedby={error ? errId : undefined}
       >
         {legend}
-        <div className="flex bg-surface-container p-1 rounded border border-outline h-[46px] w-full md:w-max">
+        <div className={`flex bg-surface-container p-1 rounded border h-[46px] w-full md:w-max ${error ? 'border-error' : 'border-outline'}`}>
           {options.map((opt) => (
             <button
               key={opt.value}

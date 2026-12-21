@@ -64,12 +64,12 @@ export default function ActivitiesPage() {
   if (error) {
     return (
       <div className="flex h-full flex-col items-center justify-center p-6 text-center">
-        <div className="mb-4 rounded-full bg-red-50 p-4">
-          <RefreshCcw className="h-8 w-8 text-red-600" />
+        <div className="mb-4 rounded-full bg-error-bg p-4">
+          <RefreshCcw className="h-8 w-8 text-error" />
         </div>
-        <h2 className="mb-2 font-serif text-xl font-bold text-foreground">
+        <h1 className="mb-2 font-serif text-xl font-bold text-foreground">
           Không thể tải dữ liệu
-        </h2>
+        </h1>
         <p className="mb-6 max-w-md text-sm text-muted">
           Đã xảy ra lỗi trong quá trình lấy thông tin hoạt động. Vui lòng thử lại sau.
         </p>
@@ -94,8 +94,9 @@ export default function ActivitiesPage() {
 
       <div className="mb-6 flex flex-wrap items-center gap-3 rounded-sm border border-outline bg-surface p-4 shadow-sm">
         <div className="w-full sm:w-auto flex-1 min-w-[180px]">
-          <label className="mb-1 block text-xs font-medium text-foreground">Loại hoạt động</label>
+          <label htmlFor="activity-filter-type" className="mb-1 block text-xs font-medium text-foreground">Loại hoạt động</label>
           <select
+            id="activity-filter-type"
             className="w-full rounded-sm border border-outline bg-surface p-2.5 text-sm transition-colors focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary h-[42px]"
             value={actionType}
             onChange={(e) => {
@@ -113,8 +114,9 @@ export default function ActivitiesPage() {
         </div>
 
         <div className="w-full sm:w-auto flex-1 min-w-[180px]">
-          <label className="mb-1 block text-xs font-medium text-foreground">Người thực hiện</label>
+          <label htmlFor="activity-filter-user" className="mb-1 block text-xs font-medium text-foreground">Người thực hiện</label>
           <select
+            id="activity-filter-user"
             className="w-full rounded-sm border border-outline bg-surface p-2.5 text-sm transition-colors focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary h-[42px]"
             value={userId}
             onChange={(e) => {
@@ -132,8 +134,9 @@ export default function ActivitiesPage() {
         </div>
 
         <div className="w-full sm:w-auto flex-1 md:max-w-[170px]">
-          <label className="mb-1 block text-xs font-medium text-foreground">Từ ngày</label>
+          <label htmlFor="activity-filter-from" className="mb-1 block text-xs font-medium text-foreground">Từ ngày</label>
           <input
+            id="activity-filter-from"
             type="date"
             className="w-full rounded-sm border border-outline bg-surface p-2 text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary h-[42px]"
             value={dateFrom}
@@ -145,8 +148,9 @@ export default function ActivitiesPage() {
         </div>
 
         <div className="w-full sm:w-auto flex-1 md:max-w-[200px]">
-          <label className="mb-1 block text-xs font-medium text-foreground">Đến ngày</label>
+          <label htmlFor="activity-filter-to" className="mb-1 block text-xs font-medium text-foreground">Đến ngày</label>
           <input
+            id="activity-filter-to"
             type="date"
             className="w-full rounded-sm border border-outline bg-surface p-2 text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary h-[42px]"
             value={dateTo}
@@ -158,9 +162,10 @@ export default function ActivitiesPage() {
         </div>
 
         <div className="w-full sm:w-auto flex-1 md:max-w-[120px] shrink-0">
-          <label className="mb-1 block text-xs font-medium opacity-0 select-none">Bỏ lọc</label>
+          <span aria-hidden="true" className="mb-1 block text-xs font-medium opacity-0 select-none">Bỏ lọc</span>
           <button
             onClick={resetFilters}
+            aria-label="Xóa bộ lọc"
             className="flex h-[42px] w-full items-center justify-center gap-2 rounded-sm border border-outline bg-surface px-4 text-sm font-medium text-muted hover:bg-hover-bg hover:text-foreground md:w-auto transition-colors"
           >
             <FilterX className="h-4 w-4" />

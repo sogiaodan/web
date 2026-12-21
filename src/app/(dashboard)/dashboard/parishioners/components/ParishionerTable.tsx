@@ -198,18 +198,20 @@ export function ParishionerTable({ items, total, page, limit, canEdit = false, o
                         href={getDetailUrl(item.id)}
                         id={`view-parishioner-${item.id}`}
                         title="Xem chi tiết"
-                        className="w-9 h-9 flex items-center justify-center rounded hover:bg-primary/10 text-on-surface-variant hover:text-primary transition-all focus-visible:ring-2 focus-visible:ring-primary"
+                        aria-label={`Xem chi tiết ${[item.christian_name, item.full_name].filter(Boolean).join(' ')}`}
+                        className="w-11 h-11 flex items-center justify-center rounded hover:bg-primary/10 text-on-surface-variant hover:text-primary transition-all focus-visible:ring-2 focus-visible:ring-primary"
                       >
-                        <span className="material-symbols-outlined text-lg">open_in_new</span>
+                        <span className="material-symbols-outlined text-lg" aria-hidden="true">open_in_new</span>
                       </Link>
                       {canEdit && (
                         <Link
                           href={`/dashboard/parishioners/${item.id}/edit`}
                           id={`edit-parishioner-${item.id}`}
                           title="Chỉnh sửa"
-                          className="w-9 h-9 flex items-center justify-center rounded hover:bg-primary/10 text-on-surface-variant hover:text-primary transition-all focus-visible:ring-2 focus-visible:ring-primary"
+                          aria-label={`Chỉnh sửa ${[item.christian_name, item.full_name].filter(Boolean).join(' ')}`}
+                          className="w-11 h-11 flex items-center justify-center rounded hover:bg-primary/10 text-on-surface-variant hover:text-primary transition-all focus-visible:ring-2 focus-visible:ring-primary"
                         >
-                          <span className="material-symbols-outlined text-lg">edit</span>
+                          <span className="material-symbols-outlined text-lg" aria-hidden="true">edit</span>
                         </Link>
                       )}
                     </div>

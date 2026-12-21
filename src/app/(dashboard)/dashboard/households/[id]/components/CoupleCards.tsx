@@ -102,8 +102,8 @@ export function CoupleCards({ household }: { household: Household }) {
             </div>
           </div>
         </Link>
-        <Link href={`/dashboard/parishioners/${head?.id}?returnTo=household`} className="absolute top-4 right-4 text-muted/60">
-          <span className="material-symbols-outlined text-sm">chevron_right</span>
+        <Link href={`/dashboard/parishioners/${head?.id}?returnTo=household`} aria-label="Xem hồ sơ chủ hộ" className="absolute top-2 right-2 h-11 w-11 flex items-center justify-center text-on-surface-variant">
+          <span className="material-symbols-outlined text-sm" aria-hidden="true">chevron_right</span>
         </Link>
       </div>
 
@@ -168,8 +168,8 @@ export function CoupleCards({ household }: { household: Household }) {
               </div>
             </div>
           </Link>
-          <Link href={`/dashboard/parishioners/${spouse?.id}?returnTo=household`} className="absolute top-4 right-4 text-muted/60">
-            <span className="material-symbols-outlined text-sm">chevron_right</span>
+          <Link href={`/dashboard/parishioners/${spouse?.id}?returnTo=household`} aria-label="Xem hồ sơ vợ/chồng" className="absolute top-2 right-2 h-11 w-11 flex items-center justify-center text-on-surface-variant">
+            <span className="material-symbols-outlined text-sm" aria-hidden="true">chevron_right</span>
           </Link>
         </div>
       ) : (

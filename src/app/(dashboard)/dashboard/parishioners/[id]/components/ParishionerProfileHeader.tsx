@@ -9,7 +9,7 @@ const STATUS_META: Record<
 > = {
   RESIDING: {
     dot: 'bg-[#16a34a]',
-    label: 'Đang sinh hoạt',
+    label: 'Đang cư trú',
     badgeBg: 'bg-[#F0FDF4]',
     badgeText: 'text-[#166534]',
   },

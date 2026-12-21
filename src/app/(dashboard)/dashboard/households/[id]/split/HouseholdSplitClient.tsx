@@ -15,6 +15,9 @@ import { toast } from "sonner";
 import { ApiError } from "@/lib/api-client";
 import { FieldLabel, FieldError, SectionHeader, getInputCls, fieldA11y, errorId } from "@/components/dashboard/shared/FormPrimitives";
 import { useLeaveGuard } from "@/components/dashboard/shared/UnsavedChanges";
+import { useParishionerDetailQuery } from "../../../parishioners/queries/useParishionerQueries";
+import { formatDate } from "@/lib/utils";
+import type { ParishionerSummary } from "@/types/household";
 
 const splitSchema = z.object({
   household_code: z.string().trim().min(1, 'Mã hộ là bắt buộc'),
@@ -37,6 +40,34 @@ export default function HouseholdSplitClient({ id }: { id: string }) {
   const splitMutation = useSplitHousehold(id);
 
   const child = householdData?.current_members?.find(m => m.id === childId);
+  const { data: childDetail } = useParishionerDetailQuery(childId ?? '');
+
+  // Who moves with the new head (domain.md, "Family links"): their spouse and
+  // their unmarried children, picked from the people living here. The spouse
+  // recorded in a marriage and the children linked to the couple are
+  // suggested; the user's own choice (non-null) wins.
+  const [spouseChoice, setSpouseChoice] = useState<string | null>(null);
+  const [childChoice, setChildChoice] = useState<string[] | null>(null);
+  const residents = householdData?.current_members ?? [];
+  const originCouple = [householdData?.head?.id, householdData?.spouse?.id].filter((v): v is string => !!v);
+  const childOf = (m: ParishionerSummary, parents: string[]) =>
+    (!!m.father_id && parents.includes(m.father_id)) || (!!m.mother_id && parents.includes(m.mother_id));
+  const spouseCandidates = residents.filter((m) =>
+    m.id !== childId && !originCouple.includes(m.id) && m.relationship_to_head !== 'PARENT'
+    && !childOf(m, originCouple) && !(child?.gender && m.gender && m.gender === child.gender));
+  const recordedSpouseId = childDetail?.marriage?.spouse?.id;
+  const spouseId = spouseChoice ?? (spouseCandidates.some((m) => m.id === recordedSpouseId) ? recordedSpouseId! : '');
+  const newCouple = [childId, spouseId].filter((v): v is string => !!v);
+  const childCandidates = residents.filter((m) =>
+    m.id !== childId && m.id !== spouseId && !originCouple.includes(m.id) && m.relationship_to_head !== 'PARENT'
+    && (childOf(m, newCouple) || m.relationship_to_head === 'GRANDCHILD'));
+  const canMoveAsChild = (m: ParishionerSummary) => m.marital_status !== 'MARRIED';
+  const childIds = (childChoice ?? childCandidates.filter((m) => childOf(m, newCouple)).map((m) => m.id))
+    .filter((cid) => childCandidates.some((m) => m.id === cid && canMoveAsChild(m)));
+  const spouse = residents.find((m) => m.id === spouseId);
+  const movingChildren = childCandidates.filter((m) => childIds.includes(m.id));
+  const toggleChild = (cid: string) =>
+    setChildChoice(childIds.includes(cid) ? childIds.filter((x) => x !== cid) : [...childIds, cid]);
 
   const [pendingValues, setPendingValues] = useState<SplitFormValues | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -59,15 +90,10 @@ export default function HouseholdSplitClient({ id }: { id: string }) {
     }
   });
 
-  const { requestLeave, dialog: leaveDialog } = useLeaveGuard(isDirty && !done);
+  // Links on this page (back arrow, Hủy bỏ) are guarded by useLeaveGuard itself.
+  const { dialog: leaveDialog } = useLeaveGuard((isDirty || spouseChoice !== null || childChoice !== null) && !done);
   const detailHref = `/dashboard/households/${id}`;
   // A Link that asks first when the form has input; plain navigation otherwise.
-  const guardedLeave = (e: React.MouseEvent) => {
-    if (!isDirty || done) return;
-    e.preventDefault();
-    requestLeave(() => router.push(detailHref));
-  };
-
   const closeConfirm = () => {
     setPendingValues(null);
     requestAnimationFrame(() => submitButtonRef.current?.focus());
@@ -91,7 +117,8 @@ export default function HouseholdSplitClient({ id }: { id: string }) {
     splitMutation.mutate({
       new_household: newHousehold,
       head_id: childId,
-      member_ids: [childId],
+      spouse_id: spouseId || undefined,
+      member_ids: [childId, ...(spouseId ? [spouseId] : []), ...childIds],
     }, {
       onSuccess: (result) => {
         setDone(true);
@@ -145,7 +172,6 @@ export default function HouseholdSplitClient({ id }: { id: string }) {
       <header className="h-16 flex items-center px-4 md:px-8 border-b border-outline bg-surface shrink-0">
         <Link
           href={detailHref}
-          onClick={guardedLeave}
           aria-label="Quay lại chi tiết hộ"
           className="flex items-center justify-center h-11 w-11 -ml-2 mr-2 rounded-md text-on-surface-variant hover:text-on-surface hover:bg-hover-bg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
@@ -183,6 +209,69 @@ export default function HouseholdSplitClient({ id }: { id: string }) {
                 </dd>
               </div>
             </dl>
+          </section>
+
+          <section className="bg-surface border border-outline rounded-md p-4 sm:p-6">
+            <SectionHeader icon="group" title="Người đi cùng sang hộ mới" subtitle="Vợ/chồng và các con chưa lập gia đình đang ở trong hộ này" />
+            <div className="space-y-6">
+              <div>
+                <FieldLabel htmlFor="split-spouse">Vợ/chồng</FieldLabel>
+                <div className="relative">
+                  <select
+                    id="split-spouse"
+                    aria-describedby="split-spouse-hint"
+                    value={spouseId}
+                    onChange={(e) => setSpouseChoice(e.target.value)}
+                    className={`${getInputCls()} appearance-none pr-10`}
+                  >
+                    <option value="">Không có trong hộ này</option>
+                    {spouseCandidates.map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {[m.christian_name, m.full_name].filter(Boolean).join(' ')}{m.birth_date ? ` (${formatDate(m.birth_date)})` : ''}
+                      </option>
+                    ))}
+                  </select>
+                  <span aria-hidden="true" className="absolute right-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-lg pointer-events-none">expand_more</span>
+                </div>
+                <p id="split-spouse-hint" className="mt-1.5 text-sm text-on-surface-variant">
+                  {spouseChoice === null && spouseId
+                    ? 'Đã chọn sẵn theo sổ hôn phối. '
+                    : ''}
+                  Nếu vợ/chồng chưa ở trong hộ này, để trống rồi thêm sau ở hộ mới.
+                </p>
+              </div>
+
+              <fieldset>
+                <legend className="text-sm font-semibold text-on-surface mb-2">Con đi cùng</legend>
+                {childCandidates.length === 0 ? (
+                  <p className="text-sm text-on-surface-variant">Không có con nào của hai người đang ở trong hộ này.</p>
+                ) : (
+                  <ul className="space-y-1">
+                    {childCandidates.map((m) => {
+                      const movable = canMoveAsChild(m);
+                      return (
+                        <li key={m.id}>
+                          <label className={`flex min-h-11 items-center gap-3 rounded-sm px-2 ${movable ? 'cursor-pointer hover:bg-hover-bg' : 'opacity-60'}`}>
+                            <input
+                              type="checkbox"
+                              checked={childIds.includes(m.id)}
+                              onChange={() => toggleChild(m.id)}
+                              disabled={!movable}
+                              className="h-5 w-5 accent-primary"
+                            />
+                            <span className="text-sm text-on-surface">
+                              {[m.christian_name, m.full_name].filter(Boolean).join(' ')}
+                              {m.birth_date && <span className="text-on-surface-variant"> · {formatDate(m.birth_date)}</span>}
+                              {!movable && <span className="text-on-surface-variant"> · đã kết hôn, cần tách thành hộ riêng</span>}
+                            </span>
+                          </label>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </fieldset>
+            </div>
           </section>
 
           <section className="bg-surface border border-outline rounded-md p-4 sm:p-6">
@@ -237,14 +326,14 @@ export default function HouseholdSplitClient({ id }: { id: string }) {
               </div>
 
               <div>
-                <FieldLabel htmlFor="split-book-no">Số quyển / STT</FieldLabel>
+                <FieldLabel htmlFor="split-book-no">Số Sổ</FieldLabel>
                 <input
                   id="split-book-no"
                   type="text"
                   {...register('physical_book_no')}
                   className={getInputCls()}
                   autoComplete="off"
-                  placeholder="Số quyển sổ gốc (nếu có)"
+                  placeholder="Số sổ gia đình mới (nếu có)"
                 />
               </div>
 
@@ -285,8 +374,7 @@ export default function HouseholdSplitClient({ id }: { id: string }) {
           <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 pt-6 border-t border-outline">
             <Link
               href={detailHref}
-              onClick={guardedLeave}
-              className="min-h-11 flex items-center justify-center px-6 rounded-sm border border-outline font-semibold text-on-surface hover:bg-hover-bg transition-colors"
+                  className="min-h-11 flex items-center justify-center px-6 rounded-sm border border-outline font-semibold text-on-surface hover:bg-hover-bg transition-colors"
             >
               Hủy bỏ
             </Link>
@@ -320,7 +408,20 @@ export default function HouseholdSplitClient({ id }: { id: string }) {
                 <strong>{householdData.household_code}</strong> và trở thành Chủ hộ của hộ mới{' '}
                 <strong>{pendingValues.household_code}</strong>.
               </li>
-              <li>Tình trạng hôn phối được ghi là <strong>Đã kết hôn</strong>.</li>
+              {spouse && (
+                <li>
+                  <strong>{spouse.christian_name} {spouse.full_name}</strong> đi cùng, làm Vợ/chồng của chủ hộ mới.
+                </li>
+              )}
+              {movingChildren.length > 0 && (
+                <li>
+                  Các con đi cùng: <strong>{movingChildren.map((m) => [m.christian_name, m.full_name].filter(Boolean).join(' ')).join(', ')}</strong>.
+                </li>
+              )}
+              <li>
+                Chủ hộ mới{spouse ? ' và vợ/chồng' : ''} được ghi là <strong>Đã kết hôn</strong>. Hộ gốc của chủ hộ mới là hộ{' '}
+                <strong>{householdData.household_code}</strong>.
+              </li>
               <li>Giáo khu: <strong>{zonesData?.items?.find((z) => z.id === pendingValues.zone_id)?.name ?? '—'}</strong>.</li>
             </ul>
             <p className="mt-4 rounded-sm border border-secondary/20 bg-secondary-container px-3 py-2 text-sm text-secondary">

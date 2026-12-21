@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 import { FormInput } from '@/components/ui/FormInput';
 import { SettingsAccountsAPI, Account } from '@/lib/api/settings';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
+import { useDialogFocus } from '@/components/dashboard/shared/useDialogFocus';
 
 const TEMP_WORDS = ['Giaoxu', 'Thanhca', 'Hoabinh', 'Anlanh', 'Tinyeu', 'Phucam', 'Niemvui', 'Hyvong'];
 const TEMP_SYMBOLS = ['@', '#', '!', '*'];
@@ -30,6 +31,7 @@ function generateTempPassword(): string {
   return `${word}${symbol}${digits}${letters}`;
 }
 
+
 export function CreateUserDialog({ isOpen, onClose, onSuccess }: { isOpen: boolean; onClose: () => void; onSuccess: () => void }) {
   if (!isOpen) return null;
   // The content mounts fresh on every open, so its state starts clean
@@ -42,6 +44,7 @@ function CreateUserDialogContent({ onClose, onSuccess }: { onClose: () => void; 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [copied, setCopied] = useState(false);
+  const dialogRef = useDialogFocus(true, onClose, isSubmitting);
 
   const handleCopyPassword = () => {
     navigator.clipboard.writeText(formData.password).then(() => {
@@ -85,28 +88,32 @@ function CreateUserDialogContent({ onClose, onSuccess }: { onClose: () => void; 
   return (
     <>
       <div className="fixed inset-0 z-[100] bg-foreground/50 transition-opacity" onClick={() => !isSubmitting && onClose()} />
-      <div className="fixed inset-0 md:inset-auto md:left-[50%] md:top-[50%] z-[110] w-full md:max-w-[480px] md:-translate-x-1/2 md:-translate-y-1/2 flex flex-col">
+      <div role="dialog" aria-modal="true" aria-labelledby="create-user-title" ref={dialogRef} className="fixed inset-0 md:inset-auto md:left-[50%] md:top-[50%] z-[110] w-full md:max-w-[480px] md:-translate-x-1/2 md:-translate-y-1/2 flex flex-col">
         <div className="bg-vellum md:rounded box-border shadow-xl overflow-hidden flex flex-col flex-1 md:max-h-[90vh] md:border border-outline">
           <div className="px-6 py-5 border-b border-outline flex items-center justify-between shrink-0 bg-surface-container">
-            <h3 className="font-serif text-[20px] font-bold text-foreground">
+            <h2 id="create-user-title" className="font-serif text-[20px] font-bold text-foreground">
               Thêm người dùng mới
-            </h3>
-            <button onClick={onClose} disabled={isSubmitting} className="text-muted hover:text-foreground outline-none">
-              <X className="h-5 w-5" />
+            </h2>
+            <button type="button" onClick={onClose} disabled={isSubmitting} aria-label="Đóng" className="text-muted hover:text-foreground outline-none focus-visible:ring-2 focus-visible:ring-primary rounded min-h-11 min-w-11 inline-flex items-center justify-center -mr-3">
+              <X className="h-5 w-5" aria-hidden="true" />
             </button>
           </div>
           
           <div className="px-6 py-6 overflow-y-auto flex-1">
             <form id="create-user-form" onSubmit={handleSubmit} className="space-y-4">
               <FormInput
+                id="create-user-name"
                 label="HỌ VÀ TÊN *"
+                aria-required="true"
                 placeholder="Nhập họ và tên"
                 value={formData.name}
                 onChange={e => setFormData({ ...formData, name: e.target.value })}
                 error={errors.name}
               />
               <FormInput
+                id="create-user-email"
                 label="EMAIL *"
+                aria-required="true"
                 type="email"
                 placeholder="name@parish.org"
                 value={formData.email}
@@ -114,6 +121,7 @@ function CreateUserDialogContent({ onClose, onSuccess }: { onClose: () => void; 
                 error={errors.email}
               />
               <FormInput
+                id="create-user-phone"
                 label="SỐ ĐIỆN THOẠI"
                 type="tel"
                 autoComplete="off"
@@ -122,10 +130,11 @@ function CreateUserDialogContent({ onClose, onSuccess }: { onClose: () => void; 
                 onChange={e => setFormData({ ...formData, phone_number: e.target.value })}
               />
               <div className="space-y-1.5 flex flex-col">
-                <label className="font-sans text-[14px] font-medium uppercase tracking-[0.05em] text-foreground">
+                <label htmlFor="create-user-role" className="font-sans text-[14px] font-medium uppercase tracking-[0.05em] text-foreground">
                   VAI TRÒ *
                 </label>
                 <select
+                  id="create-user-role"
                   value={formData.role}
                   onChange={(e) => setFormData({ ...formData, role: e.target.value })}
                   className="flex w-full items-center font-sans h-12 rounded-[2px] border border-outline-variant bg-vellum px-3 text-[16px] text-foreground outline-none transition-all duration-200 ease-in-out hover:bg-surface-container-low focus-visible:ring-2 focus-visible:ring-primary focus-visible:border-transparent"
@@ -136,14 +145,16 @@ function CreateUserDialogContent({ onClose, onSuccess }: { onClose: () => void; 
                 </select>
               </div>
               <div className="space-y-1.5">
-                <label className="font-sans text-[14px] font-medium uppercase tracking-[0.05em] text-foreground">
+                <label htmlFor="create-user-password" className="font-sans text-[14px] font-medium uppercase tracking-[0.05em] text-foreground">
                   MẬT KHẨU TẠM THỜI *
                 </label>
                 <div className="flex items-center gap-2">
                   <div className="relative flex-1">
                     <input
+                      id="create-user-password"
                       type="text"
                       autoComplete="new-password"
+                      aria-describedby={errors.password ? 'create-user-password-error create-user-password-hint' : 'create-user-password-hint'}
                       readOnly
                       value={formData.password}
                       className="flex w-full font-mono font-bold tracking-wider h-12 rounded-[2px] border border-outline-variant bg-surface-container px-3 text-[15px] text-foreground outline-none pr-10"
@@ -153,9 +164,10 @@ function CreateUserDialogContent({ onClose, onSuccess }: { onClose: () => void; 
                     type="button"
                     onClick={handleCopyPassword}
                     title="Sao chép mật khẩu"
+                    aria-label={copied ? 'Đã sao chép mật khẩu' : 'Sao chép mật khẩu'}
                     className="h-12 w-12 flex-shrink-0 flex items-center justify-center rounded border border-outline-variant hover:bg-hover-bg transition-colors text-muted hover:text-foreground"
                   >
-                    {copied ? <Check className="h-4 w-4 text-green-600" /> : <Copy className="h-4 w-4" />}
+                    {copied ? <Check className="h-4 w-4 text-green-600" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
                   </button>
                   <button
                     type="button"
@@ -166,8 +178,8 @@ function CreateUserDialogContent({ onClose, onSuccess }: { onClose: () => void; 
                     Tạo lại
                   </button>
                 </div>
-                {errors.password && <p className="mt-1 font-sans text-[12px] font-medium text-primary">{errors.password}</p>}
-                <p className="font-sans text-[11px] text-muted italic">Mật khẩu được tạo ngẫu nhiên. Hãy sao chép và gửi cho người dùng.</p>
+                {errors.password && <p id="create-user-password-error" className="mt-1 font-sans text-[12px] font-medium text-primary">{errors.password}</p>}
+                <p id="create-user-password-hint" className="font-sans text-[11px] text-muted italic">Mật khẩu được tạo ngẫu nhiên. Hãy sao chép và gửi cho người dùng.</p>
                 <p className="font-sans text-[11px] text-amber-600 italic mt-0.5">Lưu ý: Email mời có thể rơi vào mục <strong>Spam</strong>. Hãy nhắc người dùng kiểm tra nếu không thấy trong Inbox.</p>
               </div>
             </form>
@@ -207,6 +219,7 @@ export function EditUserDialog({ user, onClose, onSuccess }: { user: Account | n
 function EditUserDialogContent({ user, onClose, onSuccess }: { user: Account; onClose: () => void; onSuccess: () => void }) {
   const [formData, setFormData] = useState<{ name: string; email: string; phone_number: string; role: string }>(() => ({ name: user.name, email: user.email, phone_number: user.phone_number || '', role: user.role }));
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const dialogRef = useDialogFocus(true, onClose, isSubmitting);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -237,28 +250,32 @@ function EditUserDialogContent({ user, onClose, onSuccess }: { user: Account; on
   return (
     <>
       <div className="fixed inset-0 z-[100] bg-foreground/50 transition-opacity" onClick={() => !isSubmitting && onClose()} />
-      <div className="fixed inset-0 md:inset-auto md:left-[50%] md:top-[50%] z-[110] w-full md:max-w-[480px] md:-translate-x-1/2 md:-translate-y-1/2 flex flex-col">
+      <div role="dialog" aria-modal="true" aria-labelledby="edit-user-title" ref={dialogRef} className="fixed inset-0 md:inset-auto md:left-[50%] md:top-[50%] z-[110] w-full md:max-w-[480px] md:-translate-x-1/2 md:-translate-y-1/2 flex flex-col">
         <div className="bg-vellum md:rounded box-border shadow-xl overflow-hidden flex flex-col flex-1 md:max-h-[90vh] md:border border-outline">
           <div className="px-6 py-5 border-b border-outline flex items-center justify-between shrink-0 bg-surface-container">
-            <h3 className="font-serif text-[20px] font-bold text-foreground">
+            <h2 id="edit-user-title" className="font-serif text-[20px] font-bold text-foreground">
               Chỉnh sửa tài khoản
-            </h3>
-            <button onClick={onClose} disabled={isSubmitting} className="text-muted hover:text-foreground outline-none">
-              <X className="h-5 w-5" />
+            </h2>
+            <button type="button" onClick={onClose} disabled={isSubmitting} aria-label="Đóng" className="text-muted hover:text-foreground outline-none focus-visible:ring-2 focus-visible:ring-primary rounded min-h-11 min-w-11 inline-flex items-center justify-center -mr-3">
+              <X className="h-5 w-5" aria-hidden="true" />
             </button>
           </div>
           
           <div className="px-6 py-6 overflow-y-auto flex-1">
             <form id="edit-user-form" onSubmit={handleSubmit} className="space-y-4">
               <FormInput
+                id="edit-user-name"
                 label="HỌ VÀ TÊN *"
+                aria-required="true"
                 placeholder="Nhập họ và tên"
                 value={formData.name}
                 onChange={e => setFormData({ ...formData, name: e.target.value })}
                 error={errors.name}
               />
               <FormInput
+                id="edit-user-email"
                 label="EMAIL *"
+                aria-required="true"
                 type="email"
                 placeholder="name@parish.org"
                 value={formData.email}
@@ -266,16 +283,18 @@ function EditUserDialogContent({ user, onClose, onSuccess }: { user: Account; on
                 error={errors.email}
               />
               <FormInput
+                id="edit-user-phone"
                 label="SỐ ĐIỆN THOẠI"
                 placeholder="Nhập số điện thoại"
                 value={formData.phone_number}
                 onChange={e => setFormData({ ...formData, phone_number: e.target.value })}
               />
               <div className="space-y-1.5 flex flex-col">
-                <label className="font-sans text-[14px] font-medium uppercase tracking-[0.05em] text-foreground">
+                <label htmlFor="edit-user-role" className="font-sans text-[14px] font-medium uppercase tracking-[0.05em] text-foreground">
                   VAI TRÒ *
                 </label>
                 <select
+                  id="edit-user-role"
                   value={formData.role}
                   onChange={(e) => setFormData({ ...formData, role: e.target.value })}
                   className="flex w-full items-center font-sans h-12 rounded-[2px] border border-outline-variant bg-vellum px-3 text-[16px] text-foreground outline-none transition-all duration-200 ease-in-out hover:bg-surface-container-low focus-visible:ring-2 focus-visible:ring-primary focus-visible:border-transparent"
@@ -315,6 +334,7 @@ function EditUserDialogContent({ user, onClose, onSuccess }: { user: Account; on
 export function LockUnlockConfirmation({ user, locked, onClose, onSuccess }: { user: Account | null; locked: boolean; onClose: () => void; onSuccess: () => void }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [blockingError, setBlockingError] = useState<string | null>(null);
+  const dialogRef = useDialogFocus(!!user, onClose, isSubmitting);
 
   if (!user) return null;
 
@@ -342,13 +362,13 @@ export function LockUnlockConfirmation({ user, locked, onClose, onSuccess }: { u
   return (
     <>
       <div className="fixed inset-0 z-[100] bg-foreground/50 transition-opacity" onClick={() => !isSubmitting && onClose()} />
-      <div className="fixed inset-0 md:inset-auto md:left-[50%] md:top-[50%] z-[110] w-full md:max-w-[480px] md:-translate-x-1/2 md:-translate-y-1/2 flex flex-col">
+      <div role="alertdialog" aria-modal="true" aria-labelledby="lock-user-title" ref={dialogRef} className="fixed inset-0 md:inset-auto md:left-[50%] md:top-[50%] z-[110] w-full md:max-w-[480px] md:-translate-x-1/2 md:-translate-y-1/2 flex flex-col">
         <div className="bg-vellum md:rounded shadow-xl overflow-hidden flex flex-col flex-1 md:max-h-[90vh] md:border border-outline justify-center">
           <div className="px-6 py-5 border-b border-outline flex items-center justify-between bg-surface-container">
-            <h3 className="font-serif text-[18px] font-bold text-foreground flex items-center gap-2">
-              <AlertTriangle className={locked ? "text-green-600 h-5 w-5" : "text-primary h-5 w-5"} /> 
+            <h2 id="lock-user-title" className="font-serif text-[18px] font-bold text-foreground flex items-center gap-2">
+              <AlertTriangle className={locked ? "text-green-600 h-5 w-5" : "text-primary h-5 w-5"} aria-hidden="true" /> 
               {locked ? 'Mở khóa tài khoản?' : 'Tạm khóa tài khoản này?'}
-            </h3>
+            </h2>
           </div>
           <div className="px-6 py-8 border-b border-outline space-y-4">
             <p className="text-[16px] text-foreground">
@@ -360,7 +380,7 @@ export function LockUnlockConfirmation({ user, locked, onClose, onSuccess }: { u
             </p>
             {blockingError && (
               <div className="flex items-start gap-3 bg-amber-50 border border-amber-200 rounded p-3">
-                <AlertTriangle className="h-5 w-5 text-amber-600 shrink-0 mt-0.5" />
+                <AlertTriangle className="h-5 w-5 text-amber-600 shrink-0 mt-0.5" aria-hidden="true" />
                 <div>
                   <p className="font-sans text-[13px] font-semibold text-amber-800">Không thể thực hiện hành động này</p>
                   <p className="font-sans text-[13px] text-amber-700 mt-0.5">{blockingError}</p>
@@ -371,6 +391,7 @@ export function LockUnlockConfirmation({ user, locked, onClose, onSuccess }: { u
           <div className="px-6 py-4 flex items-center justify-end gap-3 rounded-b bg-surface-container flex-col md:flex-row">
             <button
               type="button"
+              data-autofocus
               onClick={onClose}
               disabled={isSubmitting}
               className="w-full md:w-auto rounded px-4 min-h-[48px] md:min-h-[44px] text-[16px] md:text-sm font-medium text-foreground hover:bg-hover-bg transition-colors disabled:opacity-50 border border-transparent"

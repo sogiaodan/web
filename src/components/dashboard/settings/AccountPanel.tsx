@@ -159,7 +159,7 @@ export default function AccountPanel({ isOpen, onClose }: AccountPanelProps) {
             className="p-2 -mr-2 text-muted hover:text-foreground inline-flex min-h-[48px] min-w-[48px] items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
             onClick={onClose}
           >
-            <X className="h-5 w-5" />
+            <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
 
@@ -186,22 +186,22 @@ export default function AccountPanel({ isOpen, onClose }: AccountPanelProps) {
               <hr className="border-t border-outline/50 -mx-6" />
               
               <div className="flex flex-col gap-1">
-                <label className="text-[11px] font-semibold tracking-wider text-muted uppercase">HỌ VÀ TÊN</label>
+                <p className="text-[11px] font-semibold tracking-wider text-muted uppercase">HỌ VÀ TÊN</p>
                 <p className="text-sm text-foreground">{user?.name}</p>
               </div>
               
               <div className="flex flex-col gap-1">
-                <label className="text-[11px] font-semibold tracking-wider text-muted uppercase">EMAIL</label>
+                <p className="text-[11px] font-semibold tracking-wider text-muted uppercase">EMAIL</p>
                 <p className="text-sm text-foreground">{user?.email}</p>
               </div>
               
               <div className="flex flex-col gap-1">
-                <label className="text-[11px] font-semibold tracking-wider text-muted uppercase">SỐ ĐIỆN THOẠI</label>
+                <p className="text-[11px] font-semibold tracking-wider text-muted uppercase">SỐ ĐIỆN THOẠI</p>
                 <p className="text-sm text-foreground">{user?.phone_number || '—'}</p>
               </div>
               
               <div className="flex flex-col gap-2">
-                <label className="text-[11px] font-semibold tracking-wider text-muted uppercase">QUYỀN HẠN</label>
+                <p className="text-[11px] font-semibold tracking-wider text-muted uppercase">QUYỀN HẠN</p>
                 <div>
                   <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-primary/10 text-primary">
                     {getRoleLabel(user?.role)}
@@ -210,7 +210,7 @@ export default function AccountPanel({ isOpen, onClose }: AccountPanelProps) {
               </div>
 
               <div className="flex items-center gap-2 mt-4 text-xs text-muted">
-                <Shield className="h-4 w-4" />
+                <Shield className="h-4 w-4" aria-hidden="true" />
                 <span>Tài khoản đã được xác thực bởi hệ thống</span>
               </div>
 
@@ -230,50 +230,56 @@ export default function AccountPanel({ isOpen, onClose }: AccountPanelProps) {
           {mode === 'EDIT' && (
             <form id="edit-profile-form" onSubmit={profileForm.handleSubmit(onUpdateProfile)} className="flex flex-col gap-5">
               <div className="flex flex-col gap-1.5">
-                <label htmlFor="name" className="text-xs font-medium text-foreground">Họ và tên</label>
+                <label htmlFor="account-name" className="text-xs font-medium text-foreground">Họ và tên</label>
                 <input
                   type="text"
-                  id="name"
+                  id="account-name"
                   {...profileForm.register('name')}
+                  aria-invalid={profileForm.formState.errors.name ? true : undefined}
+                  aria-describedby={profileForm.formState.errors.name ? 'account-name-error' : undefined}
                   className={clsx(
                     "block w-full rounded border px-3 py-2 text-sm shadow-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary min-h-[48px] transition-all",
                     profileForm.formState.errors.name ? "border-primary text-primary" : "border-outline"
                   )}
                 />
                 {profileForm.formState.errors.name && (
-                  <p className="text-xs text-primary">{profileForm.formState.errors.name.message}</p>
+                  <p id="account-name-error" className="text-xs text-primary">{profileForm.formState.errors.name.message}</p>
                 )}
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label htmlFor="email" className="text-xs font-medium text-foreground">Email</label>
+                <label htmlFor="account-email" className="text-xs font-medium text-foreground">Email</label>
                 <input
                   type="email"
-                  id="email"
+                  id="account-email"
                   {...profileForm.register('email')}
+                  aria-invalid={profileForm.formState.errors.email ? true : undefined}
+                  aria-describedby={profileForm.formState.errors.email ? 'account-email-error' : undefined}
                   className={clsx(
                     "block w-full rounded border px-3 py-2 text-sm shadow-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary min-h-[48px] transition-all",
                     profileForm.formState.errors.email ? "border-primary text-primary" : "border-outline"
                   )}
                 />
                 {profileForm.formState.errors.email && (
-                  <p className="text-xs text-primary">{profileForm.formState.errors.email.message}</p>
+                  <p id="account-email-error" className="text-xs text-primary">{profileForm.formState.errors.email.message}</p>
                 )}
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label htmlFor="phone" className="text-xs font-medium text-foreground">Số điện thoại</label>
+                <label htmlFor="account-phone" className="text-xs font-medium text-foreground">Số điện thoại</label>
                 <input
                   type="tel"
-                  id="phone"
+                  id="account-phone"
                   {...profileForm.register('phone_number')}
+                  aria-invalid={profileForm.formState.errors.phone_number ? true : undefined}
+                  aria-describedby={profileForm.formState.errors.phone_number ? 'account-phone-error' : undefined}
                   className={clsx(
                     "block w-full rounded border px-3 py-2 text-sm shadow-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary min-h-[48px] transition-all",
                     profileForm.formState.errors.phone_number ? "border-primary text-primary" : "border-outline"
                   )}
                 />
                 {profileForm.formState.errors.phone_number && (
-                  <p className="text-xs text-primary">{profileForm.formState.errors.phone_number.message}</p>
+                  <p id="account-phone-error" className="text-xs text-primary">{profileForm.formState.errors.phone_number.message}</p>
                 )}
               </div>
 
@@ -283,7 +289,7 @@ export default function AccountPanel({ isOpen, onClose }: AccountPanelProps) {
                   onClick={() => setMode('PASSWORD')}
                   className="text-sm font-medium text-primary hover:text-primary/80 transition-colors inline-block min-h-[48px]"
                 >
-                  Change Security Password
+                  Đổi mật khẩu
                 </button>
               </div>
             </form>
@@ -298,12 +304,15 @@ export default function AccountPanel({ isOpen, onClose }: AccountPanelProps) {
               
               {/* CURRENT PASSWORD */}
               <div className="flex flex-col gap-1.5">
-                <label htmlFor="current_password" className="text-xs font-semibold tracking-wider text-muted uppercase">MẬT KHẨU HIỆN TẠI</label>
+                <label htmlFor="account-current-password" className="text-xs font-semibold tracking-wider text-muted uppercase">MẬT KHẨU HIỆN TẠI</label>
                 <div className="relative">
                   <input
                     type={showCurrentPassword ? "text" : "password"}
-                    id="current_password"
+                    id="account-current-password"
+                    autoComplete="current-password"
                     {...passwordForm.register('current_password')}
+                    aria-invalid={passwordForm.formState.errors.current_password ? true : undefined}
+                    aria-describedby={passwordForm.formState.errors.current_password ? 'account-current-password-error' : undefined}
                     className={clsx(
                       "block w-full rounded border px-3 py-2 pr-10 text-sm shadow-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary min-h-[48px] transition-all form-input",
                       passwordForm.formState.errors.current_password ? "border-primary text-primary focus:ring-primary" : "border-outline"
@@ -315,22 +324,25 @@ export default function AccountPanel({ isOpen, onClose }: AccountPanelProps) {
                     className="absolute inset-y-0 right-0 px-3 flex items-center text-muted hover:text-foreground focus:outline-none"
                     aria-label={showCurrentPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
                   >
-                    {showCurrentPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    {showCurrentPassword ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
                   </button>
                 </div>
                 {passwordForm.formState.errors.current_password && (
-                  <p className="text-xs text-primary">{passwordForm.formState.errors.current_password.message}</p>
+                  <p id="account-current-password-error" className="text-xs text-primary">{passwordForm.formState.errors.current_password.message}</p>
                 )}
               </div>
 
               {/* NEW PASSWORD */}
               <div className="flex flex-col gap-1.5 mt-2">
-                <label htmlFor="new_password" className="text-xs font-semibold tracking-wider text-muted uppercase">MẬT KHẨU MỚI</label>
+                <label htmlFor="account-new-password" className="text-xs font-semibold tracking-wider text-muted uppercase">MẬT KHẨU MỚI</label>
                 <div className="relative">
                   <input
                     type={showNewPassword ? "text" : "password"}
-                    id="new_password"
+                    id="account-new-password"
+                    autoComplete="new-password"
                     {...passwordForm.register('new_password')}
+                    aria-invalid={passwordForm.formState.errors.new_password ? true : undefined}
+                    aria-describedby={passwordForm.formState.errors.new_password ? 'account-new-password-hint account-new-password-error' : 'account-new-password-hint'}
                     className={clsx(
                       "block w-full rounded border px-3 py-2 pr-10 text-sm shadow-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary min-h-[48px] transition-all form-input",
                       passwordForm.formState.errors.new_password ? "border-primary text-primary focus:ring-primary" : "border-outline"
@@ -342,25 +354,28 @@ export default function AccountPanel({ isOpen, onClose }: AccountPanelProps) {
                     className="absolute inset-y-0 right-0 px-3 flex items-center text-muted hover:text-foreground focus:outline-none"
                     aria-label={showNewPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
                   >
-                    {showNewPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    {showNewPassword ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
                   </button>
                 </div>
-                <p className="text-[11px] text-muted leading-tight mt-1">
+                <p id="account-new-password-hint" className="text-[11px] text-muted leading-tight mt-1">
                   Tối thiểu 8 ký tự, gồm chữ cái và chữ số.
                 </p>
                 {passwordForm.formState.errors.new_password && (
-                  <p className="text-xs text-primary mt-1">{passwordForm.formState.errors.new_password.message}</p>
+                  <p id="account-new-password-error" className="text-xs text-primary mt-1">{passwordForm.formState.errors.new_password.message}</p>
                 )}
               </div>
 
               {/* CONFIRM NEW PASSWORD */}
               <div className="flex flex-col gap-1.5 mt-2">
-                <label htmlFor="confirm_password" className="text-xs font-semibold tracking-wider text-muted uppercase">XÁC NHẬN MẬT KHẨU MỚI</label>
+                <label htmlFor="account-confirm-password" className="text-xs font-semibold tracking-wider text-muted uppercase">XÁC NHẬN MẬT KHẨU MỚI</label>
                 <div className="relative">
                   <input
                     type={showConfirmPassword ? "text" : "password"}
-                    id="confirm_password"
+                    id="account-confirm-password"
+                    autoComplete="new-password"
                     {...passwordForm.register('confirm_password')}
+                    aria-invalid={passwordForm.formState.errors.confirm_password ? true : undefined}
+                    aria-describedby={passwordForm.formState.errors.confirm_password ? 'account-confirm-password-error' : undefined}
                     className={clsx(
                       "block w-full rounded border px-3 py-2 pr-10 text-sm shadow-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary min-h-[48px] transition-all form-input",
                       passwordForm.formState.errors.confirm_password ? "border-primary text-primary focus:ring-primary" : "border-outline"
@@ -372,11 +387,11 @@ export default function AccountPanel({ isOpen, onClose }: AccountPanelProps) {
                     className="absolute inset-y-0 right-0 px-3 flex items-center text-muted hover:text-foreground focus:outline-none"
                     aria-label={showConfirmPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
                   >
-                    {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    {showConfirmPassword ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
                   </button>
                 </div>
                 {passwordForm.formState.errors.confirm_password && (
-                  <p className="text-xs text-primary">{passwordForm.formState.errors.confirm_password.message}</p>
+                  <p id="account-confirm-password-error" className="text-xs text-primary">{passwordForm.formState.errors.confirm_password.message}</p>
                 )}
               </div>
             </form>

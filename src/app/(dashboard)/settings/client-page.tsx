@@ -159,7 +159,9 @@ export default function SettingsPage() {
           <button
             onClick={() => setIsMoreMenuOpen(!isMoreMenuOpen)}
             className="p-2 h-10 w-10 flex items-center justify-center rounded-full hover:bg-surface-container transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-            aria-label="More options"
+            aria-label="Thêm tùy chọn"
+            aria-haspopup="menu"
+            aria-expanded={isMoreMenuOpen}
           >
             <MoreVertical className="h-6 w-6 text-muted" />
           </button>
@@ -322,12 +324,12 @@ export default function SettingsPage() {
       {isLogoutModalOpen && (
         <>
           <div className="fixed inset-0 z-[100] bg-foreground/50 transition-opacity" onClick={() => !isLoggingOut && setIsLogoutModalOpen(false)} />
-          <div className="fixed left-[50%] top-[50%] z-[110] w-full max-w-[calc(100vw-32px)] md:max-w-md translate-x-[-50%] translate-y-[-50%]">
+          <div role="alertdialog" aria-modal="true" aria-labelledby="logout-dialog-title" className="fixed left-[50%] top-[50%] z-[110] w-full max-w-[calc(100vw-32px)] md:max-w-md translate-x-[-50%] translate-y-[-50%]">
             <div className="bg-background rounded shadow-xl overflow-hidden flex flex-col">
               <div className="px-6 py-5 border-b border-outline flex items-center justify-between">
-                <h3 className="font-serif text-lg font-bold text-foreground">
+                <h2 id="logout-dialog-title" className="font-serif text-lg font-bold text-foreground">
                   Xác nhận đăng xuất
-                </h3>
+                </h2>
               </div>
               <div className="px-6 py-8 border-b border-outline">
                 <p className="text-base text-foreground text-center">
@@ -339,6 +341,7 @@ export default function SettingsPage() {
                   type="button"
                   onClick={() => setIsLogoutModalOpen(false)}
                   disabled={isLoggingOut}
+                  autoFocus
                   className="rounded px-4 py-2 text-sm font-medium text-foreground hover:bg-hover-bg border border-outline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary min-h-[48px] transition-colors disabled:opacity-50 flex-1 md:flex-none"
                 >
                   Hủy
@@ -362,13 +365,13 @@ export default function SettingsPage() {
       {isDeleteModalOpen && (
         <>
           <div className="fixed inset-0 z-[100] bg-foreground/50 transition-opacity" onClick={() => !isDeleting && setIsDeleteModalOpen(false)} />
-          <div className="fixed left-[50%] top-[50%] z-[110] w-full max-w-[calc(100vw-32px)] md:max-w-md translate-x-[-50%] translate-y-[-50%]">
+          <div role="alertdialog" aria-modal="true" aria-labelledby="leave-dialog-title" className="fixed left-[50%] top-[50%] z-[110] w-full max-w-[calc(100vw-32px)] md:max-w-md translate-x-[-50%] translate-y-[-50%]">
             <div className="bg-background rounded shadow-xl overflow-hidden flex flex-col">
               <div className="px-6 py-5 border-b border-outline flex items-center justify-between bg-surface-container">
-                <h3 className="font-serif text-lg font-bold text-primary flex items-center gap-2">
+                <h2 id="leave-dialog-title" className="font-serif text-lg font-bold text-primary flex items-center gap-2">
                   <AlertTriangle className="h-5 w-5" />
                   Xác nhận rời giáo xứ
-                </h3>
+                </h2>
               </div>
               <div className="px-6 py-6 border-b border-outline space-y-4">
                 <div className="bg-amber-50 border border-amber-200 rounded p-3">
@@ -382,7 +385,9 @@ export default function SettingsPage() {
                     Vui lòng nhập email <span className="font-bold underline text-primary">{user?.email}</span> để xác nhận:
                   </p>
                   <FormInput
+                    id="leave-confirm-email"
                     label="Email xác nhận"
+                    autoFocus
                     value={deleteConfirmEmail}
                     onChange={(e) => setDeleteConfirmEmail(e.target.value)}
                     placeholder="Nhập email của bạn"

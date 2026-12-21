@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { SacramentType } from '@/types/sacrament';
 import { SacramentForm } from '../../new/components/SacramentForm';
-import { Edit3, Share2, Info, Download, Loader2 } from 'lucide-react';
+import { Edit3, Info, Download, Loader2 } from 'lucide-react';
 import { formatDate } from '@/lib/utils';
 import { useAuth } from '@/components/providers/auth-provider';
 import { useSacramentDetailQuery, useSacramentsQuery } from '../../queries/useSacramentQuery';
@@ -103,9 +103,7 @@ export function SacramentDetailClient({ id }: { id: string }) {
           <h2 className="font-display font-bold text-2xl text-[#1C1917] mb-1">
             {sacrament.parishioner.christian_name} {sacrament.parishioner.full_name}
           </h2>
-          <p className="text-[#1C1917]/70 font-mono text-[11px] uppercase tracking-widest mb-4">
-            ACTIVE • ID: SHP-2024-{sacrament.parishioner.id.substring(0, 4)}
-          </p>
+          <div className="mb-4" />
 
           <div className="flex gap-2">
             {canEdit && (
@@ -113,12 +111,9 @@ export function SacramentDetailClient({ id }: { id: string }) {
                 onClick={() => setIsEditing(true)}
                 className="flex-1 bg-primary text-white py-3 rounded-sm font-bold text-sm flex items-center justify-center gap-2 shadow-sm"
               >
-                <Edit3 className="w-4 h-4" /> Chỉnh sửa
+                <Edit3 className="w-4 h-4" aria-hidden="true" /> Chỉnh sửa
               </button>
             )}
-            <button className="w-12 h-12 shrink-0 bg-[#E2A45C]/30 text-[#1C1917] border border-[#1C1917]/20 rounded-sm flex items-center justify-center">
-              <Share2 className="w-4 h-4" />
-            </button>
           </div>
         </div>
       </div>
@@ -144,7 +139,7 @@ export function SacramentDetailClient({ id }: { id: string }) {
                   onClick={() => setIsEditing(true)}
                   className="bg-primary hover:bg-primary/90 text-white px-4 py-2 rounded-sm font-bold text-sm flex items-center gap-2"
                 >
-                  <Edit3 className="w-4 h-4" /> Chỉnh sửa
+                  <Edit3 className="w-4 h-4" aria-hidden="true" /> Chỉnh sửa
                 </button>
               )}
             </div>
@@ -208,7 +203,7 @@ export function SacramentDetailClient({ id }: { id: string }) {
             </div>
             <div className="p-4 space-y-4">
               <div className="flex justify-between items-end border-b border-outline/30 pb-2">
-                <span className="text-sm font-body text-on-surface-variant">Số quyển (Book No.)</span>
+                <span className="text-sm font-body text-on-surface-variant">Số Sổ</span>
                 <span className="text-base font-bold text-primary">{sacrament.book_no || '-'}</span>
               </div>
               <div className="flex justify-between items-end border-b border-outline/30 pb-2">

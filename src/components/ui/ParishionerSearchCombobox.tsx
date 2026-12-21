@@ -10,6 +10,9 @@ export interface ParishionerLookup {
   christian_name: string | null;
   full_name: string;
   birth_date: string | null;
+  /** Returned by the search endpoint; absent on initialSelected. */
+  household_id?: string | null;
+  relationship_to_head?: string | null;
 }
 
 interface ParishionerSearchComboboxProps {

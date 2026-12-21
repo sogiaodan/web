@@ -105,8 +105,9 @@ function FormField({ label, value, name, type = 'text', readOnly = false, isEdit
 
   return (
     <div className="space-y-1.5">
-      <label className="text-[11px] font-bold text-muted uppercase tracking-widest">{label}</label>
+      <label htmlFor={`church-${name}`} className="text-[11px] font-bold text-muted uppercase tracking-widest">{label}</label>
       <input
+        id={`church-${name}`}
         type={type}
         value={value}
         readOnly={readOnly || !isEditing}
@@ -136,18 +137,18 @@ function StatusToggleDialog({ currentStatus, churchName, onConfirm, onCancel, is
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-foreground/30 backdrop-blur-sm animate-in fade-in duration-200" onClick={onCancel} />
-      <div className="relative bg-white border border-outline rounded-sm shadow-2xl max-w-md w-full p-8 animate-in zoom-in-95 duration-200 space-y-6">
+      <div role="alertdialog" aria-modal="true" aria-labelledby="church-status-title" className="relative bg-white border border-outline rounded-sm shadow-2xl max-w-md w-full p-8 animate-in zoom-in-95 duration-200 space-y-6">
         <div className="flex items-start gap-4">
           <div className={clsx(
             'p-3 rounded-sm shrink-0',
-            isDeactivating ? 'bg-red-50 text-red-600' : 'bg-green-50 text-green-600',
+            isDeactivating ? 'bg-error-bg text-error' : 'bg-success-bg text-success',
           )}>
             <AlertTriangle className="h-6 w-6" />
           </div>
           <div>
-            <h3 className="font-serif text-lg font-bold text-foreground">
+            <h2 id="church-status-title" className="font-serif text-lg font-bold text-foreground">
               {isDeactivating ? 'Vô hiệu hóa Giáo xứ?' : 'Kích hoạt Giáo xứ?'}
-            </h3>
+            </h2>
             <p className="text-sm text-muted mt-1">
               {isDeactivating
                 ? `Tất cả người dùng thuộc "${churchName}" sẽ không thể đăng nhập sau khi vô hiệu hóa.`
@@ -158,8 +159,10 @@ function StatusToggleDialog({ currentStatus, churchName, onConfirm, onCancel, is
 
         <div className="flex gap-3">
           <button
+            type="button"
             onClick={onCancel}
             disabled={isLoading}
+            autoFocus
             className="flex-1 min-h-[48px] px-4 rounded-sm border border-outline bg-white text-sm font-bold text-foreground hover:bg-hover-bg transition-colors disabled:opacity-50"
           >
             Hủy
@@ -334,8 +337,8 @@ function ManagementPanel({ church, onToggleStatus }: ManagementPanelProps) {
           className={clsx(
             'inline-flex items-center gap-2 px-5 py-2.5 rounded-sm text-sm font-bold transition-all duration-200 min-h-[48px]',
             isActive
-              ? 'border border-red-200 text-red-600 hover:bg-red-50'
-              : 'border border-green-200 text-green-600 hover:bg-green-50',
+              ? 'border border-error/30 text-error hover:bg-error-bg'
+              : 'border border-success/30 text-success hover:bg-success-bg',
           )}
         >
           {isActive ? (
@@ -566,7 +569,7 @@ export default function ChurchDetailClientPage({ id }: Props) {
   return (
     <div className="space-y-8 animate-in fade-in duration-500 pb-28">
       {/* Breadcrumb */}
-      <nav className="flex items-center gap-1.5 text-sm text-muted">
+      <nav aria-label="Đường dẫn" className="flex items-center gap-1.5 text-sm text-muted">
         <Link
           href={ADMIN_PATHS.churches}
           className="hover:text-primary transition-colors font-medium"
@@ -588,7 +591,7 @@ export default function ChurchDetailClientPage({ id }: Props) {
             </div>
             <div className={clsx(
               'flex items-center gap-1.5 px-2.5 py-1 rounded text-[11px] font-bold uppercase tracking-wider',
-              isActive ? 'bg-green-50 text-green-700' : 'bg-stone-100 text-stone-500',
+              isActive ? 'bg-green-50 text-green-700' : 'bg-surface-container text-on-surface-variant',
             )}>
               <span className={clsx('h-2 w-2 rounded-full', isActive ? 'bg-green-500' : 'bg-stone-400')} />
               {isActive ? 'Đang hoạt động' : 'Vô hiệu hóa'}
@@ -626,9 +629,10 @@ export default function ChurchDetailClientPage({ id }: Props) {
             />
             {/* Giáo phận select */}
             <div className="space-y-1.5">
-              <label className="text-[11px] font-bold text-muted uppercase tracking-widest">Giáo Phận</label>
+              <label htmlFor="church-diocese" className="text-[11px] font-bold text-muted uppercase tracking-widest">Giáo Phận</label>
               {!isEditing ? (
                 <input
+                  id="church-diocese"
                   type="text"
                   value={formState.diocese}
                   readOnly={true}
@@ -639,6 +643,7 @@ export default function ChurchDetailClientPage({ id }: Props) {
                 />
               ) : (
                 <select
+                  id="church-diocese"
                   value={formState.diocese}
                   onChange={(e) => handleFieldChange('diocese', e.target.value)}
                   className="w-full px-3 py-2 text-sm border rounded-sm transition-all duration-200 outline-none bg-white border-outline focus:border-primary focus:ring-2 focus:ring-primary/20 text-foreground min-h-[38px]"
@@ -655,9 +660,10 @@ export default function ChurchDetailClientPage({ id }: Props) {
 
             {/* Giáo hạt select */}
             <div className="space-y-1.5">
-              <label className="text-[11px] font-bold text-muted uppercase tracking-widest">Giáo Hạt</label>
+              <label htmlFor="church-deanery" className="text-[11px] font-bold text-muted uppercase tracking-widest">Giáo Hạt</label>
               {!isEditing ? (
                 <input
+                  id="church-deanery"
                   type="text"
                   value={formState.deanery}
                   readOnly={true}
@@ -668,6 +674,7 @@ export default function ChurchDetailClientPage({ id }: Props) {
                 />
               ) : (
                 <select
+                  id="church-deanery"
                   value={formState.deanery}
                   onChange={(e) => handleFieldChange('deanery', e.target.value)}
                   disabled={!formState.diocese}
@@ -697,8 +704,9 @@ export default function ChurchDetailClientPage({ id }: Props) {
             />
             {/* Full-width address */}
             <div className="md:col-span-2 space-y-1.5">
-              <label className="text-[11px] font-bold text-muted uppercase tracking-widest">Địa Chỉ</label>
+              <label htmlFor="church-address" className="text-[11px] font-bold text-muted uppercase tracking-widest">Địa Chỉ</label>
               <input
+                id="church-address"
                 type="text"
                 value={formState.address}
                 readOnly={!isEditing}

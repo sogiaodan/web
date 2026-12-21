@@ -29,7 +29,7 @@ export default function GroupDetailClient({ id }: Props) {
     return (
       <div className="bg-surface rounded-2xl border border-outline p-12 text-center shadow-sm animate-in fade-in zoom-in duration-300">
         <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-red-50 mb-4">
-          <X className="w-8 h-8 text-red-500" />
+          <X className="w-8 h-8 text-error" />
         </div>
         <h2 className="text-xl font-bold text-on-surface mb-2">
           {isThrottle ? 'Hệ thống đang bận' : 'Không tìm thấy dữ liệu'}

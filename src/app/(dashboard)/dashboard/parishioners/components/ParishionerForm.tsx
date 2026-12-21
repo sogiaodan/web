@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { Loader2 } from 'lucide-react';
@@ -10,255 +10,10 @@ import { FieldLabel, FieldError, SectionHeader, getInputCls, errorId, fieldA11y,
 import { useLeaveGuard } from '@/components/dashboard/shared/UnsavedChanges';
 import { GenderSelect } from '@/components/dashboard/shared/GenderSelect';
 import { DatePicker } from '@/components/dashboard/shared/DatePicker';
+import { TypeaheadInput, type TypeaheadResult } from '@/components/dashboard/shared/TypeaheadInput';
 import Link from 'next/link';
 import { apiFetch } from '@/lib/api-client';
 import { formatDate } from '@/lib/utils';
-// ─── Typeahead Lookup ─────────────────────────────────────────────────────────
-
-interface TypeaheadResult {
-  id: string;
-  label: string;
-  sub?: string;
-}
-
-const TYPEAHEAD_DEBOUNCE_MS = 250;
-
-/**
- * Free-text search that links a record, following the WAI-ARIA combobox
- * pattern: arrow keys move through the results, Enter picks, Escape closes.
- */
-function TypeaheadInput<T>({
-  id,
-  label,
-  required,
-  value,
-  displayText,
-  onDisplayTextChange,
-  onSelect,
-  onClear,
-  fetchUrl,
-  mapResult,
-  placeholder,
-  disabled,
-  error,
-  gender,
-}: {
-  id: string;
-  label: string;
-  required?: boolean;
-  value: string;
-  displayText: string;
-  onDisplayTextChange: (v: string) => void;
-  onSelect: (item: TypeaheadResult) => void;
-  onClear: () => void;
-  fetchUrl: (q: string) => string;
-  mapResult: (data: T) => TypeaheadResult;
-  placeholder: string;
-  disabled?: boolean;
-  error?: string;
-  gender?: 'MALE' | 'FEMALE';
-}) {
-  const listboxId = `${id}-listbox`;
-  const [results, setResults] = useState<TypeaheadResult[]>([]);
-  const [open, setOpen] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [failed, setFailed] = useState(false);
-  const [activeIndex, setActiveIndex] = useState(-1);
-  const debounceRef = useRef<NodeJS.Timeout | null>(null);
-  // Bumped on every search so a slow answer to an older query is ignored.
-  const requestRef = useRef(0);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    const handler = (e: MouseEvent) => {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
-        setOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handler);
-    return () => document.removeEventListener('mousedown', handler);
-  }, []);
-
-  useEffect(() => () => {
-    if (debounceRef.current) clearTimeout(debounceRef.current);
-  }, []);
-
-  const search = useCallback(
-    (q: string) => {
-      if (debounceRef.current) clearTimeout(debounceRef.current);
-      if (!q.trim()) {
-        requestRef.current++;
-        setLoading(false);
-        setResults([]);
-        setOpen(false);
-        return;
-      }
-      setLoading(true);
-      setOpen(true);
-      const request = ++requestRef.current;
-      debounceRef.current = setTimeout(async () => {
-        try {
-          let url = fetchUrl(q);
-          if (gender) url += `&gender=${gender}`;
-          const body = await apiFetch<{ items?: unknown[] } | unknown[]>(url);
-          if (request !== requestRef.current) return;
-          const rows = Array.isArray(body) ? body : (body?.items || []);
-          const data = rows.map((item) => mapResult(item as T));
-          setResults(data);
-          setFailed(false);
-          setActiveIndex(data.length > 0 ? 0 : -1);
-        } catch {
-          if (request !== requestRef.current) return;
-          setResults([]);
-          setFailed(true);
-        } finally {
-          if (request === requestRef.current) setLoading(false);
-        }
-      }, TYPEAHEAD_DEBOUNCE_MS);
-    },
-    [fetchUrl, mapResult, gender]
-  );
-
-  const pick = (r: TypeaheadResult) => {
-    onSelect(r);
-    onDisplayTextChange(r.label);
-    setOpen(false);
-    setActiveIndex(-1);
-  };
-
-  const handleChange = (v: string) => {
-    onDisplayTextChange(v);
-    setActiveIndex(-1);
-    // Editing the text after a pick must not keep the old link (the field
-    // would show one person while the record links another).
-    if (value) onClear();
-    if (!v) {
-      onClear();
-      setResults([]);
-      setOpen(false);
-      return;
-    }
-    search(v);
-  };
-
-  const showPanel = open && !!displayText;
-  const showList = showPanel && !loading && results.length > 0;
-  const activeOption = showList && activeIndex >= 0 ? `${listboxId}-${activeIndex}` : undefined;
-
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    switch (e.key) {
-      case 'ArrowDown':
-        e.preventDefault();
-        if (displayText) setOpen(true);
-        if (results.length > 0) setActiveIndex((i) => (i + 1) % results.length);
-        break;
-      case 'ArrowUp':
-        e.preventDefault();
-        if (results.length > 0) setActiveIndex((i) => (i <= 0 ? results.length - 1 : i - 1));
-        break;
-      case 'Enter':
-        // Enter picks the highlighted (or first) result instead of submitting the whole form.
-        e.preventDefault();
-        if (showList) pick(results[activeIndex >= 0 ? activeIndex : 0]);
-        break;
-      case 'Escape':
-        if (open) {
-          e.preventDefault();
-          setOpen(false);
-        }
-        break;
-    }
-  };
-
-  return (
-    <div className="space-y-1.5 relative" ref={containerRef}>
-      <FieldLabel htmlFor={id} required={required}>{label}</FieldLabel>
-      <div className="relative">
-        <span aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-lg pointer-events-none">
-          person_search
-        </span>
-        <input
-          ref={inputRef}
-          id={id}
-          type="text"
-          role="combobox"
-          aria-autocomplete="list"
-          aria-expanded={showList}
-          aria-controls={listboxId}
-          aria-activedescendant={activeOption}
-          aria-required={required || undefined}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={error ? errorId(id) : undefined}
-          autoComplete="off"
-          autoCorrect="off"
-          spellCheck={false}
-          value={displayText}
-          onChange={(e) => handleChange(e.target.value)}
-          onKeyDown={handleKeyDown}
-          placeholder={placeholder}
-          disabled={disabled}
-          className={`${getInputCls(disabled, !!error)} pl-10 pr-12`}
-        />
-        {value && (
-          <button
-            type="button"
-            aria-label={`Xóa ${label.toLowerCase()} đã chọn`}
-            onClick={() => {
-              onClear(); onDisplayTextChange(''); setResults([]); setOpen(false);
-              inputRef.current?.focus();
-            }}
-            className="absolute right-0.5 top-1/2 -translate-y-1/2 h-11 w-11 flex items-center justify-center rounded-md text-on-surface-variant hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-          >
-            <span className="material-symbols-outlined text-lg" aria-hidden="true">close</span>
-          </button>
-        )}
-      </div>
-      <FieldError id={errorId(id)} message={error} />
-
-      {/* The listbox stays in the DOM so aria-controls always points somewhere. */}
-      <ul
-        id={listboxId}
-        role="listbox"
-        aria-label={`Kết quả tìm ${label.toLowerCase()}`}
-        hidden={!showList}
-        className="absolute left-0 right-0 top-full mt-1 bg-surface border border-outline rounded shadow-lg z-30 max-h-52 overflow-y-auto"
-      >
-        {results.map((r, index) => (
-          <li
-            key={r.id}
-            id={`${listboxId}-${index}`}
-            role="option"
-            aria-selected={index === activeIndex}
-            // mousedown keeps focus in the input; click picks.
-            onMouseDown={(e) => e.preventDefault()}
-            onClick={() => pick(r)}
-            onMouseEnter={() => setActiveIndex(index)}
-            className={`px-4 py-3 cursor-pointer border-b border-outline last:border-0 transition-colors ${
-              index === activeIndex ? 'bg-hover-bg' : ''
-            }`}
-          >
-            <p className="text-sm font-semibold text-on-surface font-body">{r.label}</p>
-            {r.sub && <p className="text-xs text-on-surface-variant font-body">{r.sub}</p>}
-          </li>
-        ))}
-      </ul>
-
-      {showPanel && !showList && (
-        <div role="status" className="absolute left-0 right-0 top-full mt-1 bg-surface border border-outline rounded shadow-lg z-30 p-4 text-center text-sm font-body">
-          {loading ? (
-            <span className="text-on-surface-variant">Đang tìm kiếm...</span>
-          ) : failed ? (
-            <span className="text-error">Không tìm được, vui lòng thử lại.</span>
-          ) : (
-            <span className="text-on-surface-variant">Không tìm thấy kết quả</span>
-          )}
-        </div>
-      )}
-    </div>
-  );
-}
-
 // ─── Form state ───────────────────────────────────────────────────────────────
 
 interface FormData {
@@ -269,7 +24,6 @@ interface FormData {
   birth_date: string;
   father_id: string;
   mother_id: string;
-  household_id: string;
   phone_number: string;
   occupation: string;
   is_non_catholic: boolean;
@@ -285,7 +39,6 @@ interface FormErrors {
   birth_date?: string;
   father_id?: string;
   mother_id?: string;
-  household_id?: string;
 }
 
 // On-screen order of the validated fields, with the id each control carries
@@ -297,7 +50,6 @@ const FIELD_ORDER: { key: keyof FormErrors; id: string; name: string }[] = [
   { key: 'birth_date', id: 'pf-birth-date', name: 'Ngày sinh' },
   { key: 'father_id', id: 'pf-father', name: 'Thân phụ' },
   { key: 'mother_id', id: 'pf-mother', name: 'Thân mẫu' },
-  { key: 'household_id', id: 'pf-household', name: 'Hộ giáo' },
 ];
 
 interface DuplicateMatch {
@@ -336,7 +88,6 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
     birth_date: initialData?.birth_date ? initialData.birth_date.split('T')[0] : '',
     father_id: initialData?.father?.id ?? '',
     mother_id: initialData?.mother?.id ?? '',
-    household_id: initialData?.household?.id ?? '',
     phone_number: initialData?.phone_number ?? '',
     occupation: initialData?.occupation ?? '',
     is_non_catholic: initialData?.is_non_catholic ?? false,
@@ -356,18 +107,16 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
       ? [initialData.mother.christian_name, initialData.mother.full_name].filter(Boolean).join(' ')
       : ''
   );
-  const [householdText, setHouseholdText] = useState(
-    initialData?.household?.household_code ?? ''
-  );
 
   const [duplicates, setDuplicates] = useState<DuplicateMatch[] | null>(null);
   const [saved, setSaved] = useState(false);
 
   // What the form held when it opened, to tell whether anything was typed.
-  const snapshot = JSON.stringify([formData, fatherText, motherText, householdText]);
+  const snapshot = JSON.stringify([formData, fatherText, motherText]);
   const [initialSnapshot] = useState(snapshot);
   const isDirty = !saved && snapshot !== initialSnapshot;
   const { requestLeave, dialog: leaveDialog } = useLeaveGuard(isDirty);
+  const isChildAtHome = isEdit && !!initialData?.household?.id && initialData?.relationship_to_head === 'CHILD' && initialData?.marital_status !== 'MARRIED';
   const exitHref = isEdit && initialData?.id ? `/dashboard/parishioners/${initialData.id}` : '/dashboard/parishioners';
 
   const set = (key: keyof FormData, value: FormData[keyof FormData]) =>
@@ -385,7 +134,6 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
     // Text typed without picking a suggestion links nobody: say so instead of dropping it.
     if (fatherText.trim() && !formData.father_id) newErrors.father_id = 'Chưa chọn giáo dân từ danh sách gợi ý';
     if (motherText.trim() && !formData.mother_id) newErrors.mother_id = 'Chưa chọn giáo dân từ danh sách gợi ý';
-    if (householdText.trim() && !formData.household_id) newErrors.household_id = 'Chưa chọn hộ giáo từ danh sách gợi ý';
     setErrors(newErrors);
     return newErrors;
   };
@@ -434,7 +182,6 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
         birth_date: formData.birth_date || undefined,
         father_id: formData.father_id || undefined,
         mother_id: formData.mother_id || undefined,
-        household_id: formData.household_id || undefined,
         phone_number: formData.phone_number || undefined,
         occupation: formData.occupation || undefined,
         is_non_catholic: formData.is_non_catholic,
@@ -454,13 +201,11 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
         
         if (isMaritalProtected) {
           delete updateData.marital_status;
-          // A head or spouse leaves a household only through the household screens.
-          delete updateData.household_id;
         }
 
         // A cleared link must reach the API as null: undefined (dropped from
         // the JSON) would keep the old value.
-        for (const key of ['father_id', 'mother_id', 'household_id'] as const) {
+        for (const key of ['father_id', 'mother_id'] as const) {
           if (key in updateData && !formData[key]) updateData[key] = null;
         }
         
@@ -502,28 +247,6 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
       : undefined,
   });
 
-  // ── Household search factory ──────────────────────────────────────────────
-  const householdFetchUrl = (q: string) =>
-    `/api/v1/households?search=${encodeURIComponent(q)}&limit=8`;
-
-  const mapHousehold = (h: { id: string; household_code: string; head?: { full_name: string } }): TypeaheadResult => ({
-    id: h.id,
-    label: `Mã hộ: ${h.household_code}`,
-    sub: h.head ? `Chủ hộ: ${h.head.full_name}` : undefined,
-  });
-
-  const handleClearParent = (type: 'FATHER' | 'MOTHER') => {
-    set(type === 'FATHER' ? 'father_id' : 'mother_id', '');
-
-    if (formData.household_id) {
-      const parentLabel = type === 'FATHER' ? 'Thân phụ' : 'Thân mẫu';
-      toast.warning(
-        `Cảnh báo: Giáo dân sẽ tự động bị xóa khỏi Hộ giáo do mất kết nối với ${parentLabel}.`
-      );
-      set('household_id', '');
-      setHouseholdText('');
-    }
-  };
 
   return (
     <form onSubmit={handleSubmit} noValidate>
@@ -633,7 +356,8 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
               </div>
             </div>
 
-            {/* Marital Status */}
+            {/* Marital Status. A child in a household is unmarried (domain.md,
+                "Family links"); older records already married keep the option. */}
             <div className="space-y-1.5">
               <div className="flex items-center gap-2 group/label relative h-6 mb-2">
                 <FieldLabel htmlFor="pf-marital-status" required className="!mb-0">Tình trạng hôn phối</FieldLabel>
@@ -668,13 +392,14 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
               <div className="relative">
                 <select
                   id="pf-marital-status"
+                  aria-describedby={isChildAtHome ? 'pf-marital-hint' : undefined}
                   value={formData.marital_status}
                   onChange={(e) => set('marital_status', e.target.value)}
                   disabled={isSubmitting || (isEdit && !!initialData?.household?.id && (initialData?.relationship_to_head === 'HEAD' || initialData?.relationship_to_head === 'SPOUSE'))}
                   className={`${getInputCls(isSubmitting || (isEdit && !!initialData?.household?.id && (initialData?.relationship_to_head === 'HEAD' || initialData?.relationship_to_head === 'SPOUSE')))} appearance-none pr-10`}
                 >
                   <option value="SINGLE">Độc Thân</option>
-                  <option value="MARRIED">Đã Kết Hôn</option>
+                  {!isChildAtHome && <option value="MARRIED">Đã Kết Hôn</option>}
                   <option value="RELIGIOUS">Tu Sĩ</option>
                   <option value="PRIEST">Linh Mục</option>
                 </select>
@@ -682,6 +407,11 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
                   expand_more
                 </span>
               </div>
+              {isChildAtHome && (
+                <p id="pf-marital-hint" className="text-sm text-on-surface-variant">
+                  Người đang là con trong hộ cha mẹ thì chưa kết hôn. Khi kết hôn, hãy ghi Hôn phối và chọn &ldquo;Tạo hộ mới&rdquo;, hoặc dùng Tách hộ ở trang hộ giáo.
+                </p>
+              )}
             </div>
 
             {/* Date of Death (Conditional) */}
@@ -740,7 +470,7 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
               onDisplayTextChange={setFatherText}
               onSelect={(item) => { set('father_id', item.id); setErrors(p => ({ ...p, father_id: undefined })); }}
               error={errors.father_id}
-              onClear={() => handleClearParent('FATHER')}
+              onClear={() => set('father_id', '')}
               fetchUrl={parishionerFetchUrl}
               mapResult={mapParishioner}
               placeholder="Tìm kiếm giáo dân nam..."
@@ -757,7 +487,7 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
               onDisplayTextChange={setMotherText}
               onSelect={(item) => { set('mother_id', item.id); setErrors(p => ({ ...p, mother_id: undefined })); }}
               error={errors.mother_id}
-              onClear={() => handleClearParent('MOTHER')}
+              onClear={() => set('mother_id', '')}
               fetchUrl={parishionerFetchUrl}
               mapResult={mapParishioner}
               placeholder="Tìm kiếm giáo dân nữ..."
@@ -766,24 +496,24 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
             />
           </div>
 
-          {/* Household */}
+          {/* Household: shown only. Joining, changing or leaving a household,
+              and the role in it, go through the household screens so the
+              family links stay right (docs/domain.md, "Families"). */}
           <div className="mt-6">
-            <TypeaheadInput
-              id="pf-household"
-              label="Hộ giáo"
-              value={formData.household_id}
-              displayText={householdText}
-              onDisplayTextChange={setHouseholdText}
-              onSelect={(item) => { set('household_id', item.id); setErrors(p => ({ ...p, household_id: undefined })); }}
-              error={errors.household_id}
-              onClear={() => set('household_id', '')}
-              fetchUrl={householdFetchUrl}
-              mapResult={mapHousehold}
-              placeholder="Tìm kiếm mã hộ giáo..."
-              disabled={isSubmitting}
-            />
-            <p className="mt-1.5 text-xs font-body text-on-surface-variant italic">
-              Lưu ý: Hộ giáo xác định giáo khu và tình trạng cư trú của giáo dân.
+            <p className="block text-[11px] font-bold text-on-surface-variant uppercase tracking-[0.12em] font-body mb-2">Hộ giáo</p>
+            {initialData?.household ? (
+              <Link
+                href={`/dashboard/households/${initialData.household.id}`}
+                className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-primary underline"
+              >
+                <span className="material-symbols-outlined text-lg" aria-hidden="true">home</span>
+                Mã hộ: {initialData.household.household_code}
+              </Link>
+            ) : (
+              <p className="text-sm text-on-surface">Chưa thuộc hộ nào.</p>
+            )}
+            <p className="mt-1.5 text-sm text-on-surface-variant">
+              Thêm vào hộ, đổi hộ hoặc đổi quan hệ với chủ hộ ở trang Hộ giáo (Thêm thành viên, Tách hộ).
             </p>
           </div>
         </div>

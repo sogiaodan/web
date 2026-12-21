@@ -151,7 +151,7 @@ export default function ParishInformationPage() {
                 {parishInfo?.logo_url ? (
                   <Image 
                     src={parishInfo.logo_url.startsWith('http') ? parishInfo.logo_url : (parishInfo.logo_url.startsWith('/') ? parishInfo.logo_url : `/storage/${parishInfo.logo_url}`)} 
-                    alt="Parish Logo" 
+                    alt="Logo giáo xứ" 
                     width={160}
                     height={160}
                     className="w-full h-full object-contain p-2"
@@ -171,6 +171,7 @@ export default function ParishInformationPage() {
                   ref={fileInputRef}
                   onChange={handleLogoUpload}
                   accept="image/png, image/jpeg"
+                  aria-label="Tải lên logo giáo xứ (PNG hoặc JPG, tối đa 1MB)"
                   className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
                   disabled={uploadLogo.isPending}
                 />
@@ -178,7 +179,7 @@ export default function ParishInformationPage() {
 
               {uploadLogo.isPending ? (
                 <div className="flex items-center text-xs text-primary font-medium">
-                  <LoadingSpinner className="h-3 w-3 mr-2" /> Uploading...
+                  <LoadingSpinner className="h-3 w-3 mr-2" /> Đang tải lên...
                 </div>
               ) : (
                 <p className="text-[11px] text-muted text-center leading-tight px-2">
@@ -193,12 +194,12 @@ export default function ParishInformationPage() {
                 
                 {/* General Information Section */}
                 <div className="bg-surface border border-outline rounded-xl p-5 md:p-6 shadow-sm">
-                  <h3 className="font-serif text-lg font-bold text-foreground border-b border-outline/50 pb-3 mb-5">Thông tin Chung</h3>
+                  <h2 className="font-serif text-lg font-bold text-foreground border-b border-outline/50 pb-3 mb-5">Thông tin Chung</h2>
                   <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                     
                     <div className="sm:col-span-2">
                       <label htmlFor="name" className="block text-sm font-medium text-foreground mb-1.5">
-                        Tên Giáo xứ <span className="text-primary">*</span>
+                        Tên Giáo xứ <span className="text-primary" aria-hidden="true">*</span>
                       </label>
                       <input
                         type="text"
@@ -260,6 +261,8 @@ export default function ParishInformationPage() {
                         type="text"
                         id="established_year"
                         inputMode="numeric"
+                        aria-invalid={errors.established_year ? true : undefined}
+                        aria-describedby={errors.established_year ? 'established_year-error' : undefined}
                         {...register('established_year', { 
                           setValueAs: (v) => v === "" ? null : parseInt(v, 10) 
                         })}
@@ -271,7 +274,7 @@ export default function ParishInformationPage() {
                           }
                         }}
                       />
-                      {errors.established_year && <p className="mt-1 text-xs text-primary">{errors.established_year.message}</p>}
+                      {errors.established_year && <p id="established_year-error" className="mt-1 text-xs text-primary">{errors.established_year.message}</p>}
                     </div>
 
                     <div className="sm:col-span-2">
@@ -291,7 +294,7 @@ export default function ParishInformationPage() {
 
                 {/* Contact Information Section */}
                 <div className="bg-surface border border-outline rounded-xl p-5 md:p-6 shadow-sm">
-                  <h3 className="font-serif text-lg font-bold text-foreground border-b border-outline/50 pb-3 mb-5">Thông tin Liên hệ</h3>
+                  <h2 className="font-serif text-lg font-bold text-foreground border-b border-outline/50 pb-3 mb-5">Thông tin Liên hệ</h2>
                   <div className="grid grid-cols-1 gap-5">
                     
                     <div>

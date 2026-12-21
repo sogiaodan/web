@@ -60,7 +60,7 @@ export function SacramentForm({ type, id, initialData, initialParishioner, readO
     control,
     register,
     handleSubmit,
-    formState: { errors, isDirty, isSubmitSuccessful },
+    formState: { errors, isDirty },
   } = useForm<SacramentFormValues>({
     resolver: zodResolver(sacramentSchema),
     defaultValues: {
@@ -81,7 +81,9 @@ export function SacramentForm({ type, id, initialData, initialParishioner, readO
   const isEdit = !!id;
   const typeLabel = SACRAMENT_TYPE_LABELS[type];
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const { requestLeave, dialog: leaveDialog } = useLeaveGuard(!readOnly && isDirty && !isSubmitSuccessful);
+  // Set only after a save went through: a failed save keeps the guard on.
+  const [saved, setSaved] = useState(false);
+  const { requestLeave, dialog: leaveDialog } = useLeaveGuard(!readOnly && isDirty && !saved);
 
   // One live record per person and type (API rule): warn as soon as the
   // recipient is picked instead of after the whole form is filled in.
@@ -113,6 +115,7 @@ export function SacramentForm({ type, id, initialData, initialParishioner, readO
         await createMutation.mutateAsync(payload);
       }
 
+      setSaved(true);
       toast.success(isEdit ? 'Cập nhật bí tích thành công!' : 'Ghi nhận bí tích thành công!');
       router.push(`/dashboard/sacraments?type=${type}`);
     } catch (err: unknown) {
@@ -157,12 +160,12 @@ export function SacramentForm({ type, id, initialData, initialParishioner, readO
                 initialSelected={initialParishioner}
                 emptyAction={
                   <Link
-                    href="/dashboard/parishioners/new"
+                    href="/dashboard/households"
                     target="_blank"
                     rel="noopener"
                     className="inline-flex min-h-11 items-center gap-1 font-semibold text-primary underline"
                   >
-                    Thêm giáo dân mới (mở tab mới)
+                    Thêm giáo dân từ trang Hộ giáo (mở tab mới)
                   </Link>
                 }
               />

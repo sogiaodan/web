@@ -145,5 +145,6 @@ export interface ParishionerLookup {
   birth_date: string;
   household_id?: string | null;
   relationship_to_head?: string | null;
+  marital_status?: string | null;
 }
 
