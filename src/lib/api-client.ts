@@ -91,7 +91,12 @@ export async function apiFetch<T = unknown>(
       reportApiFailure('api-client', res.status, endpoint, options.method || 'GET');
     }
     
-    throw new ApiError(message, res.status, typeof json?.code === 'string' ? json.code : undefined);
+    // The API's exception filter drops `code`, so a known code sent as the
+    // message (e.g. HOUSEHOLD_CODE_DUPLICATE) is kept as the code too.
+    const code = typeof json?.code === 'string'
+      ? json.code
+      : typeof rawMessage === 'string' && ERROR_MESSAGES[rawMessage] ? rawMessage : undefined;
+    throw new ApiError(message, res.status, code);
   }
 
   return json?.data as T;

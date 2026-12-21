@@ -11,7 +11,7 @@ export function HouseholdSummaryCards({ stats }: { stats: HouseholdStats }) {
         </div>
         <div>
           <p className="text-xl md:text-2xl font-display font-bold">{stats.total_households?.toLocaleString() || 0}</p>
-          <p className="text-[10px] text-on-surface-variant uppercase font-bold tracking-widest mt-0.5">Tổng số hộ giáo</p>
+          <p className="text-[11px] text-on-surface-variant uppercase font-bold tracking-widest mt-0.5">Tổng số hộ giáo</p>
         </div>
       </div>
       
@@ -21,7 +21,7 @@ export function HouseholdSummaryCards({ stats }: { stats: HouseholdStats }) {
         </div>
         <div>
           <p className="text-xl md:text-2xl font-display font-bold">{stats.total_members?.toLocaleString() || 0}</p>
-          <p className="text-[10px] text-on-surface-variant uppercase font-bold tracking-widest mt-0.5">Tổng số nhân khẩu</p>
+          <p className="text-[11px] text-on-surface-variant uppercase font-bold tracking-widest mt-0.5">Tổng số nhân khẩu</p>
         </div>
       </div>
       
@@ -31,7 +31,7 @@ export function HouseholdSummaryCards({ stats }: { stats: HouseholdStats }) {
         </div>
         <div>
           <p className="text-xl md:text-2xl font-display font-bold">{stats.total_zones?.toLocaleString() || 0}</p>
-          <p className="text-[10px] text-on-surface-variant uppercase font-bold tracking-widest mt-0.5">Số lượng Giáo khu</p>
+          <p className="text-[11px] text-on-surface-variant uppercase font-bold tracking-widest mt-0.5">Số lượng Giáo khu</p>
         </div>
       </div>
     </div>

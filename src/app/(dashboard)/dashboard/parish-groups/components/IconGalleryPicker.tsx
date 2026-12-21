@@ -27,7 +27,7 @@ export const PRESET_ICONS = [
 export function IconGalleryPicker({ value, onChange }: Props) {
   return (
     <div className="space-y-4">
-      <div className="text-[10px] uppercase tracking-widest font-bold text-on-surface-variant">
+      <div className="text-[11px] uppercase tracking-widest font-bold text-on-surface-variant">
         Biểu tượng hội đoàn
       </div>
       
@@ -44,7 +44,7 @@ export function IconGalleryPicker({ value, onChange }: Props) {
           )}
         >
           <ShieldCheck className={cn("w-10 h-10", value === null ? "text-primary" : "text-on-surface-variant")} />
-          <span className="text-[10px] font-medium uppercase tracking-wider text-center">Mặc định</span>
+          <span className="text-[11px] font-medium uppercase tracking-wider text-center">Mặc định</span>
         </button>
 
         {/* Preset icons */}
@@ -72,7 +72,7 @@ export function IconGalleryPicker({ value, onChange }: Props) {
                 />
               </div>
               <span className={cn(
-                "text-[10px] font-medium uppercase tracking-wider text-center",
+                "text-[11px] font-medium uppercase tracking-wider text-center",
                 isSelected ? "text-primary font-bold" : "text-on-surface-variant"
               )}>
                 {icon.label}

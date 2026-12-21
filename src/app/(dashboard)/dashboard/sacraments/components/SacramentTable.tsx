@@ -138,15 +138,15 @@ export function SacramentTable({ items, type, page, limit, total }: SacramentTab
           
           switch (type) {
             case 'BAPTISM': 
-              TypeName = 'BAPTISM • BÍ TÍCH RỬA TỘI'; 
+              TypeName = 'BÍ TÍCH RỬA TỘI'; 
               typeClass = 'text-primary';
               break;
             case 'EUCHARIST': 
-              TypeName = 'EUCHARIST • BÍ TÍCH RƯỚC LỄ'; 
+              TypeName = 'BÍ TÍCH RƯỚC LỄ'; 
               typeClass = 'text-amber-700';
               break;
             case 'CONFIRMATION': 
-              TypeName = 'CONFIRMATION • BÍ TÍCH THÊM SỨC'; 
+              TypeName = 'BÍ TÍCH THÊM SỨC'; 
               typeClass = 'text-rose-700';
               break;
             default: 
@@ -158,7 +158,7 @@ export function SacramentTable({ items, type, page, limit, total }: SacramentTab
             <div key={item.id} className="bg-surface border border-outline rounded-md p-4 shadow-sm relative overflow-hidden">
               {/* Type Badge */}
               <div className="flex items-center justify-between mb-2">
-                <span className={`text-[10px] font-bold uppercase tracking-wider ${typeClass}`}>
+                <span className={`text-[11px] font-bold uppercase tracking-wider ${typeClass}`}>
                   {TypeName}
                 </span>
                 
@@ -176,13 +176,13 @@ export function SacramentTable({ items, type, page, limit, total }: SacramentTab
               
               <div className="grid grid-cols-2 gap-4 mb-4 relative z-10 border-t border-outline/50 pt-3">
                 <div>
-                  <span className="text-[10px] text-on-surface-variant uppercase font-bold tracking-wider block mb-1">Date</span>
+                  <span className="text-[11px] text-on-surface-variant uppercase font-bold tracking-wider block mb-1">{getDateHeader()}</span>
                   <span className="text-sm font-medium text-on-surface font-body">
                     {formatDate(item.date)}
                   </span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-on-surface-variant uppercase font-bold tracking-wider block mb-1">Minister</span>
+                  <span className="text-[11px] text-on-surface-variant uppercase font-bold tracking-wider block mb-1">Linh mục Ban</span>
                   <span className="text-sm font-medium text-on-surface font-body">
                     {item.minister ? `Lm. ${item.minister.full_name}` : '-'}
                   </span>
@@ -190,7 +190,7 @@ export function SacramentTable({ items, type, page, limit, total }: SacramentTab
               </div>
               
               <div className="relative z-10">
-                <span className="text-[10px] text-on-surface-variant uppercase font-bold tracking-wider block mb-1">Godparents</span>
+                <span className="text-[11px] text-on-surface-variant uppercase font-bold tracking-wider block mb-1">Người Đỡ đầu</span>
                 <span className="text-sm font-medium text-on-surface font-body">{item.godparent_name || '-'}</span>
               </div>
             </div>

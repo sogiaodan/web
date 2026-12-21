@@ -8,7 +8,7 @@ export function ZoneStatCards({ totalParishioners, totalHouseholds }: ZoneStatCa
     <div className="flex flex-col gap-4 w-full h-full">
       <div className="bg-surface border border-outline p-6 md:p-8 rounded-sm shadow-sm w-full flex items-center justify-between group">
         <div>
-          <span className="text-[10px] font-bold tracking-widest uppercase text-on-surface-variant block mb-1">
+          <span className="text-[11px] font-bold tracking-widest uppercase text-on-surface-variant block mb-1">
             Tổng số Giáo dân
           </span>
           <span className="font-display font-bold text-4xl md:text-5xl text-on-surface leading-none">
@@ -23,7 +23,7 @@ export function ZoneStatCards({ totalParishioners, totalHouseholds }: ZoneStatCa
 
       <div className="bg-surface border border-outline p-6 md:p-8 rounded-sm shadow-sm w-full flex items-center justify-between group">
         <div>
-          <span className="text-[10px] font-bold tracking-widest uppercase text-on-surface-variant block mb-1">
+          <span className="text-[11px] font-bold tracking-widest uppercase text-on-surface-variant block mb-1">
             Tổng số Hộ giáo
           </span>
           <span className="font-display font-bold text-4xl md:text-5xl text-on-surface leading-none">

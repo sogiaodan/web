@@ -200,7 +200,7 @@ export function SacramentListClient() {
                     <div className="font-bold text-sm">Bí tích Rửa tội</div>
                     <div className="text-xs text-muted">Ghi nhận hồ sơ Rửa tội cho giáo dân</div>
                   </div>
-                  <ChevronRight className="h-5 w-5 text-muted" />
+                  <ChevronRight className="h-5 w-5 text-muted" aria-hidden="true" />
                 </button>
 
                 <button
@@ -214,7 +214,7 @@ export function SacramentListClient() {
                     <div className="font-bold text-sm">Bí tích Rước lễ</div>
                     <div className="text-xs text-muted">Ghi nhận hồ sơ Rước lễ lần đầu</div>
                   </div>
-                  <ChevronRight className="h-5 w-5 text-muted" />
+                  <ChevronRight className="h-5 w-5 text-muted" aria-hidden="true" />
                 </button>
 
                 <button
@@ -228,7 +228,7 @@ export function SacramentListClient() {
                     <div className="font-bold text-sm">Bí tích Thêm sức</div>
                     <div className="text-xs text-muted">Ghi nhận hồ sơ lãnh nhận Bí tích Thêm sức</div>
                   </div>
-                  <ChevronRight className="h-5 w-5 text-muted" />
+                  <ChevronRight className="h-5 w-5 text-muted" aria-hidden="true" />
                 </button>
 
                 <button
@@ -242,7 +242,21 @@ export function SacramentListClient() {
                     <div className="font-bold text-sm">Bí tích Hôn phối</div>
                     <div className="text-xs text-muted">Ghi nhận kết hôn (Hôn phối trong đạo)</div>
                   </div>
-                  <ChevronRight className="h-5 w-5 text-muted" />
+                  <ChevronRight className="h-5 w-5 text-muted" aria-hidden="true" />
+                </button>
+
+                <button
+                  onClick={() => {
+                    setIsSelectModalOpen(false);
+                    router.push('/dashboard/sacraments/batch');
+                  }}
+                  className="w-full flex items-center justify-between p-4 border border-dashed border-outline-variant rounded-sm hover:border-primary hover:bg-primary/5 transition-all text-left font-body text-foreground"
+                >
+                  <div>
+                    <div className="font-bold text-sm">Nhập theo đợt (nhiều người)</div>
+                    <div className="text-xs text-muted">Một khóa Rửa tội, Rước lễ hoặc Thêm sức: nhập cả danh sách một lần</div>
+                  </div>
+                  <ChevronRight className="h-5 w-5 text-muted" aria-hidden="true" />
                 </button>
               </div>
 

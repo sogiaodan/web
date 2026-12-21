@@ -147,6 +147,7 @@ export default function AccountManagementPage() {
             <button
               key={label}
               onClick={() => { setRoleFilter(mapVal); setPage(1); }}
+              aria-pressed={isActive}
               className={`min-h-[40px] px-5 rounded-full font-sans text-[14px] font-medium shrink-0 transition-colors border ${
                 isActive 
                   ? 'bg-primary text-white border-primary' 
@@ -165,6 +166,7 @@ export default function AccountManagementPage() {
          <input 
            type="text"
            placeholder="Tìm kiếm tên, chức vụ..."
+           aria-label="Tìm kiếm tài khoản"
            value={searchTerm}
            onChange={(e) => setSearchTerm(e.target.value)}
            className="w-full h-12 pl-10 pr-4 bg-vellum rounded border border-outline focus:border-primary focus:outline-none transition-colors text-[16px] md:text-sm font-sans"
@@ -208,11 +210,11 @@ export default function AccountManagementPage() {
                  <div className="flex items-center gap-2 md:justify-center">
                    <span className="font-sans text-[12px] text-muted md:hidden w-20">Trạng thái:</span>
                    {user.status === 'ACTIVE' ? (
-                     <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[12px] font-medium bg-[#DCFCE7] text-[#16A34A] border border-[#16A34A]/20">
+                     <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[12px] font-medium bg-success-bg text-success border border-success/20">
                        Hoạt động
                      </span>
                    ) : (
-                     <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[12px] font-medium bg-[#FFF7ED] text-[#EA580C] border border-[#EA580C]/20">
+                     <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[12px] font-medium bg-secondary-container text-secondary border border-secondary/20">
                        Tạm khóa
                      </span>
                    )}
@@ -225,7 +227,7 @@ export default function AccountManagementPage() {
                          disabled={resendingId === user.id}
                          title="Gửi lại lời mời"
                          className="p-2 min-h-[44px] md:min-h-[36px] w-[44px] md:w-[36px] flex items-center justify-center text-muted hover:text-blue-600 rounded transition-colors disabled:opacity-40"
-                         aria-label="Resend invite"
+                         aria-label={`Gửi lại lời mời cho ${user.name}`}
                        >
                          <Mail className={`w-4 h-4 md:w-[18px] md:h-[18px] ${resendingId === user.id ? 'animate-pulse' : ''}`} />
                        </button>
@@ -233,17 +235,17 @@ export default function AccountManagementPage() {
                      <button
                        onClick={() => setEditUser(user)}
                        className="p-2 min-h-[44px] md:min-h-[36px] w-[44px] md:w-[36px] flex items-center justify-center text-muted hover:text-foreground rounded transition-colors"
-                       aria-label="Edit user"
+                       aria-label={`Sửa tài khoản ${user.name}`}
                      >
                        <Pencil className="w-4 h-4 md:w-[18px] md:h-[18px]" />
                      </button>
                      <button
                        onClick={() => setLockContext({ user, locked: user.status === 'LOCKED' })}
                        className="p-2 min-h-[44px] md:min-h-[36px] w-[44px] md:w-[36px] flex items-center justify-center text-muted hover:text-foreground rounded transition-colors"
-                       aria-label={user.status === 'LOCKED' ? "Unlock user" : "Lock user"}
+                       aria-label={user.status === 'LOCKED' ? `Mở khóa tài khoản ${user.name}` : `Tạm khóa tài khoản ${user.name}`}
                      >
                        {user.status === 'LOCKED' ? (
-                         <Unlock className="w-4 h-4 md:w-[18px] md:h-[18px] text-[#16A34A]" />
+                         <Unlock className="w-4 h-4 md:w-[18px] md:h-[18px] text-success" />
                        ) : (
                          <Lock className="w-4 h-4 md:w-[18px] md:h-[18px] text-primary" />
                        )}
@@ -272,7 +274,7 @@ export default function AccountManagementPage() {
       <div className="bg-surface-container-low border border-outline rounded p-4 flex gap-4 mt-6">
          <Shield className="w-12 h-12 text-primary shrink-0 opacity-80" strokeWidth={1.5} />
          <div>
-            <h3 className="font-sans text-[16px] font-bold text-foreground">Chính sách Bảo mật & Phân quyền</h3>
+            <h2 className="font-sans text-[16px] font-bold text-foreground">Chính sách Bảo mật & Phân quyền</h2>
             <p className="font-sans text-[14px] text-muted mt-1 leading-relaxed">
               Mỗi tài khoản được cấp quyền truy cập dựa trên vai trò do Cha sở quyết định. Xin lưu ý yêu cầu nhân sự sử dụng mật khẩu mạnh và không chia sẻ tài khoản cho người khác. Cha sở có toàn quyền khóa hoặc mở khóa bất kỳ tài khoản nào để đảm bảo an toàn thông tin Giáo xứ.
             </p>

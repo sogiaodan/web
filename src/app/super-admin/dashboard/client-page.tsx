@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useSystemAdminStatsQuery } from '@/lib/queries/useSystemAdminQueries';
 import { LoadingSection } from '@/components/ui/LoadingSection';
 import { ADMIN_PATHS } from '@/lib/admin-host';
+import InfraExpiryToasts from '@/components/dashboard/InfraExpiryToasts';
 
 
 export default function SystemAdminDashboardPage() {
@@ -13,6 +14,7 @@ export default function SystemAdminDashboardPage() {
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
+      <InfraExpiryToasts />
       <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
         <div>
           <h1 className="font-serif text-3xl font-bold text-foreground">Tổng Quan Hệ Thống</h1>

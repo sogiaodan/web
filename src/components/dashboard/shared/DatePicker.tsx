@@ -11,7 +11,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover';
-import { FieldLabel, FieldError } from './FormPrimitives';
+import { FieldLabel, FieldError, errorId } from './FormPrimitives';
 
 interface DatePickerProps {
   label?: string;
@@ -23,6 +23,8 @@ interface DatePickerProps {
   className?: string;
   /** ISO date string "YYYY-MM-DD". Days after this date will be disabled. */
   max?: string;
+  /** id of the text input; the label points at it. Generated when omitted. */
+  id?: string;
 }
 
 export function DatePicker({
@@ -34,8 +36,11 @@ export function DatePicker({
   error,
   className,
   max,
+  id,
 }: DatePickerProps) {
   const [open, setOpen] = React.useState(false);
+  const autoId = React.useId();
+  const inputId = id ?? `date-${autoId}`;
 
   // Parse the ISO value → Date object
   const selectedDate = React.useMemo(() => {
@@ -48,14 +53,25 @@ export function DatePicker({
     selectedDate ? format(selectedDate, 'dd/MM/yyyy') : '',
   );
   const [inputError, setInputError] = React.useState('');
+  // The last value this component sent up. When the parent echoes it back we
+  // must not overwrite what the user is still typing (e.g. a half-typed date
+  // clears the value to '' but the text stays).
+  const [emitted, setEmitted] = React.useState(value);
+
+  const emit = (next: string) => {
+    setEmitted(next);
+    onChange(next);
+  };
 
   // Keep inputText in sync with external value changes (e.g. from calendar
-  // click). selectedDate derives from value, so tracking value is enough;
-  // adjusted during render instead of in an effect.
+  // click or a form reset). selectedDate derives from value, so tracking value
+  // is enough; adjusted during render instead of in an effect.
   const [prevValue, setPrevValue] = React.useState(value);
   if (value !== prevValue) {
     setPrevValue(value);
-    if (selectedDate) {
+    if (value === emitted) {
+      // Our own change coming back: the text is already right.
+    } else if (selectedDate) {
       setInputText(format(selectedDate, 'dd/MM/yyyy'));
       setInputError('');
     } else if (!value) {
@@ -97,36 +113,34 @@ export function DatePicker({
     setInputText(formatted);
     setInputError('');
 
-    // Once we have a full date (10 chars), parse and validate immediately
+    // Once we have a full date (10 chars), parse and validate immediately.
+    // Anything shorter is not a date: drop the old value so the form never
+    // saves a date that no longer matches what is on screen.
     if (formatted.length === 10) {
       validateAndCommit(formatted);
-    } else {
-      // Clear value if input is being cleared
-      if (raw.length === 0) onChange('');
+    } else if (value) {
+      emit('');
     }
   };
 
   const validateAndCommit = (text: string) => {
-    if (!text || text.length < 10) {
-      if (!text) onChange('');
-      return;
-    }
-
     const parsed = parse(text, 'dd/MM/yyyy', new Date());
 
-    if (!isValid(parsed)) {
+    if (!isValid(parsed) || parsed.getFullYear() < 1800) {
       setInputError('Ngày không hợp lệ (dd/mm/yyyy)');
+      if (value) emit('');
       return;
     }
 
     if (maxDate && parsed > maxDate) {
       setInputError('Ngày không được ở tương lai');
+      if (value) emit('');
       return;
     }
 
     // Valid — commit as ISO
     setInputError('');
-    onChange(format(parsed, 'yyyy-MM-dd'));
+    emit(format(parsed, 'yyyy-MM-dd'));
   };
 
   const handleBlur = () => {
@@ -134,13 +148,14 @@ export function DatePicker({
       setInputError('Ngày chưa đầy đủ (dd/mm/yyyy)');
     } else if (!inputText) {
       setInputError('');
-      onChange('');
+      if (value) emit('');
     }
   };
 
   const handleCalendarSelect = (day: Date | undefined) => {
     if (day) {
-      onChange(format(day, 'yyyy-MM-dd'));
+      setInputText(format(day, 'dd/MM/yyyy'));
+      emit(format(day, 'yyyy-MM-dd'));
       setInputError('');
     }
     setOpen(false);
@@ -151,27 +166,32 @@ export function DatePicker({
 
   return (
     <div className={cn('space-y-1.5', className)}>
-      {label && <FieldLabel required={required}>{label}</FieldLabel>}
+      {label && <FieldLabel htmlFor={inputId} required={required}>{label}</FieldLabel>}
 
       {/* Input row: text field + calendar icon trigger */}
       <div className={cn(
         'flex items-center h-11 rounded border bg-surface transition-all',
         hasError
-          ? 'border-red-500 focus-within:ring-1 focus-within:ring-red-500'
+          ? 'border-error focus-within:ring-1 focus-within:ring-error'
           : 'border-outline focus-within:border-primary focus-within:ring-1 focus-within:ring-primary',
         disabled && 'opacity-70 bg-surface-container pointer-events-none'
       )}>
         {/* Text input */}
         <input
+          id={inputId}
           type="text"
           inputMode="numeric"
+          autoComplete="off"
+          aria-required={required || undefined}
+          aria-invalid={hasError || undefined}
+          aria-describedby={displayError ? errorId(inputId) : undefined}
           value={inputText}
           onChange={handleInputChange}
           onBlur={handleBlur}
           disabled={disabled}
           placeholder="dd/mm/yyyy"
           maxLength={10}
-          className="flex-1 h-full px-3 text-sm bg-transparent outline-none text-on-surface placeholder:text-on-surface-variant/60 font-body"
+          className="flex-1 min-w-0 h-full px-3 text-base md:text-sm bg-transparent outline-none text-on-surface placeholder:text-on-surface-variant font-body"
         />
 
         {/* Calendar popover trigger */}
@@ -186,9 +206,9 @@ export function DatePicker({
                 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset',
                 'rounded-r'
               )}
-              aria-label="Mở lịch chọn ngày"
+              aria-label={label ? `Mở lịch chọn ${label.toLowerCase()}` : 'Mở lịch chọn ngày'}
             >
-              <CalendarIcon className="h-4 w-4" />
+              <CalendarIcon className="h-4 w-4" aria-hidden="true" />
             </button>
           </PopoverTrigger>
           <PopoverContent className="w-auto p-0 z-[100]" align="end">
@@ -207,7 +227,7 @@ export function DatePicker({
         </Popover>
       </div>
 
-      {displayError && <FieldError message={displayError} />}
+      {displayError && <FieldError id={errorId(inputId)} message={displayError} />}
     </div>
   );
 }

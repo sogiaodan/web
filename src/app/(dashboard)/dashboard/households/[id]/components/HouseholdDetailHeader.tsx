@@ -7,9 +7,13 @@ import { useState, useRef, useEffect } from 'react';
 import { HouseholdEditModal } from './HouseholdEditModal';
 import { SplitHouseholdModal } from './SplitHouseholdModal';
 import { Edit2, MoreVertical } from 'lucide-react';
+import { useAuth } from '@/components/providers/auth-provider';
 
 export function HouseholdDetailHeader({ household }: { household: Household }) {
   const { zones } = useZones();
+  const { user } = useAuth();
+  // The API splits only from a live household, and only ADMIN/EDITOR write.
+  const canSplit = household.household_status === 'ACTIVE' && (user?.role === 'ADMIN' || user?.role === 'EDITOR');
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isSplitModalOpen, setIsSplitModalOpen] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -43,14 +47,14 @@ export function HouseholdDetailHeader({ household }: { household: Household }) {
         <div className="flex flex-wrap items-center gap-4 text-primary mb-3">
           <div className="flex items-center gap-1.5">
             <span className="material-symbols-outlined text-[16px]">home_work</span>
-            <span className="text-[10px] font-bold uppercase tracking-widest">
+            <span className="text-[11px] font-bold uppercase tracking-widest">
               Mã hộ: {household.household_code}
             </span>
           </div>
           <div className="w-[1px] h-3 bg-primary/20 hidden sm:block" />
           <div className="flex items-center gap-1.5">
             <span className="material-symbols-outlined text-[16px]">account_tree</span>
-            <span className="text-[10px] font-bold uppercase tracking-widest">
+            <span className="text-[11px] font-bold uppercase tracking-widest">
               Giáo khu: {zoneName}
             </span>
           </div>
@@ -70,7 +74,7 @@ export function HouseholdDetailHeader({ household }: { household: Household }) {
           {household.physical_book_no && (
             <div className="flex items-center gap-2">
               <span className="material-symbols-outlined text-base shrink-0">book</span>
-              <span>Số quyển / STT: <span className="font-medium text-foreground">{household.physical_book_no}</span></span>
+              <span>Số sổ: <span className="font-medium text-foreground">{household.physical_book_no}</span></span>
             </div>
           )}
           {household.book_issue_date && (
@@ -102,16 +106,19 @@ export function HouseholdDetailHeader({ household }: { household: Household }) {
                      min-h-[48px] rounded-sm shadow-sm transition-all active:scale-95 hover:bg-primary/90
                      flex-1 sm:flex-none sm:w-auto"
         >
-          <span className="material-symbols-outlined text-lg">person_add</span>
+          <span className="material-symbols-outlined text-lg" aria-hidden="true">person_add</span>
           Thêm thành viên
         </Link>
         
         <div className="relative shrink-0 ml-auto" ref={menuRef}>
           <button 
+            type="button"
+            aria-label="Thao tác khác"
+            aria-expanded={isMenuOpen}
             onClick={() => setIsMenuOpen((o) => !o)}
             className={`flex items-center justify-center p-2 min-h-[48px] min-w-[48px] rounded-full transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${isMenuOpen ? 'bg-hover-bg text-foreground' : 'text-muted hover:bg-hover-bg hover:text-foreground'}`}
           >
-            <MoreVertical className="w-5 h-5" />
+            <MoreVertical className="w-5 h-5" aria-hidden="true" />
           </button>
 
           {isMenuOpen && (
@@ -121,17 +128,17 @@ export function HouseholdDetailHeader({ household }: { household: Household }) {
                 className="w-full flex items-center gap-3 px-4 py-3 min-h-[48px] text-sm text-foreground hover:bg-hover-bg transition-colors text-left"
                 onClick={() => { setIsMenuOpen(false); setIsEditModalOpen(true); }}
               >
-                <Edit2 className="h-4 w-4 text-muted" />
+                <Edit2 className="h-4 w-4 text-muted" aria-hidden="true" />
                 Chỉnh sửa thông tin
               </button>
-              <button
+              {canSplit && <button
                 type="button"
                 onClick={() => { setIsMenuOpen(false); setIsSplitModalOpen(true); }}
                 className="w-full flex items-center gap-3 px-4 py-3 min-h-[48px] text-sm text-foreground hover:bg-hover-bg transition-colors text-left"
               >
-                <span className="material-symbols-outlined text-[16px] text-muted shrink-0">church</span>
+                <span className="material-symbols-outlined text-[16px] text-muted shrink-0" aria-hidden="true">church</span>
                 Tách hộ
-              </button>
+              </button>}
             </div>
           )}
         </div>

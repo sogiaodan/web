@@ -33,7 +33,7 @@ interface ContactFormModalProps {
 function FieldError({ message }: { message?: string }) {
   if (!message) return null;
   return (
-    <p role="alert" className="mt-1.5 font-sans text-[12px] text-red-600">
+    <p role="alert" className="mt-1.5 font-sans text-[12px] text-error">
       {message}
     </p>
   );
@@ -185,7 +185,7 @@ export function ContactFormModal({ isOpen, onClose }: ContactFormModalProps) {
                 register('full_name').ref(e);
                 (firstInputRef as React.MutableRefObject<HTMLInputElement | null>).current = e;
               }}
-              className="w-full h-11 px-4 font-sans text-[14px] text-foreground bg-white border border-outline-variant rounded placeholder:text-foreground/40 hover:border-foreground/40 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/30 transition-all duration-200"
+              className="w-full h-11 px-4 font-sans text-[14px] text-foreground bg-white border border-outline-variant rounded placeholder:text-on-surface-variant hover:border-foreground/40 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/30 transition-all duration-200"
             />
             <FieldError message={errors.full_name?.message} />
           </div>
@@ -204,7 +204,7 @@ export function ContactFormModal({ isOpen, onClose }: ContactFormModalProps) {
               autoComplete="email"
               placeholder="nguyenvana@gmail.com"
               {...register('email')}
-              className="w-full h-11 px-4 font-sans text-[14px] text-foreground bg-white border border-outline-variant rounded placeholder:text-foreground/40 hover:border-foreground/40 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/30 transition-all duration-200"
+              className="w-full h-11 px-4 font-sans text-[14px] text-foreground bg-white border border-outline-variant rounded placeholder:text-on-surface-variant hover:border-foreground/40 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/30 transition-all duration-200"
             />
             <FieldError message={errors.email?.message} />
           </div>
@@ -225,7 +225,7 @@ export function ContactFormModal({ isOpen, onClose }: ContactFormModalProps) {
               type="text"
               placeholder="Giáo xứ Tân Định"
               {...register('parish_name')}
-              className="w-full h-11 px-4 font-sans text-[14px] text-foreground bg-white border border-outline-variant rounded placeholder:text-foreground/40 hover:border-foreground/40 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/30 transition-all duration-200"
+              className="w-full h-11 px-4 font-sans text-[14px] text-foreground bg-white border border-outline-variant rounded placeholder:text-on-surface-variant hover:border-foreground/40 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/30 transition-all duration-200"
             />
             <FieldError message={errors.parish_name?.message} />
           </div>
@@ -243,7 +243,7 @@ export function ContactFormModal({ isOpen, onClose }: ContactFormModalProps) {
               rows={4}
               placeholder="Chúng tôi muốn tìm hiểu thêm về hệ thống quản lý giáo dân..."
               {...register('message')}
-              className="w-full px-4 py-3 font-sans text-[14px] text-foreground bg-white border border-outline-variant rounded placeholder:text-foreground/40 hover:border-foreground/40 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/30 transition-all duration-200 resize-none leading-relaxed"
+              className="w-full px-4 py-3 font-sans text-[14px] text-foreground bg-white border border-outline-variant rounded placeholder:text-on-surface-variant hover:border-foreground/40 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/30 transition-all duration-200 resize-none leading-relaxed"
             />
             <FieldError message={errors.message?.message} />
           </div>

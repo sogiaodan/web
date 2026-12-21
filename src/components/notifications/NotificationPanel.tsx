@@ -59,9 +59,9 @@ export default function NotificationPanel({ notifications }: NotificationPanelPr
         aria-label={`${unread.length} thông báo chưa đọc`}
         aria-expanded={open}
       >
-        <Bell className="h-5 w-5" />
+        <Bell className="h-5 w-5" aria-hidden="true" />
         {unread.length > 0 && (
-          <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-red-500 animate-pulse" />
+          <span aria-hidden="true" className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-error motion-safe:animate-pulse" />
         )}
       </button>
 
@@ -97,14 +97,14 @@ export default function NotificationPanel({ notifications }: NotificationPanelPr
                   <div className="flex items-start justify-between gap-2">
                     <div className="space-y-0.5 min-w-0">
                       <div className="flex items-center gap-1.5">
-                        {notif.display_type === 'BANNER' && <span className="text-[8px] font-bold uppercase px-1 bg-primary/10 text-primary rounded">Banner</span>}
-                        {notif.display_type === 'POPUP' && <span className="text-[8px] font-bold uppercase px-1 bg-violet-50 text-violet-700 rounded">Popup</span>}
+                        {notif.display_type === 'BANNER' && <span className="text-[11px] font-bold uppercase px-1 bg-primary/10 text-primary rounded">Banner</span>}
+                        {notif.display_type === 'POPUP' && <span className="text-[11px] font-bold uppercase px-1 bg-violet-50 text-violet-700 rounded">Popup</span>}
                         <p className="text-sm font-bold text-foreground leading-snug truncate">
                           {notif.title}
                         </p>
                       </div>
                     </div>
-                    <span className="text-[10px] text-muted whitespace-nowrap pt-0.5 shrink-0">
+                    <span className="text-[11px] text-muted whitespace-nowrap pt-0.5 shrink-0">
                       {formatRelativeTime(notif.created_at)}
                     </span>
                   </div>

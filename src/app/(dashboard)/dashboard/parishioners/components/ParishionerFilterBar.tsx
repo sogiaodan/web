@@ -5,6 +5,7 @@ import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { Zone } from '@/types/zone';
 import { toast } from 'sonner';
 import { Loader2 } from 'lucide-react';
+import { MARITAL_LABELS } from '@/lib/marital-status';
 
 interface Props {
   zones: Zone[];
@@ -116,7 +117,7 @@ export function ParishionerFilterBar({ zones: zonesRaw, canEdit, total = 0, filt
             defaultValue={currentSearch}
             onChange={(e) => handleSearch(e.target.value)}
             placeholder="Tìm kiếm giáo dân..."
-            className="flex-1 bg-transparent border-none p-0 text-sm text-on-surface focus:ring-0 placeholder:text-on-surface-variant/50 min-h-[36px]"
+            className="flex-1 bg-transparent border-none p-0 text-sm text-on-surface focus:ring-0 placeholder:text-on-surface-variant min-h-[36px]"
           />
           {(isPending || isFetching) && (
             <Loader2 className="h-4 w-4 animate-spin text-primary shrink-0" />
@@ -176,7 +177,7 @@ export function ParishionerFilterBar({ zones: zonesRaw, canEdit, total = 0, filt
             defaultValue={currentSearch}
             onChange={(e) => handleSearch(e.target.value)}
             placeholder="Tìm kiếm giáo dân..."
-            className="flex-1 bg-transparent border-none p-0 text-sm text-on-surface focus:ring-0 placeholder:text-on-surface-variant/50 min-h-[44px]"
+            className="flex-1 bg-transparent border-none p-0 text-sm text-on-surface focus:ring-0 placeholder:text-on-surface-variant min-h-[44px]"
           />
         </div>
 
@@ -232,12 +233,6 @@ const GENDER_LABELS: Record<string, string> = {
   FEMALE: 'Nữ',
 };
 
-const MARITAL_LABELS: Record<string, string> = {
-  SINGLE: 'Độc thân',
-  MARRIED: 'Đã kết hôn',
-  RELIGIOUS: 'Tu sĩ',
-  PRIEST: 'Linh mục',
-};
 
 function ActiveFilterChips({
   searchParams,
@@ -315,7 +310,7 @@ function ActiveFilterChips({
 
   return (
     <div className="flex flex-wrap items-center gap-2 mt-3 pt-3 border-t border-[#E7E5E4]/60">
-      <span className="text-[10px] font-bold text-[#78716C] uppercase tracking-wider font-body shrink-0">
+      <span className="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider font-body shrink-0">
         Đang lọc:
       </span>
       {chips.map((chip) => (
@@ -335,7 +330,7 @@ function ActiveFilterChips({
       ))}
       <button
         onClick={clearAll}
-        className="h-8 px-3 text-xs font-body font-medium text-[#78716C] hover:text-primary transition-colors"
+        className="h-8 px-3 text-xs font-body font-medium text-on-surface-variant hover:text-primary transition-colors"
       >
         Xóa tất cả
       </button>

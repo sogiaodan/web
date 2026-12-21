@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useHouseholdDetailQuery } from "../../queries/useHouseholdDetailQuery";
 import { AddMemberForm } from "./components/AddMemberForm";
 
@@ -28,19 +29,19 @@ export default function HouseholdAddMemberClient({ id }: { id: string }) {
 
   return (
     <div className="flex-1 flex flex-col h-full overflow-hidden relative">
-      <header className="h-16 flex items-center justify-between px-8 border-b border-border-color bg-surface flex-shrink-0 sticky top-0 z-30">
+      <header className="h-16 flex items-center justify-between px-4 md:px-8 border-b border-border-color bg-surface flex-shrink-0 sticky top-0 z-30">
         <div className="flex items-center gap-2">
-          <nav className="flex items-center text-muted text-sm font-medium">
-            <span className="hover:text-primary cursor-pointer">Hộ giáo</span>
-            <span className="material-symbols-outlined text-sm text-muted/60 mx-1">chevron_right</span>
-            <span className="hover:text-primary cursor-pointer">Chi tiết Hộ giáo</span>
-            <span className="material-symbols-outlined text-sm text-muted/60 mx-1">chevron_right</span>
+          <nav aria-label="Đường dẫn" className="flex items-center text-muted text-sm font-medium">
+            <Link href="/dashboard/households" className="hidden sm:inline hover:text-primary">Hộ giáo</Link>
+            <span aria-hidden="true" className="hidden sm:inline material-symbols-outlined text-sm text-muted/60 mx-1">chevron_right</span>
+            <Link href={`/dashboard/households/${id}`} className="hover:text-primary">Chi tiết Hộ giáo</Link>
+            <span aria-hidden="true" className="material-symbols-outlined text-sm text-muted/60 mx-1">chevron_right</span>
             <h1 className="font-display font-bold text-lg text-primary">Thêm giáo dân</h1>
           </nav>
         </div>
       </header>
       
-      <section className="p-8 flex-1 flex justify-center bg-background-light overflow-y-auto">
+      <section className="p-4 md:p-8 flex-1 flex justify-center bg-background-light overflow-y-auto">
         <div className="w-full max-w-4xl pb-12">
           <AddMemberForm household={householdData} />
         </div>

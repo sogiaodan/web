@@ -33,11 +33,12 @@ Next.js 16 (App Router) + React Query + Tailwind v4 on Vercel. One app serves th
 ## Forms and components
 
 - New forms: react-hook-form + `zodResolver`, schema at module scope, `import * as z from 'zod'` (zod v4), Vietnamese error messages. Disable the submit button while pending; report success and API errors with `toast` from `sonner`.
-- Form primitives: `FieldLabel`, `FieldError`, `SectionHeader` (icon = Material Symbol name), `getInputCls(disabled, error)` in `src/components/dashboard/shared/FormPrimitives.tsx`.
-- Use the domain inputs instead of raw elements: `DatePicker` (value ISO `YYYY-MM-DD`, shows `dd/MM/yyyy`), `GenderSelect` (MALE/FEMALE), `SaintNameSelect` in `src/components/dashboard/shared/`; `PriestDropdown`, `ParishionerSearchCombobox`, `HouseholdSearchCombobox`, `BookInfoFields`, `PaginationControls`, `LoadingSection`, `ErrorSection` in `src/components/ui/`.
+- Form primitives: `FieldLabel` (pass `htmlFor`), `FieldError` (pass `id={errorId(id)}`), `fieldA11y(id, error)`, `SectionHeader` (icon = Material Symbol name), `getInputCls(disabled, error)`, `focusFirstInvalid(ids)` in `src/components/dashboard/shared/FormPrimitives.tsx`. The domain inputs take an `id` too.
+- Data-entry forms guard unsaved input with `useLeaveGuard(dirty)` (`src/components/dashboard/shared/UnsavedChanges.tsx`): it already intercepts in-app link clicks; wrap button exits (Hủy/back) in `requestLeave(...)` and render the returned `dialog`. Turn `dirty` off with a `saved` flag set after a successful save (not react-hook-form's `isSubmitSuccessful`, which is true after a caught failure too).
+- Use the domain inputs instead of raw elements: `DatePicker` (value ISO `YYYY-MM-DD`, shows `dd/MM/yyyy`), `GenderSelect` (MALE/FEMALE), `SaintNameSelect` in `src/components/dashboard/shared/`; `TypeaheadInput` (free text that links a record, flags unpicked text) in the same folder; `PriestDropdown`, `ParishionerSearchCombobox`, `HouseholdSearchCombobox`, `BookInfoFields`, `PaginationControls`, `LoadingSection`, `ErrorSection` in `src/components/ui/`.
 - Dates for display: `formatDate()` from `src/lib/utils.ts` (vi-VN), not a local copy. Class names: `cn()` from the same file.
 - Images: `next/image`, never `<img>`. Tables need a card layout on mobile.
-- Modals are hand-written `fixed inset-0` overlays (see `src/app/(dashboard)/settings/accounts/_components/Dialogs.tsx`); there is no Dialog component.
+- Modals are hand-written `fixed inset-0` overlays (see `src/app/(dashboard)/settings/accounts/_components/Dialogs.tsx`); there is no Dialog component. Give the panel `role="dialog"` (or `alertdialog`), `aria-modal`, `aria-labelledby`, and put `useDialogFocus(open, onClose, busy)` (`src/components/dashboard/shared/useDialogFocus.ts`) on it for focus, Tab and Escape.
 
 ## Design
 
@@ -48,6 +49,16 @@ Source of truth: `src/app/globals.css` (`@theme inline` and `:root`); there is n
 - Use token classes, not hex values. A class built from a token that does not exist (e.g. `bg-surface-hover`, `muted-foreground`) silently does nothing: check `globals.css` first.
 - Icons: Material Symbols (`<span className="material-symbols-outlined">`) or `lucide-react`; match what the surrounding screen uses.
 - The product name shown to users is "Sổ Giáo Dân".
+- `PRODUCT.md` (users, purpose, constraints) and `DESIGN.md` (the design system in words, "The Parish Register") describe the intent; `globals.css` stays the source of truth for values. Update `DESIGN.md` in the same PR when a token or a recurring component changes.
+
+## Design reviews (Impeccable)
+
+The `impeccable` skill, when installed, reads `PRODUCT.md`, `DESIGN.md` and `.impeccable/`.
+- Routine UI changes (a field, a column, a bug): follow `DESIGN.md`; don't load the skill.
+- Asked to review, redesign or polish a screen: use `/impeccable <command> <one screen or component>` (`critique`, `audit`, `harden`, `adapt`, `polish`, `clarify`, `onboard`). Avoid `bolder`, `delight`, `overdrive`, `animate`, `colorize`: they work against this product's restraint.
+- Before opening a web PR that changes how a screen looks, run `/impeccable audit <changed screen>` against localhost or staging and fix P0/P1 findings or say why not in the PR.
+- Never point Impeccable (or any screenshot tool) at production: it holds real parishioners' data.
+- Detector ignores live in `.impeccable/config.json` (`cream-palette` is ignored: the vellum background is the brand).
 
 ## Sentry
 

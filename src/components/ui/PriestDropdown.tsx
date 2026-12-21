@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useId } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api-client';
 
@@ -18,6 +18,9 @@ interface PriestDropdownProps {
   placeholder?: string;
   error?: string;
   disabled?: boolean;
+  required?: boolean;
+  /** id of the select; the label points at it. Generated when omitted. */
+  id?: string;
 }
 
 export function PriestDropdown({
@@ -27,8 +30,13 @@ export function PriestDropdown({
   placeholder = 'Chọn linh mục...',
   error,
   disabled = false,
+  required = false,
+  id,
 }: PriestDropdownProps) {
   const [showAll, setShowAll] = useState(false);
+  const autoId = useId();
+  const selectId = id ?? `priest-${autoId}`;
+  const errId = `${selectId}-error`;
 
   // Fetch all priests and categorize them client-side
   const { data: priests, isLoading } = useQuery({
@@ -46,12 +54,18 @@ export function PriestDropdown({
   return (
     <div className="w-full">
       {label && (
-        <label className="block text-[11px] font-bold text-on-surface-variant uppercase tracking-widest mb-1">
+        <label htmlFor={selectId} className="block text-[11px] font-bold text-on-surface-variant uppercase tracking-widest mb-1">
           {label}
+          {required && <span className="text-primary ml-0.5" aria-hidden="true">*</span>}
         </label>
       )}
       <div className="relative">
         <select
+          id={selectId}
+          aria-label={label ? undefined : placeholder}
+          aria-required={required || undefined}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? errId : undefined}
           value={value || ''}
           onChange={(e) => {
             const val = e.target.value;
@@ -67,8 +81,8 @@ export function PriestDropdown({
             onChange(val, priest);
           }}
           disabled={disabled || isLoading}
-          className={`w-full appearance-none bg-surface border rounded-sm px-4 py-3 text-sm font-body focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all pr-10 ${
-            error ? 'border-red-500 ring-1 ring-red-500 text-on-surface' : 
+          className={`w-full appearance-none bg-surface border rounded-sm px-4 py-3 text-base md:text-sm font-body focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all pr-10 ${
+            error ? 'border-error ring-1 ring-error text-on-surface' : 
             !value ? 'border-outline text-on-surface-variant' : 'border-outline text-on-surface'
           } ${disabled || isLoading ? 'opacity-70 cursor-not-allowed bg-surface-container' : ''}`}
         >
@@ -111,11 +125,11 @@ export function PriestDropdown({
             </>
           )}
         </select>
-        <span className="absolute right-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-lg pointer-events-none">
+        <span aria-hidden="true" className="absolute right-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-lg pointer-events-none">
           expand_more
         </span>
       </div>
-      {error && <p className="mt-1 flex items-center gap-1 text-xs text-red-500 font-medium"> <span className="material-symbols-outlined text-sm">error</span> {error}</p>}
+      {error && <p id={errId} className="mt-1 flex items-center gap-1 text-xs text-error font-medium"> <span className="material-symbols-outlined text-sm" aria-hidden="true">error</span> {error}</p>}
     </div>
   );
 }

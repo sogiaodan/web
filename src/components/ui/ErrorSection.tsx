@@ -26,7 +26,7 @@ export function ErrorSection({
       )}
     >
       <div className="w-12 h-12 rounded-full bg-red-50 flex items-center justify-center shrink-0">
-        <span className="material-symbols-outlined text-red-500 text-3xl">
+        <span className="material-symbols-outlined text-error text-3xl">
           error_outline
         </span>
       </div>

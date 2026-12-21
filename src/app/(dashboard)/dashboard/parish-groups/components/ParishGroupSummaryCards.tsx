@@ -14,7 +14,7 @@ export function ParishGroupSummaryCards({ totalGroups, totalMembers }: Props) {
         </div>
         <div>
           <p className="text-xl md:text-2xl font-display font-bold">{totalGroups.toLocaleString() || 0}</p>
-          <p className="text-[10px] text-on-surface-variant uppercase font-bold tracking-widest mt-0.5">Tổng số hội đoàn</p>
+          <p className="text-[11px] text-on-surface-variant uppercase font-bold tracking-widest mt-0.5">Tổng số hội đoàn</p>
         </div>
       </div>
       
@@ -24,7 +24,7 @@ export function ParishGroupSummaryCards({ totalGroups, totalMembers }: Props) {
         </div>
         <div>
           <p className="text-xl md:text-2xl font-display font-bold">{totalMembers.toLocaleString() || 0}</p>
-          <p className="text-[10px] text-on-surface-variant uppercase font-bold tracking-widest mt-0.5">Tổng số thành viên</p>
+          <p className="text-[11px] text-on-surface-variant uppercase font-bold tracking-widest mt-0.5">Tổng số thành viên</p>
         </div>
       </div>
     </div>

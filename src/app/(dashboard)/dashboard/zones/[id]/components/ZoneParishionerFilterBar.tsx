@@ -4,6 +4,7 @@ import React, { useRef, useTransition } from 'react';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { ZoneAdvancedFilterDrawer } from './ZoneAdvancedFilterDrawer';
 import { Loader2 } from 'lucide-react';
+import { MARITAL_LABELS } from '@/lib/marital-status';
 
 export function ZoneParishionerFilterBar() {
   const router = useRouter();
@@ -55,7 +56,7 @@ export function ZoneParishionerFilterBar() {
             defaultValue={currentSearch}
             onChange={(e) => handleSearch(e.target.value)}
             placeholder="Tìm kiếm giáo dân..."
-            className="flex-1 bg-transparent border-none p-0 text-sm text-on-surface focus:ring-0 placeholder:text-on-surface-variant/50"
+            className="flex-1 bg-transparent border-none p-0 text-sm text-on-surface focus:ring-0 placeholder:text-on-surface-variant"
           />
           {isPending && (
             <Loader2 className="h-4 w-4 animate-spin text-primary shrink-0" />
@@ -84,10 +85,6 @@ const GENDER_LABELS: Record<string, string> = {
   FEMALE: 'Nữ',
 };
 
-const MARITAL_LABELS: Record<string, string> = {
-  SINGLE: 'Độc thân',
-  MARRIED: 'Đã kết hôn',
-};
 
 function ActiveFilterChips({
   searchParams,
@@ -153,7 +150,7 @@ function ActiveFilterChips({
 
   return (
     <div className="flex flex-wrap items-center gap-2 mt-3 p-2 bg-surface-container/30 rounded border border-outline/30">
-      <span className="text-[10px] font-bold text-[#78716C] uppercase tracking-wider shrink-0 ml-1">
+      <span className="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider shrink-0 ml-1">
         Đang lọc:
       </span>
       {chips.map((chip) => (
@@ -167,13 +164,13 @@ function ActiveFilterChips({
             className="flex items-center justify-center w-3.5 h-3.5 rounded-full hover:bg-primary/20 transition-colors"
             aria-label={`Xóa lọc ${chip.label}`}
           >
-            <span className="material-symbols-outlined text-[10px]">close</span>
+            <span className="material-symbols-outlined text-[11px]">close</span>
           </button>
         </span>
       ))}
       <button
         onClick={clearAll}
-        className="h-7 px-2 text-[11px] font-medium text-[#78716C] hover:text-primary transition-colors"
+        className="h-7 px-2 text-[11px] font-medium text-on-surface-variant hover:text-primary transition-colors"
       >
         Xóa tất cả
       </button>

@@ -103,8 +103,9 @@ function FilterBar({ filters, churches, onChange, onReset }: FilterBarProps) {
     <div className="bg-white border border-outline rounded-sm p-4">
       <div className="flex flex-wrap gap-3 items-end">
         <div className="space-y-1">
-          <label className="text-[10px] font-bold uppercase tracking-widest text-muted">Loại hành động</label>
+          <label htmlFor="audit-filter-action" className="text-[11px] font-bold uppercase tracking-widest text-muted">Loại hành động</label>
           <select
+            id="audit-filter-action"
             value={filters.action_type ?? ''}
             onChange={(e) => onChange({ action_type: e.target.value || undefined, page: 1 })}
             className="h-10 px-3 pr-7 text-sm border border-outline rounded-sm bg-white focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none appearance-none min-w-[140px]"
@@ -116,8 +117,9 @@ function FilterBar({ filters, churches, onChange, onReset }: FilterBarProps) {
         </div>
 
         <div className="space-y-1">
-          <label className="text-[10px] font-bold uppercase tracking-widest text-muted">Giáo xứ</label>
+          <label htmlFor="audit-filter-church" className="text-[11px] font-bold uppercase tracking-widest text-muted">Giáo xứ</label>
           <select
+            id="audit-filter-church"
             value={filters.church_id ?? ''}
             onChange={(e) => onChange({ church_id: e.target.value || undefined, page: 1 })}
             className="h-10 px-3 pr-7 text-sm border border-outline rounded-sm bg-white focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none appearance-none min-w-[180px]"
@@ -130,8 +132,9 @@ function FilterBar({ filters, churches, onChange, onReset }: FilterBarProps) {
         </div>
 
         <div className="space-y-1">
-          <label className="text-[10px] font-bold uppercase tracking-widest text-muted">Từ ngày</label>
+          <label htmlFor="audit-filter-from" className="text-[11px] font-bold uppercase tracking-widest text-muted">Từ ngày</label>
           <input
+            id="audit-filter-from"
             type="date"
             value={filters.date_from ?? ''}
             onChange={(e) => onChange({ date_from: e.target.value || undefined, page: 1 })}
@@ -140,8 +143,9 @@ function FilterBar({ filters, churches, onChange, onReset }: FilterBarProps) {
         </div>
 
         <div className="space-y-1">
-          <label className="text-[10px] font-bold uppercase tracking-widest text-muted">Đến ngày</label>
+          <label htmlFor="audit-filter-to" className="text-[11px] font-bold uppercase tracking-widest text-muted">Đến ngày</label>
           <input
+            id="audit-filter-to"
             type="date"
             value={filters.date_to ?? ''}
             onChange={(e) => onChange({ date_to: e.target.value || undefined, page: 1 })}
@@ -207,7 +211,7 @@ export default function AuditLogsClientPage() {
         {/* Table header */}
         <div className="hidden md:grid grid-cols-[90px_100px_1fr_140px_170px] gap-4 px-6 py-3 bg-vellum/60 border-b border-outline">
           {['Hành động', 'Đối tượng', 'Mô tả', 'Người dùng', 'Giáo xứ / Thời gian'].map((h) => (
-            <p key={h} className="text-[10px] font-bold uppercase tracking-widest text-muted">{h}</p>
+            <p key={h} className="text-[11px] font-bold uppercase tracking-widest text-muted">{h}</p>
           ))}
         </div>
 
@@ -274,6 +278,7 @@ export default function AuditLogsClientPage() {
               <button
                 onClick={() => handleFilterChange({ page: (filters.page ?? 1) - 1 })}
                 disabled={(filters.page ?? 1) <= 1}
+                aria-label="Trang trước"
                 className="p-2 min-h-[40px] min-w-[40px] rounded-sm border border-outline bg-white hover:bg-hover-bg transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <ChevronLeft className="h-4 w-4" />
@@ -284,6 +289,7 @@ export default function AuditLogsClientPage() {
               <button
                 onClick={() => handleFilterChange({ page: (filters.page ?? 1) + 1 })}
                 disabled={(filters.page ?? 1) >= totalPages}
+                aria-label="Trang sau"
                 className="p-2 min-h-[40px] min-w-[40px] rounded-sm border border-outline bg-white hover:bg-hover-bg transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <ChevronRight className="h-4 w-4" />

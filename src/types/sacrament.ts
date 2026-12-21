@@ -63,3 +63,13 @@ export interface MarriageListResponse {
     total_pages: number;
   };
 }
+
+/** Vietnamese names of the sacrament types, as the UI shows them. */
+export const SACRAMENT_TYPE_LABELS: Record<SacramentType, string> = {
+  BAPTISM: 'Rửa tội',
+  EUCHARIST: 'Rước lễ lần đầu',
+  CONFIRMATION: 'Thêm sức',
+  ANOINTING_OF_SICK: 'Xức dầu Bệnh nhân',
+  HOLY_ORDERS: 'Truyền chức Thánh',
+  MARRIAGE: 'Hôn phối',
+};

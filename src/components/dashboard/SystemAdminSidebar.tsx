@@ -10,6 +10,7 @@ import {
   ScrollText,
   Bell,
   HardDrive,
+  CalendarClock,
   X,
   LogOut,
 } from 'lucide-react';
@@ -24,6 +25,7 @@ const ADMIN_NAV_ITEMS = [
   { href: ADMIN_PATHS.auditLogs,        label: 'Nhật ký hệ thống',   icon: ScrollText },
   { href: ADMIN_PATHS.notifications,     label: 'Thông báo',           icon: Bell },
   { href: ADMIN_PATHS.storage,           label: 'Dung lượng & dữ liệu', icon: HardDrive },
+  { href: ADMIN_PATHS.infrastructure,    label: 'Hạ tầng & gia hạn',  icon: CalendarClock },
 ];
 
 interface SystemAdminSidebarProps {
@@ -49,8 +51,8 @@ export default function SystemAdminSidebar({ isOpen, onClose }: SystemAdminSideb
           <Image src="/brand/icon-512.png" alt="Logo" width={48} height={48} className="h-full w-full object-contain p-1" />
         </div>
         <div className="flex flex-col">
-          <h1 className="font-serif text-lg font-bold text-primary leading-none mb-1">Sổ Giáo Dân</h1>
-          <p className="text-[9px] uppercase tracking-widest text-muted font-bold">QUẢN TRỊ HỆ THỐNG</p>
+          <p className="font-serif text-lg font-bold text-primary leading-none mb-1">Sổ Giáo Dân</p>
+          <p className="text-[11px] uppercase tracking-widest text-muted font-bold">QUẢN TRỊ HỆ THỐNG</p>
         </div>
       </div>
 
@@ -102,7 +104,7 @@ export default function SystemAdminSidebar({ isOpen, onClose }: SystemAdminSideb
             <span className="truncate text-sm font-bold text-foreground leading-none mb-1">
               {admin?.name || 'Super Admin'}
             </span>
-            <span className="truncate text-[10px] uppercase tracking-tighter text-primary font-bold">
+            <span className="truncate text-[11px] uppercase tracking-tighter text-primary font-bold">
               Quản trị toàn cầu
             </span>
           </div>
@@ -128,6 +130,7 @@ export default function SystemAdminSidebar({ isOpen, onClose }: SystemAdminSideb
         <div className="absolute top-4 right-4 lg:hidden">
           <button 
             type="button" 
+            aria-label="Đóng menu"
             className="p-2 min-h-[48px] min-w-[48px] inline-flex items-center justify-center text-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
             onClick={onClose}
           >

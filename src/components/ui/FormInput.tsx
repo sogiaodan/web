@@ -1,6 +1,6 @@
 "use client";
 
-import { forwardRef, useState } from "react";
+import { forwardRef, useId, useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -18,11 +18,16 @@ export const FormInput = forwardRef<HTMLInputElement, FormInputProps>(
     const isPassword = type === "password";
     const inputType = isPassword ? (showPassword ? "text" : "password") : type;
     const isError = Boolean(error);
+    // register() passes a name but no id: generate one so the label is bound.
+    const autoId = useId();
+    const inputId = props.id ?? autoId;
+    const noteId = `${inputId}-note`;
+    const hasNote = isError || Boolean(helperText);
 
     return (
       <div className={cn("flex flex-col space-y-1.5", className)}>
         <label
-          htmlFor={props.id || props.name}
+          htmlFor={inputId}
           className="font-sans text-[14px] font-medium uppercase tracking-[0.05em] text-foreground"
         >
           {label}
@@ -35,10 +40,11 @@ export const FormInput = forwardRef<HTMLInputElement, FormInputProps>(
           )}
           <input
             {...props}
+            id={inputId}
             ref={ref}
             type={inputType}
             className={cn(
-              "flex w-full items-center font-sans h-12 rounded-[2px] border bg-vellum px-3 text-[16px] text-foreground outline-none transition-all duration-200 ease-in-out placeholder:text-outline-variant hover:bg-surface-container-low focus-visible:ring-2 focus-visible:border-transparent",
+              "flex w-full items-center font-sans h-12 rounded-[2px] border bg-vellum px-3 text-[16px] text-foreground outline-none transition-all duration-200 ease-in-out placeholder:text-on-surface-variant hover:bg-surface-container-low focus-visible:ring-2 focus-visible:border-transparent",
               PrefixIcon && "pl-10",
               isPassword && "pr-10",
               isError
@@ -46,13 +52,15 @@ export const FormInput = forwardRef<HTMLInputElement, FormInputProps>(
                 : "border-outline-variant focus-visible:ring-outline-variant"
             )}
             aria-invalid={isError ? "true" : "false"}
+            aria-describedby={hasNote ? noteId : props["aria-describedby"]}
           />
           {isPassword && (
             <button
               type="button"
-              className="absolute right-0 top-0 flex h-full items-center justify-center px-3 text-outline-variant transition-colors hover:text-primary focus:outline-none"
+              className="absolute right-0 top-0 flex h-full min-w-11 items-center justify-center px-3 text-on-surface-variant transition-colors hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               onClick={() => setShowPassword((prev) => !prev)}
-              aria-label={showPassword ? "Hide password" : "Show password"}
+              aria-label="Hiện mật khẩu"
+              aria-pressed={showPassword}
             >
               {showPassword ? (
                 <EyeOff className="h-5 w-5" aria-hidden="true" />
@@ -63,11 +71,11 @@ export const FormInput = forwardRef<HTMLInputElement, FormInputProps>(
           )}
         </div>
         {isError ? (
-          <p className="mt-1 font-sans text-[12px] font-medium text-primary">
+          <p id={noteId} className="mt-1 font-sans text-[12px] font-medium text-primary">
             {error}
           </p>
         ) : helperText ? (
-          <p className="mt-1 font-sans text-[11px] text-on-surface-variant italic">
+          <p id={noteId} className="mt-1 font-sans text-[11px] text-on-surface-variant italic">
             {helperText}
           </p>
         ) : null}

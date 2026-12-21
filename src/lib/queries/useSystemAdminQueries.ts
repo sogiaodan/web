@@ -27,6 +27,8 @@ import {
   AuditLogQuery,
   AuditLogListResponse,
   StorageOverview,
+  InfraOverview,
+  InfraExpiryKey,
 } from '@/types/system-admin';
 
 // ─── Query Keys ───────────────────────────────────────────────────────────────
@@ -41,6 +43,7 @@ export const systemAdminKeys = {
   notifications: () => [...systemAdminKeys.all, 'notifications'] as const,
   auditLogs: (params?: AuditLogQuery) => [...systemAdminKeys.all, 'audit-logs', params ?? {}] as const,
   storage: () => [...systemAdminKeys.all, 'storage'] as const,
+  infrastructure: () => [...systemAdminKeys.all, 'infrastructure'] as const,
 };
 
 // ─── Dashboard Stats ──────────────────────────────────────────────────────────
@@ -258,4 +261,27 @@ export function useStorageOverviewQuery() {
     onError: () => toast.error('Không thể làm mới số liệu dung lượng'),
   });
   return { ...query, refresh: refresh.mutate, isRefreshing: refresh.isPending };
+}
+
+// ─── Infrastructure ───────────────────────────────────────────────────────────
+
+/** Expiry dates (GHCR token, domain) and external services. */
+export function useInfrastructureQuery() {
+  return useQuery<InfraOverview, Error>({
+    queryKey: systemAdminKeys.infrastructure(),
+    queryFn: () => systemAdminApi.getInfrastructure(),
+    staleTime: 5 * 60_000,
+  });
+}
+
+export function useUpdateInfraExpiryMutation() {
+  const queryClient = useQueryClient();
+  return useMutation<InfraOverview, Error, { key: InfraExpiryKey; expiresAt: string }>({
+    mutationFn: ({ key, expiresAt }) => systemAdminApi.updateInfraExpiry(key, expiresAt),
+    onSuccess: (data) => {
+      queryClient.setQueryData(systemAdminKeys.infrastructure(), data);
+      toast.success('Đã cập nhật ngày hết hạn');
+    },
+    onError: (err) => toast.error(err.message || 'Không thể cập nhật ngày hết hạn'),
+  });
 }

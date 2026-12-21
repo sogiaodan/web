@@ -97,6 +97,8 @@ function StatusChanger({ request }: { request: ContactRequest }) {
         id={`btn-status-${request.id}`}
         onClick={() => setOpen((p) => !p)}
         disabled={mutation.isPending}
+        aria-haspopup="menu"
+        aria-expanded={open}
         className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[40px] rounded-sm border border-outline bg-white text-xs font-bold text-muted hover:bg-hover-bg transition-colors disabled:opacity-50"
       >
         {mutation.isPending ? 'Đang lưu...' : 'Đổi trạng thái'}
@@ -143,13 +145,22 @@ function RequestCard({ request }: { request: ContactRequest }) {
     >
       {/* Header */}
       <div
-        className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-5 cursor-pointer select-none hover:bg-vellum/30 transition-colors rounded-t-sm"
+        className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-5 cursor-pointer select-none hover:bg-vellum/30 transition-colors rounded-t-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
         onClick={() => setExpanded((p) => !p)}
+        role="button"
+        tabIndex={0}
+        aria-expanded={expanded}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            setExpanded((p) => !p);
+          }
+        }}
       >
         <div className="flex items-start gap-3">
           <div className={clsx(
             'h-10 w-10 rounded-full flex items-center justify-center text-sm font-bold shrink-0 mt-0.5',
-            request.status === 'NEW' ? 'bg-blue-100 text-blue-700' : 'bg-stone-100 text-stone-500',
+            request.status === 'NEW' ? 'bg-blue-100 text-blue-700' : 'bg-surface-container text-on-surface-variant',
           )}>
             {request.full_name.charAt(0).toUpperCase()}
           </div>
@@ -179,7 +190,7 @@ function RequestCard({ request }: { request: ContactRequest }) {
           </div>
 
           <div className="bg-vellum/50 rounded-sm p-4 text-sm text-foreground leading-relaxed border border-outline/40">
-            <p className="text-[10px] uppercase tracking-widest font-bold text-muted mb-2 flex items-center gap-1">
+            <p className="text-[11px] uppercase tracking-widest font-bold text-muted mb-2 flex items-center gap-1">
               <MessageSquare className="h-3 w-3" /> Nội dung yêu cầu
             </p>
             <p>{request.message}</p>
@@ -229,6 +240,7 @@ function FilterTabs({
         <button
           key={t.id}
           onClick={() => onChange(t.id)}
+          aria-pressed={active === t.id}
           className={clsx(
             'inline-flex items-center gap-2 px-4 py-2 min-h-[40px] rounded-sm text-sm font-bold transition-all duration-150',
             active === t.id
@@ -239,7 +251,7 @@ function FilterTabs({
           {t.label}
           {counts[t.id] > 0 && (
             <span className={clsx(
-              'h-5 min-w-[20px] px-1 rounded-full text-[10px] font-bold flex items-center justify-center',
+              'h-5 min-w-[20px] px-1 rounded-full text-[11px] font-bold flex items-center justify-center',
               active === t.id ? 'bg-white/20 text-white' : 'bg-primary/10 text-primary',
             )}>
               {counts[t.id]}

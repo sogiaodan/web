@@ -42,11 +42,11 @@ export function NewSacramentClient() {
   return (
     <>
       {/* Breadcrumb */}
-      <nav className="flex items-center text-sm font-medium text-muted mb-6">
+      <nav aria-label="Đường dẫn" className="flex items-center text-sm font-medium text-muted mb-6">
         <Link href="/dashboard/sacraments" className="hover:text-primary transition-colors">
           Sổ Bí tích
         </Link>
-        <ChevronRight className="h-4 w-4 mx-2" />
+        <ChevronRight className="h-4 w-4 mx-2" aria-hidden="true" />
         <span className="text-primary font-bold">{info.title}</span>
       </nav>
 
@@ -58,6 +58,14 @@ export function NewSacramentClient() {
         <p className="text-on-surface-variant font-body text-sm">
           {info.desc}
         </p>
+        {activeTab !== 'MARRIAGE' && (
+          <p className="mt-2 text-sm font-body text-on-surface-variant">
+            Ghi cho cả một khóa?{' '}
+            <Link href="/dashboard/sacraments/batch" className="inline-flex min-h-11 items-center font-semibold text-primary underline">
+              Nhập theo đợt
+            </Link>
+          </p>
+        )}
       </div>
 
       <div className="mt-6">

@@ -3,7 +3,7 @@
 export type ParishionerStatus = 'RESIDING' | 'ABSENT' | 'MOVED' | 'DECEASED';
 export type ParishionerGender = 'MALE' | 'FEMALE';
 export type SacramentType = 'BAPTISM' | 'EUCHARIST' | 'CONFIRMATION' | 'ANOINTING_OF_SICK' | 'HOLY_ORDERS';
-export type MaritalStatus = 'SINGLE' | 'MARRIED' | 'RELIGIOUS' | 'PRIEST';
+export type MaritalStatus = 'SINGLE' | 'MARRIED' | 'WIDOWED' | 'SEPARATED' | 'RELIGIOUS' | 'PRIEST';
 
 
 // ─── Core Entities ────────────────────────────────────────────────────────────
@@ -19,6 +19,9 @@ export interface ParishionerListItem {
   household_code: string;
   status: ParishionerStatus;
   is_non_catholic: boolean;
+  marital_status?: MaritalStatus;
+  /** Widowed: status WIDOWED, or MARRIED with a late spouse in the records. */
+  widowed?: boolean;
 }
 
 export interface ParishionerSummaryRef {
@@ -80,6 +83,8 @@ export interface ParishionerDetail {
   phone_number: string | null;
   status: ParishionerStatus;
   marital_status: MaritalStatus;
+  /** Widowed: status WIDOWED, or MARRIED with a late spouse in the records. */
+  widowed?: boolean;
   household: { id: string; household_code: string } | null;
   relationship_to_head?: string | null;
   zone: { id: string; name: string } | null;
@@ -145,5 +150,11 @@ export interface ParishionerLookup {
   birth_date: string;
   household_id?: string | null;
   relationship_to_head?: string | null;
+  marital_status?: string | null;
+  gender?: ParishionerGender | null;
+  status?: ParishionerStatus | null;
+  household?: { id: string; household_code: string } | null;
+  /** Set by a marriage search (for_marriage / spouse_for): why this person cannot be picked. */
+  unavailable_reason?: string | null;
 }
 

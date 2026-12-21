@@ -14,6 +14,8 @@ export interface ParishionerSummary {
   marital_status?: string;
   phone_number?: string;
   origin_household_id?: string;
+  father_id?: string | null;
+  mother_id?: string | null;
 }
 
 export interface SplitMemberSummary {

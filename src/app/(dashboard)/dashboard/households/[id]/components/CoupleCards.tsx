@@ -16,6 +16,8 @@ function formatDate(dateStr?: string) {
 const MARITAL_STATUS_MAP: Record<string, { label: string, color: string }> = {
   MARRIED: { label: 'Đã kết hôn', color: 'bg-emerald-50 text-emerald-700 border-emerald-100' },
   SINGLE: { label: 'Độc thân', color: 'bg-amber-50 text-amber-700 border-amber-200' },
+  WIDOWED: { label: 'Góa', color: 'bg-slate-50 text-slate-700 border-slate-200' },
+  SEPARATED: { label: 'Ly thân / ly dị', color: 'bg-rose-50 text-rose-700 border-rose-100' },
   RELIGIOUS: { label: 'Tu sĩ', color: 'bg-violet-50 text-violet-700 border-violet-100' },
   PRIEST: { label: 'Linh mục', color: 'bg-sky-50 text-sky-700 border-sky-100' },
 };
@@ -26,7 +28,7 @@ function MaritalStatusBadge({ status }: { status?: string }) {
   
   return (
     <span className={cn(
-      "text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-sm border inline-flex items-center gap-1",
+      "text-[11px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-sm border inline-flex items-center gap-1",
       config.color
     )}>
       <span className="w-1 h-1 rounded-full bg-current opacity-40" />
@@ -72,7 +74,7 @@ export function CoupleCards({ household }: { household: Household }) {
           
           <div className="flex-1 min-w-0">
             <div className="flex flex-wrap items-center gap-2 mb-1">
-              <span className="text-[10px] font-bold text-primary uppercase tracking-widest bg-primary/10 px-2 py-0.5 rounded-sm inline-block">
+              <span className="text-[11px] font-bold text-primary uppercase tracking-widest bg-primary/10 px-2 py-0.5 rounded-sm inline-block">
                 {headRoleLabel}
               </span>
               <MaritalStatusBadge status={head?.marital_status} />
@@ -102,8 +104,8 @@ export function CoupleCards({ household }: { household: Household }) {
             </div>
           </div>
         </Link>
-        <Link href={`/dashboard/parishioners/${head?.id}?returnTo=household`} className="absolute top-4 right-4 text-muted/60">
-          <span className="material-symbols-outlined text-sm">chevron_right</span>
+        <Link href={`/dashboard/parishioners/${head?.id}?returnTo=household`} aria-label="Xem hồ sơ chủ hộ" className="absolute top-2 right-2 h-11 w-11 flex items-center justify-center text-on-surface-variant">
+          <span className="material-symbols-outlined text-sm" aria-hidden="true">chevron_right</span>
         </Link>
       </div>
 
@@ -132,7 +134,7 @@ export function CoupleCards({ household }: { household: Household }) {
             
             <div className="flex-1 min-w-0">
               <div className="flex flex-wrap items-center gap-2 mb-1">
-                <span className="text-[10px] font-bold text-secondary uppercase tracking-widest bg-secondary-container px-2 py-0.5 rounded-sm inline-block">
+                <span className="text-[11px] font-bold text-secondary uppercase tracking-widest bg-secondary-container px-2 py-0.5 rounded-sm inline-block">
                   {spouseRoleLabel}
                 </span>
                 <MaritalStatusBadge status={spouse.marital_status} />
@@ -168,8 +170,8 @@ export function CoupleCards({ household }: { household: Household }) {
               </div>
             </div>
           </Link>
-          <Link href={`/dashboard/parishioners/${spouse?.id}?returnTo=household`} className="absolute top-4 right-4 text-muted/60">
-            <span className="material-symbols-outlined text-sm">chevron_right</span>
+          <Link href={`/dashboard/parishioners/${spouse?.id}?returnTo=household`} aria-label="Xem hồ sơ vợ/chồng" className="absolute top-2 right-2 h-11 w-11 flex items-center justify-center text-on-surface-variant">
+            <span className="material-symbols-outlined text-sm" aria-hidden="true">chevron_right</span>
           </Link>
         </div>
       ) : (
@@ -184,7 +186,7 @@ export function CoupleCards({ household }: { household: Household }) {
             <span className="material-symbols-outlined text-muted group-hover:text-primary transition-colors text-2xl">person_add</span>
           </div>
           <p className="text-muted group-hover:text-primary font-bold text-sm tracking-wide transition-colors">THÊM THÔNG TIN {spouseRoleLabel.toUpperCase()}</p>
-          <p className="text-[10px] text-muted/60 mt-1 uppercase tracking-tighter">Bấm để nhập mới thành viên</p>
+          <p className="text-[11px] text-muted/60 mt-1 uppercase tracking-tighter">Bấm để nhập mới thành viên</p>
         </Link>
       )}
     </section>

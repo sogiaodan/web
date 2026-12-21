@@ -1,0 +1,270 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-20T21:42:54+00:00",
+  "title": "Design System: Sổ Giáo Dân",
+  "extensions": {
+    "colorMeta": {
+      "vellum": {
+        "role": "neutral",
+        "displayName": "Vellum",
+        "canonical": "#FDFBF7",
+        "tonalRamp": [
+          "#2B2722",
+          "#4A443C",
+          "#6B6358",
+          "#8E8577",
+          "#B3AA9B",
+          "#D4CDC0",
+          "#EDE8DF",
+          "#FDFBF7"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Surface",
+        "canonical": "#FFFFFF"
+      },
+      "surface-container-low": {
+        "role": "neutral",
+        "displayName": "Surface Container Low",
+        "canonical": "#FAF8F5"
+      },
+      "surface-container": {
+        "role": "neutral",
+        "displayName": "Surface Container",
+        "canonical": "#F5F5F4"
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#1C1917",
+        "tonalRamp": [
+          "#1C1917",
+          "#292524",
+          "#44403C",
+          "#57534E",
+          "#736C67",
+          "#A8A29E",
+          "#D6D3D1",
+          "#F5F5F4"
+        ]
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Ink Muted",
+        "canonical": "#736C67"
+      },
+      "outline": {
+        "role": "neutral",
+        "displayName": "Outline",
+        "canonical": "#E7E5E4"
+      },
+      "outline-variant": {
+        "role": "neutral",
+        "displayName": "Outline Variant",
+        "canonical": "#D6D3D1"
+      },
+      "oxblood": {
+        "role": "primary",
+        "displayName": "Oxblood",
+        "canonical": "#8B2635",
+        "tonalRamp": [
+          "#2E0C12",
+          "#4D1520",
+          "#6C1D2B",
+          "#8B2635",
+          "#B04A59",
+          "#CE7C88",
+          "#E8B6BD",
+          "#FAF6F6"
+        ]
+      },
+      "oxblood-wash": {
+        "role": "primary",
+        "displayName": "Oxblood Wash",
+        "canonical": "#FAF6F6"
+      },
+      "success": {
+        "role": "semantic",
+        "displayName": "Success",
+        "canonical": "#166534"
+      },
+      "success-bg": {
+        "role": "semantic",
+        "displayName": "Success Background",
+        "canonical": "#F0FDF4"
+      },
+      "amber": {
+        "role": "semantic",
+        "displayName": "Amber",
+        "canonical": "#B45309"
+      },
+      "amber-bg": {
+        "role": "semantic",
+        "displayName": "Amber Background",
+        "canonical": "#FFFBEB"
+      },
+      "error": {
+        "role": "semantic",
+        "displayName": "Error",
+        "canonical": "#B91C1C"
+      },
+      "error-bg": {
+        "role": "semantic",
+        "displayName": "Error Background",
+        "canonical": "#FEF2F2"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Page titles (Lora, 30px desktop / 24px mobile)."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Large section or record headers."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Card and form section headers."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Running text, table cells, inputs."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Field labels, table headers, metadata; uppercase, tracked."
+      }
+    },
+    "shadows": [
+      {
+        "name": "shadow-sm",
+        "value": "0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)",
+        "purpose": "Cards and primary buttons."
+      },
+      {
+        "name": "shadow-2xl",
+        "value": "0 25px 50px -12px rgb(0 0 0 / 0.25)",
+        "purpose": "Modal dialogs and drawers only."
+      }
+    ],
+    "motion": [
+      {
+        "name": "transition-colors",
+        "value": "150ms cubic-bezier(0.4, 0, 0.2, 1)",
+        "purpose": "Hover and focus colour changes; no bounce or elastic easing."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Main action of a screen or form.",
+      "html": "<button class=\"ds-btn-primary\">Lưu hồ sơ</button>",
+      "css": ".ds-btn-primary{display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 24px;background:#8B2635;color:#fff;border:0;border-radius:2px;font:700 14px 'Work Sans',system-ui,sans-serif;box-shadow:0 1px 3px 0 rgb(0 0 0/.1),0 1px 2px -1px rgb(0 0 0/.1);cursor:pointer;transition:background-color .15s}.ds-btn-primary:hover{background:rgb(139 38 53/.9)}.ds-btn-primary:focus-visible{outline:2px solid #8B2635;outline-offset:2px}.ds-btn-primary:active{background:#6C1D2B}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Cancel, back and other secondary actions.",
+      "html": "<button class=\"ds-btn-secondary\">Hủy</button>",
+      "css": ".ds-btn-secondary{display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 16px;background:#fff;color:#736C67;border:1px solid #E7E5E4;border-radius:2px;font:500 14px 'Work Sans',system-ui,sans-serif;cursor:pointer;transition:background-color .15s}.ds-btn-secondary:hover{background:#F5F5F4}.ds-btn-secondary:focus-visible{outline:2px solid #8B2635;outline-offset:2px}.ds-btn-secondary:active{background:#E7E5E4}"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Labelled form field with the uppercase tracked label above it.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-field-label\">Họ và tên <b>*</b></span><input class=\"ds-input\" placeholder=\"Nguyễn Văn A\"></label>",
+      "css": ".ds-field{display:block;font-family:'Work Sans',system-ui,sans-serif}.ds-field-label{display:block;margin-bottom:8px;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#736C67}.ds-field-label b{color:#8B2635}.ds-input{width:100%;box-sizing:border-box;padding:12px 16px;background:#fff;border:1px solid #E7E5E4;border-radius:4px;font-size:14px;color:#1C1917;outline:none}.ds-input::placeholder{color:#736C67;opacity:1}.ds-input:hover{border-color:#D6D3D1}.ds-input:focus-visible{box-shadow:0 0 0 1px #8B2635}"
+    },
+    {
+      "name": "Record Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "White card on the vellum page, with the oxblood corner accent.",
+      "html": "<div class=\"ds-card\"><h3>Hộ giáo</h3><p>Thông tin sổ gia đình</p></div>",
+      "css": ".ds-card{position:relative;padding:24px;background:#fff;border:1px solid #E7E5E4;border-radius:4px;box-shadow:0 1px 3px 0 rgb(0 0 0/.1);font-family:'Work Sans',system-ui,sans-serif;color:#1C1917}.ds-card::after{content:'';position:absolute;top:0;right:0;width:24px;height:24px;background:rgba(139,38,53,.1);clip-path:polygon(100% 0,0 0,100% 100%)}.ds-card h3{margin:0 0 4px;font:700 16px Lora,Georgia,serif}.ds-card p{margin:0;font-size:14px;color:#736C67}.ds-card:hover{border-color:#D6D3D1}"
+    },
+    {
+      "name": "Sidebar Item",
+      "kind": "nav",
+      "refersTo": "nav-item-active",
+      "description": "Sidebar navigation item; the active one has the oxblood wash and right rule.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-nav-item ds-active\" href=\"#\">Giáo dân</a><a class=\"ds-nav-item\" href=\"#\">Hộ giáo</a></nav>",
+      "css": ".ds-nav{display:flex;flex-direction:column;width:240px;background:#fff;font-family:'Work Sans',system-ui,sans-serif}.ds-nav-item{display:block;padding:12px 16px;font-size:14px;font-weight:500;color:#736C67;text-decoration:none}.ds-nav-item:hover{background:#F5F5F4;color:#1C1917}.ds-nav-item:focus-visible{outline:2px solid #8B2635;outline-offset:-2px}.ds-nav-item:active{background:#E7E5E4}.ds-active{background:#FAF6F6;color:#8B2635;font-weight:600;border-right:4px solid #8B2635}"
+    },
+    {
+      "name": "Status Badge",
+      "kind": "chip",
+      "description": "Household / parishioner status.",
+      "html": "<span class=\"ds-badge ds-ok\">Đang cư trú</span> <span class=\"ds-badge ds-warn\">Vắng mặt</span>",
+      "css": ".ds-badge{display:inline-block;padding:2px 8px;border-radius:4px;font:700 11px 'Work Sans',system-ui,sans-serif;text-transform:uppercase;letter-spacing:-.02em}.ds-ok{background:#F0FDF4;color:#166534;border:1px solid rgb(22 101 52/.2)}.ds-warn{background:#FFFBEB;color:#B45309;border:1px solid rgb(180 83 9/.2)}.ds-badge:hover{filter:brightness(.98)}.ds-badge:focus-visible{outline:2px solid #8B2635}.ds-badge:active{filter:none}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Parish Register",
+    "overview": "The interface is the parish's register book brought onto a screen: warm vellum paper, ink-dark serif headings, a single oxblood accent like the red rubric of a liturgical book, and ruled lines instead of heavy boxes. It should feel orderly, dignified and permanent, the way a well-kept sổ bộ does, while staying a practical tool that a parish office uses all day on a desktop and on a phone.\n\nRestraint carries the identity. One accent colour, quiet surfaces, small corners and light shadows let the records themselves be the content. Nothing glows, bounces or competes for attention; status and errors use colour only where they mean something.",
+    "keyCharacteristics": [
+      "Warm vellum page (#FDFBF7) with white record cards on top.",
+      "Lora serif for headings, Work Sans for everything you read and type.",
+      "One accent: oxblood (#8B2635) for primary actions, active navigation and required marks.",
+      "Ruled, ledger-like structure: thin warm-grey borders, uppercase tracked labels.",
+      "Small corners (2 to 4px); pills only for avatars, chips and badges."
+    ],
+    "rules": [
+      {
+        "name": "The Vellum Rule",
+        "body": "The cream page is the brand, not a default: keep the vellum background and white cards; a detector's \"cream palette\" warning does not apply here.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Rubric Rule",
+        "body": "Oxblood is the only accent. Do not add a second brand colour, gradients or tinted backgrounds beyond the 5 to 10% washes.",
+        "section": "colors"
+      },
+      {
+        "name": "The 11px Floor Rule",
+        "body": "No UI text below 11px. Only the fixed-size print layouts (catechism certificates) may go smaller.",
+        "section": "typography"
+      },
+      {
+        "name": "The Ruled Page Rule",
+        "body": "Separate with lines and tone, not with heavy shadows or thick borders.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** use the token classes from `src/app/globals.css` (`text-on-surface-variant`, `border-outline`, `bg-surface-container`), not raw hex values.",
+      "**Do** keep every label and message in Vietnamese with the exact terms from the domain glossary.",
+      "**Do** keep text at 11px or larger and contrast at 4.5:1 or better.",
+      "**Do** give every table a mobile card layout and keep touch targets around 44px.",
+      "**Do** use Lora only for headings and Work Sans for everything else."
+    ],
+    "donts": [
+      "**Don't** add dark mode, gradients, glows or a second accent colour.",
+      "**Don't** use corners larger than 4px on cards, buttons or inputs.",
+      "**Don't** use English labels or abbreviations in the UI.",
+      "**Don't** use heavy shadows outside dialogs and drawers.",
+      "**Don't** put real parishioner data in mocks, screenshots or examples."
+    ]
+  }
+}

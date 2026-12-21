@@ -18,7 +18,7 @@ export default function SacramentsError({
   return (
     <div className="flex-1 flex items-center justify-center p-4 md:p-8 bg-background-light">
       <div className="max-w-md w-full bg-surface border border-outline rounded p-8 text-center mt-4">
-        <span className="material-symbols-outlined text-5xl text-red-500 mb-3 block">
+        <span className="material-symbols-outlined text-5xl text-error mb-3 block">
           error
         </span>
         <h2 className="font-display font-bold text-lg text-on-surface mb-2">

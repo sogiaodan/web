@@ -181,7 +181,7 @@ export function CertificateTable({
                         Người ngoài xứ
                       </div>
                     ) : item.parishioner?.parish_name ? (
-                      <div className="text-[11px] text-[#A8A29E] font-body mt-0.5 truncate">
+                      <div className="text-[11px] text-on-surface-variant font-body mt-0.5 truncate">
                         {item.parishioner.parish_name}
                       </div>
                     ) : null}
@@ -247,7 +247,7 @@ export function CertificateTable({
                   {item.is_outsider ? (
                     <p className="text-xs text-[#166534] font-body mt-0.5 font-medium">Người ngoài xứ</p>
                   ) : item.parishioner?.parish_name ? (
-                    <p className="text-xs text-[#A8A29E] font-body mt-0.5">{item.parishioner.parish_name}</p>
+                    <p className="text-xs text-on-surface-variant font-body mt-0.5">{item.parishioner.parish_name}</p>
                   ) : null}
                 </div>
                 <ActionButton id={item.id} />
@@ -264,12 +264,12 @@ export function CertificateTable({
 
               <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs font-body border-t border-outline/50 pt-2 mt-2">
                 <div>
-                  <span className="text-on-surface-variant uppercase text-[10px] font-bold tracking-wider block mb-0.5">Nơi cấp</span>
+                  <span className="text-on-surface-variant uppercase text-[11px] font-bold tracking-wider block mb-0.5">Nơi cấp</span>
                   <span className="text-on-surface">{item.issued_by || '—'}</span>
                 </div>
                 {item.certificate_no && (
                   <div>
-                    <span className="text-on-surface-variant uppercase text-[10px] font-bold tracking-wider block mb-0.5">Số hiệu</span>
+                    <span className="text-on-surface-variant uppercase text-[11px] font-bold tracking-wider block mb-0.5">Số hiệu</span>
                     <span className="font-semibold text-primary">{item.certificate_no}</span>
                   </div>
                 )}

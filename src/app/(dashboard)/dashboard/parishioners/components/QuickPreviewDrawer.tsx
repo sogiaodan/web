@@ -8,7 +8,7 @@ import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 const STATUS_META: Record<ParishionerStatus, { label: string; dot: string; badgeBg: string; badgeText: string }> = {
-  RESIDING: { label: 'Đang sinh hoạt', dot: 'bg-[#16a34a]', badgeBg: 'bg-[#F0FDF4]', badgeText: 'text-[#166534]' },
+  RESIDING: { label: 'Đang cư trú', dot: 'bg-[#16a34a]', badgeBg: 'bg-[#F0FDF4]', badgeText: 'text-[#166534]' },
   ABSENT: { label: 'Vắng mặt', dot: 'bg-[#d97706]', badgeBg: 'bg-[#FFF7ED]', badgeText: 'text-[#B45309]' },
   MOVED: { label: 'Chuyển xứ', dot: 'bg-[#dc2626]', badgeBg: 'bg-[#FEF2F2]', badgeText: 'text-[#B91C1C]' },
   DECEASED: { label: 'Đã qua đời', dot: 'bg-[#78716C]', badgeBg: 'bg-[#F5F5F4]', badgeText: 'text-[#57534E]' },
@@ -135,7 +135,7 @@ export function QuickPreviewDrawer({ parishionerId, onClose, canEdit }: Props) {
           <h2 className="font-display font-bold text-lg text-[#1C1917]">Chi tiết Hồ sơ</h2>
           <button
             onClick={onClose}
-            className="w-9 h-9 flex items-center justify-center rounded hover:bg-[#F5F5F4] text-[#78716C] hover:text-[#1C1917] transition-colors"
+            className="w-9 h-9 flex items-center justify-center rounded hover:bg-[#F5F5F4] text-on-surface-variant hover:text-[#1C1917] transition-colors"
             aria-label="Đóng"
           >
             <span className="material-symbols-outlined">close</span>
@@ -148,17 +148,17 @@ export function QuickPreviewDrawer({ parishionerId, onClose, canEdit }: Props) {
           {loading && (
             <div className="flex flex-col items-center justify-center h-48 gap-3">
               <LoadingSpinner className="h-10 w-10 text-primary" />
-              <p className="text-sm text-[#78716C] font-body">Đang tải hồ sơ...</p>
+              <p className="text-sm text-on-surface-variant font-body">Đang tải hồ sơ...</p>
             </div>
           )}
 
           {/* Error */}
           {!loading && error && (
             <div className="flex flex-col items-center justify-center h-48 gap-3 px-6 text-center">
-              <span className="material-symbols-outlined text-[#78716C]/30 text-4xl">
+              <span className="material-symbols-outlined text-on-surface-variant/30 text-4xl">
                 person_off
               </span>
-              <p className="text-sm text-[#78716C] font-body">Không thể tải thông tin giáo dân.</p>
+              <p className="text-sm text-on-surface-variant font-body">Không thể tải thông tin giáo dân.</p>
               <button
                 onClick={() => {
                   if (parishionerId) {
@@ -181,7 +181,7 @@ export function QuickPreviewDrawer({ parishionerId, onClose, canEdit }: Props) {
                 <div className="flex items-start gap-4">
                   {/* Avatar */}
                   <div className="w-14 h-14 rounded-lg bg-[#F5F5F4] border border-[#E7E5E4] flex items-center justify-center shrink-0">
-                    <span className="font-display font-bold text-2xl text-[#78716C]">
+                    <span className="font-display font-bold text-2xl text-on-surface-variant">
                       {preview.full_name?.charAt(0) ?? '?'}
                     </span>
                   </div>
@@ -211,12 +211,12 @@ export function QuickPreviewDrawer({ parishionerId, onClose, canEdit }: Props) {
 
               {/* Basic Info */}
               <div className="px-6 py-5 border-b border-[#E7E5E4]">
-                <h3 className="text-[10px] font-bold text-[#78716C] uppercase tracking-[0.15em] mb-4 font-body">
+                <h3 className="text-[11px] font-bold text-on-surface-variant uppercase tracking-[0.15em] mb-4 font-body">
                   Thông tin cơ bản
                 </h3>
                 <div className="grid grid-cols-2 gap-x-4 gap-y-4">
                   <div>
-                    <p className="text-[9px] font-bold text-[#78716C] uppercase tracking-widest font-body mb-1">
+                    <p className="text-[11px] font-bold text-on-surface-variant uppercase tracking-widest font-body mb-1">
                       Ngày sinh
                     </p>
                     <p className="text-sm font-body font-semibold text-[#1C1917]">
@@ -224,7 +224,7 @@ export function QuickPreviewDrawer({ parishionerId, onClose, canEdit }: Props) {
                     </p>
                   </div>
                   <div>
-                    <p className="text-[9px] font-bold text-[#78716C] uppercase tracking-widest font-body mb-1">
+                    <p className="text-[11px] font-bold text-on-surface-variant uppercase tracking-widest font-body mb-1">
                       Giới tính
                     </p>
                     <p className="text-sm font-body font-semibold text-[#1C1917]">
@@ -234,7 +234,7 @@ export function QuickPreviewDrawer({ parishionerId, onClose, canEdit }: Props) {
                 </div>
                 {preview.birth_place && (
                   <div className="mt-4">
-                    <p className="text-[9px] font-bold text-[#78716C] uppercase tracking-widest font-body mb-1">
+                    <p className="text-[11px] font-bold text-on-surface-variant uppercase tracking-widest font-body mb-1">
                       Nơi sinh
                     </p>
                     <p className="text-sm font-body text-[#1C1917] leading-relaxed">
@@ -244,7 +244,7 @@ export function QuickPreviewDrawer({ parishionerId, onClose, canEdit }: Props) {
                 )}
                 {preview.zone_name && (
                   <div className="mt-4 flex items-center gap-2">
-                    <span className="material-symbols-outlined text-[#78716C] text-sm">location_on</span>
+                    <span className="material-symbols-outlined text-on-surface-variant text-sm">location_on</span>
                     <p className="text-sm font-body text-[#1C1917]">{preview.zone_name}</p>
                   </div>
                 )}
@@ -252,7 +252,7 @@ export function QuickPreviewDrawer({ parishionerId, onClose, canEdit }: Props) {
 
               {/* Sacramental Timeline (preview: top 3 only) */}
               <div className="px-6 py-5">
-                <h3 className="text-[10px] font-bold text-[#78716C] uppercase tracking-[0.15em] mb-4 font-body">
+                <h3 className="text-[11px] font-bold text-on-surface-variant uppercase tracking-[0.15em] mb-4 font-body">
                   Tiến trình Bí tích
                 </h3>
                 <div className="space-y-0">
@@ -273,7 +273,7 @@ export function QuickPreviewDrawer({ parishionerId, onClose, canEdit }: Props) {
                             }`}
                           >
                             <span
-                              className={`material-symbols-outlined text-xs ${received ? 'text-white' : 'text-[#A8A29E]'}`}
+                              className={`material-symbols-outlined text-xs ${received ? 'text-white' : 'text-on-surface-variant'}`}
                             >
                               {meta.icon}
                             </span>
@@ -291,19 +291,19 @@ export function QuickPreviewDrawer({ parishionerId, onClose, canEdit }: Props) {
                                 {meta.label}
                               </p>
                               {s.place && (
-                                <p className="text-xs text-[#78716C] font-body mt-0.5 flex items-center gap-1">
+                                <p className="text-xs text-on-surface-variant font-body mt-0.5 flex items-center gap-1">
                                   <span className="material-symbols-outlined text-xs">location_on</span>
                                   {s.place}
                                 </p>
                               )}
                               {s.minister_name && (
-                                <p className="text-xs text-[#78716C] font-body mt-0.5 flex items-center gap-1">
+                                <p className="text-xs text-on-surface-variant font-body mt-0.5 flex items-center gap-1">
                                   <span className="material-symbols-outlined text-xs">person</span>
                                   {s.minister_name}
                                 </p>
                               )}
                               {s.godparent_name && (
-                                <p className="text-xs text-[#78716C] font-body mt-0.5 flex items-center gap-1">
+                                <p className="text-xs text-on-surface-variant font-body mt-0.5 flex items-center gap-1">
                                   <span className="material-symbols-outlined text-xs">favorite</span>
                                   Đỡ đầu: {s.godparent_name}
                                 </p>
@@ -311,8 +311,8 @@ export function QuickPreviewDrawer({ parishionerId, onClose, canEdit }: Props) {
                             </>
                           ) : (
                             <div className="pb-1">
-                              <p className="text-sm font-body font-medium text-[#78716C]">{meta.label}</p>
-                              <p className="text-xs text-[#78716C]/50 font-body italic">Chưa ghi nhận</p>
+                              <p className="text-sm font-body font-medium text-on-surface-variant">{meta.label}</p>
+                              <p className="text-xs text-on-surface-variant/50 font-body italic">Chưa ghi nhận</p>
                             </div>
                           )}
                         </div>

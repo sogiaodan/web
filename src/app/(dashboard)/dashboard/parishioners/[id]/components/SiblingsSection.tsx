@@ -23,7 +23,7 @@ export function SiblingsSection({ siblings }: Props) {
             className="bg-surface border border-outline rounded p-4 flex items-center gap-3 hover:border-primary/50 transition-all group active:scale-[0.99] focus-visible:ring-2 focus-visible:ring-primary"
           >
             <div className="w-9 h-9 rounded-full bg-[#F5F5F4] border border-outline flex items-center justify-center shrink-0">
-              <span className="font-display font-bold text-sm text-[#78716C]">
+              <span className="font-display font-bold text-sm text-on-surface-variant">
                 {sibling.full_name?.charAt(0) || '?'}
               </span>
             </div>
@@ -37,14 +37,14 @@ export function SiblingsSection({ siblings }: Props) {
                 {sibling.full_name}
               </p>
               {sibling.birth_date && (
-                <p className="text-xs text-[#78716C] font-body">
+                <p className="text-xs text-on-surface-variant font-body">
                   {sibling.gender === 'MALE' ? 'Nam' : sibling.gender === 'FEMALE' ? 'Nữ' : ''}
                   {sibling.gender && sibling.birth_date && ' · '}
                   {formatDate(sibling.birth_date)}
                 </p>
               )}
             </div>
-            <span className="material-symbols-outlined text-[#78716C] text-sm group-hover:text-primary transition-colors shrink-0">
+            <span className="material-symbols-outlined text-on-surface-variant text-sm group-hover:text-primary transition-colors shrink-0">
               chevron_right
             </span>
           </Link>

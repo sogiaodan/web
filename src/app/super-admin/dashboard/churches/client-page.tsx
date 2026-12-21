@@ -36,9 +36,9 @@ function ChurchCard({ church, onClick }: ChurchCardProps) {
       <div className="flex flex-col gap-5">
         <div className="flex items-start justify-between gap-4">
           <div className="flex-1">
-            <h3 className="font-serif text-xl font-bold text-foreground leading-tight group-hover:text-primary transition-colors duration-200">
+            <h2 className="font-serif text-xl font-bold text-foreground leading-tight group-hover:text-primary transition-colors duration-200">
               {church.name}
-            </h3>
+            </h2>
             <div className="mt-2 flex items-center gap-2 text-[11px] font-bold text-primary uppercase tracking-wider bg-primary/5 px-2 py-1 rounded w-fit italic">
               <Globe className="h-3 w-3" />
               {church.schema_name}
@@ -52,19 +52,21 @@ function ChurchCard({ church, onClick }: ChurchCardProps) {
                 : 'bg-stone-400 shadow-stone-400/30',
             )}
             title={isActive ? 'Đang hoạt động' : 'Vô hiệu hóa'}
+            role="img"
+            aria-label={isActive ? 'Đang hoạt động' : 'Vô hiệu hóa'}
           />
         </div>
 
         <div className="grid grid-cols-2 gap-4 pt-4 border-t border-outline/50">
           <div className="space-y-1">
-            <p className="text-[10px] uppercase tracking-widest text-muted font-bold">Quản trị viên</p>
+            <p className="text-[11px] uppercase tracking-widest text-muted font-bold">Quản trị viên</p>
             <div className="flex items-center gap-2 text-sm text-foreground">
               <User className="h-3.5 w-3.5 text-muted shrink-0" />
               <span className="font-medium truncate">{church.admin?.name ?? '—'}</span>
             </div>
           </div>
           <div className="space-y-1">
-            <p className="text-[10px] uppercase tracking-widest text-muted font-bold">Ngày khởi tạo</p>
+            <p className="text-[11px] uppercase tracking-widest text-muted font-bold">Ngày khởi tạo</p>
             <div className="flex items-center gap-2 text-sm text-foreground">
               <Calendar className="h-3.5 w-3.5 text-muted shrink-0" />
               <span className="font-medium">
@@ -73,7 +75,7 @@ function ChurchCard({ church, onClick }: ChurchCardProps) {
             </div>
           </div>
           <div className="col-span-2 space-y-1">
-            <p className="text-[10px] uppercase tracking-widest text-muted font-bold">Email kỹ thuật</p>
+            <p className="text-[11px] uppercase tracking-widest text-muted font-bold">Email kỹ thuật</p>
             <div className="flex items-center gap-2 text-sm text-foreground">
               <Mail className="h-3.5 w-3.5 text-muted shrink-0" />
               <span className="font-medium truncate">{church.admin?.email ?? '—'}</span>
@@ -166,6 +168,7 @@ export default function ChurchesManagementPage() {
               id="church-search"
               type="text"
               placeholder="Tìm kiếm giáo xứ, schema..."
+              aria-label="Tìm kiếm giáo xứ hoặc schema"
               value={inputValue}
               onChange={handleSearchChange}
               className="w-full bg-white border border-outline pl-12 pr-4 py-3 rounded-sm text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all placeholder:italic min-h-[48px]"
@@ -197,7 +200,7 @@ export default function ChurchesManagementPage() {
             className="absolute inset-0 bg-foreground/20 backdrop-blur-sm animate-in fade-in duration-300"
             onClick={handleOnboardCancel}
           />
-          <div className="relative w-full max-w-lg h-full">
+          <div role="dialog" aria-modal="true" aria-labelledby="onboarding-title" className="relative w-full max-w-lg h-full">
             <ChurchOnboardingForm
               onSuccess={handleOnboardSuccess}
               onCancel={handleOnboardCancel}

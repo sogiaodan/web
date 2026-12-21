@@ -1,169 +1,20 @@
 'use client';
 
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { toast } from 'sonner';
 import { Loader2 } from 'lucide-react';
 import { Household } from '@/types/household';
 import { ParishionerLookup, ParishionerGender } from '@/types/parishioner';
 import { SaintNameSelect } from '@/components/dashboard/shared/SaintNameSelect';
-import { FieldLabel, FieldError, SectionHeader, getInputCls } from '@/components/dashboard/shared/FormPrimitives';
+import { FieldLabel, FieldError, SectionHeader, getInputCls, errorId, fieldA11y, focusFirstInvalid } from '@/components/dashboard/shared/FormPrimitives';
+import { TypeaheadInput, type TypeaheadResult } from '@/components/dashboard/shared/TypeaheadInput';
+import { useLeaveGuard } from '@/components/dashboard/shared/UnsavedChanges';
 import { GenderSelect } from '@/components/dashboard/shared/GenderSelect';
 import { useAddMemberToHousehold } from '../../../queries/useHouseholdMutations';
 import { DatePicker } from '@/components/dashboard/shared/DatePicker';
-
-// ─── Typeahead Lookup ─────────────────────────────────────────────────────────
-
-interface TypeaheadResult {
-  id: string;
-  label: string;
-  sub?: string;
-  meta?: Record<string, unknown>;
-}
-
-function TypeaheadInput<T>({
-  label,
-  required,
-  value,
-  displayText,
-  onDisplayTextChange,
-  onSelect,
-  onClear,
-  fetchUrl,
-  mapResult,
-  placeholder,
-  disabled,
-  error,
-  gender,
-}: {
-  label: string;
-  required?: boolean;
-  value: string;
-  displayText: string;
-  onDisplayTextChange: (v: string) => void;
-  onSelect: (item: TypeaheadResult) => void;
-  onClear: () => void;
-  fetchUrl: (q: string) => string;
-  mapResult: (data: T) => TypeaheadResult;
-  placeholder: string;
-  disabled?: boolean;
-  error?: string;
-  gender?: 'MALE' | 'FEMALE';
-}) {
-  const [results, setResults] = useState<TypeaheadResult[]>([]);
-  const [open, setOpen] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const debounceRef = useRef<NodeJS.Timeout | null>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const handler = (e: MouseEvent) => {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
-        setOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handler);
-    return () => document.removeEventListener('mousedown', handler);
-  }, []);
-
-  const search = useCallback(
-    (q: string) => {
-      if (!q.trim() || q.trim().length < 1) {
-        setResults([]);
-        setOpen(false);
-        return;
-      }
-      if (debounceRef.current) clearTimeout(debounceRef.current);
-      setLoading(true);
-      setOpen(true);
-      debounceRef.current = setTimeout(async () => {
-        try {
-          let url = fetchUrl(q);
-          if (gender) url += `&gender=${gender}`;
-          const res = await fetch(url, { credentials: 'include' });
-          if (res.ok) {
-            const body = await res.json() as { data?: { items?: unknown[] } | unknown[] };
-            const data = (body.data && !Array.isArray(body.data) ? (body.data.items || []) : (body.data || [])).map((item) => mapResult(item as T));
-            setResults(data);
-          }
-        } catch {
-          setResults([]);
-        } finally {
-          setLoading(false);
-        }
-      }, 600);
-    },
-    [fetchUrl, mapResult, gender]
-  );
-
-  const handleChange = (v: string) => {
-    onDisplayTextChange(v);
-    if (!v) {
-      onClear();
-      setResults([]);
-      setOpen(false);
-      return;
-    }
-    search(v);
-  };
-
-  return (
-    <div className="space-y-1.5 relative" ref={containerRef}>
-      <FieldLabel required={required}>{label}</FieldLabel>
-      <div className="relative">
-        <span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-[#78716C] text-lg pointer-events-none">
-          person_search
-        </span>
-        <input
-          type="text"
-          value={displayText}
-          onChange={(e) => handleChange(e.target.value)}
-          placeholder={placeholder}
-          disabled={disabled}
-          readOnly={!!value}
-          className={`${getInputCls(disabled, !!error)} pl-10 pr-10 ${value ? 'bg-[#F5F5F4] cursor-default' : ''}`}
-        />
-        {value && (
-          <button
-            type="button"
-            onClick={() => { onClear(); onDisplayTextChange(''); setResults([]); setOpen(false); }}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-[#78716C] hover:text-primary transition-colors"
-          >
-            <span className="material-symbols-outlined text-lg">close</span>
-          </button>
-        )}
-      </div>
-      <FieldError message={error} />
-
-      {/* Dropdown */}
-      {open && displayText && (
-        <div className="absolute left-0 right-0 top-full mt-1 bg-surface border border-[#E7E5E4] rounded shadow-lg z-30 max-h-52 overflow-y-auto">
-          {loading ? (
-            <div className="p-4 text-center text-sm text-[#78716C] font-body">Đang tìm kiếm...</div>
-          ) : results.length > 0 ? (
-            <ul>
-              {results.map((r) => (
-                <li
-                  key={r.id}
-                  onClick={() => { onSelect(r); onDisplayTextChange(r.label); setOpen(false); }}
-                  className="px-4 py-3 hover:bg-[#F5F5F4] cursor-pointer flex items-start justify-between gap-2 border-b border-[#E7E5E4] last:border-0 transition-colors"
-                >
-                  <div>
-                    <p className="text-sm font-semibold text-[#1C1917] font-body">{r.label}</p>
-                    {r.sub && <p className="text-xs text-[#78716C] font-body">{r.sub}</p>}
-                  </div>
-                  <span className="material-symbols-outlined text-sm text-[#78716C] shrink-0 mt-0.5">check_circle</span>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <div className="p-4 text-center text-sm text-[#78716C] font-body italic">Không tìm thấy kết quả</div>
-          )}
-        </div>
-      )}
-    </div>
-  );
-}
+import { householdDetails, personDetails, personName, type HouseholdLike } from '@/lib/person-label';
+import { maritalOptions } from '@/lib/marital-status';
 
 // ─── Form state ───────────────────────────────────────────────────────────────
 
@@ -171,7 +22,7 @@ interface FormData {
   christian_name: string;
   full_name: string;
   nick_name: string;
-  gender: ParishionerGender;
+  gender: ParishionerGender | '';
   birth_date: string;
   father_id: string;
   mother_id: string;
@@ -187,11 +38,31 @@ interface FormData {
 }
 
 interface FormErrors {
+  existing_parishioner_id?: string;
+  gender?: string;
   christian_name?: string;
   full_name?: string;
-  gender?: string;
   birth_date?: string;
+  origin_household_id?: string;
+  father_id?: string;
+  mother_id?: string;
 }
+
+// On-screen order of the validated fields, with the id each control carries
+// and the name used in the "please check" toast.
+const FIELD_ORDER: { key: keyof FormErrors; id: string; name: string }[] = [
+  { key: 'existing_parishioner_id', id: 'am-existing', name: 'Giáo dân có sẵn' },
+  { key: 'gender', id: 'am-gender', name: 'Giới tính' },
+  { key: 'christian_name', id: 'am-christian-name', name: 'Tên Thánh' },
+  { key: 'full_name', id: 'am-full-name', name: 'Họ và tên' },
+  { key: 'birth_date', id: 'am-birth-date', name: 'Ngày sinh' },
+  { key: 'origin_household_id', id: 'am-origin-household', name: 'Hộ gốc' },
+  { key: 'father_id', id: 'am-father', name: 'Thân phụ' },
+  { key: 'mother_id', id: 'am-mother', name: 'Thân mẫu' },
+];
+
+const asGender = (v: string | null): ParishionerGender | '' =>
+  v === 'MALE' || v === 'FEMALE' ? v : '';
 
 // ─── Main Form ────────────────────────────────────────────────────────────────
 
@@ -211,7 +82,9 @@ export function AddMemberForm({ household }: { household: Household }) {
     christian_name: '',
     full_name: '',
     nick_name: '',
-    gender: (paramGender as ParishionerGender) ?? 'MALE',
+    // No default: a skipped choice must not silently save a woman as Nam.
+    // The spouse card passes the gender opposite the head's.
+    gender: asGender(paramGender),
     birth_date: '',
     father_id: '',
     mother_id: '',
@@ -233,27 +106,96 @@ export function AddMemberForm({ household }: { household: Household }) {
   const [showSearch, setShowSearch] = useState(false);
   const [selectedParishionerRole, setSelectedParishionerRole] = useState<string | null>(null);
   const [selectedParishionerBirthDate, setSelectedParishionerBirthDate] = useState<string | null>(null);
+  const [selectedHouseholdId, setSelectedHouseholdId] = useState<string | null>(null);
+  const [selectedMarried, setSelectedMarried] = useState(false);
+  const [selectedGender, setSelectedGender] = useState<string | null>(null);
+
+  const [saved, setSaved] = useState(false);
+  // What the form held when it opened, to tell whether anything was typed.
+  const snapshot = JSON.stringify([formData, fatherText, motherText, originText, existingText]);
+  const [baseline, setBaseline] = useState(snapshot);
+  const isDirty = !saved && snapshot !== baseline;
+  // People saved with "Lưu và thêm người khác" since the form opened.
+  const [addedNames, setAddedNames] = useState<string[]>([]);
+  const { requestLeave, dialog: leaveDialog } = useLeaveGuard(isDirty);
+  const detailHref = `/dashboard/households/${household.id}`;
 
   const set = (key: keyof FormData, value: FormData[keyof FormData]) =>
     setFormData((p) => ({ ...p, [key]: value }));
 
-  const validate = (): boolean => {
-    if (formData.existing_parishioner_id) return true;
+  // After "Lưu và thêm người khác": clear the person, keep what siblings
+  // share (relationship, status, chosen parents and origin), ask gender first.
+  const startNext = () => {
+    const keepRel = formData.relationship_to_head === 'CHILD' || formData.relationship_to_head === 'GRANDCHILD';
+    const next: FormData = {
+      christian_name: '', full_name: '', nick_name: '', gender: '', birth_date: '',
+      father_id: keepRel ? formData.father_id : '',
+      mother_id: keepRel ? formData.mother_id : '',
+      phone_number: '', occupation: '', is_non_catholic: false,
+      status: formData.status === 'DECEASED' ? 'RESIDING' : formData.status,
+      marital_status: 'SINGLE', date_of_death: '',
+      relationship_to_head: keepRel ? formData.relationship_to_head : 'CHILD',
+      origin_household_id: keepRel ? formData.origin_household_id : '',
+      existing_parishioner_id: '',
+    };
+    const nextFather = keepRel ? fatherText : '';
+    const nextMother = keepRel ? motherText : '';
+    const nextOrigin = keepRel ? originText : '';
+    setFormData(next);
+    setFatherText(nextFather);
+    setMotherText(nextMother);
+    setOriginText(nextOrigin);
+    setExistingText('');
+    setShowSearch(false);
+    setSelectedParishionerRole(null);
+    setSelectedParishionerBirthDate(null);
+    setSelectedHouseholdId(null);
+    setSelectedMarried(false);
+    setSelectedGender(null);
+    setErrors({});
+    setBaseline(JSON.stringify([next, nextFather, nextMother, nextOrigin, '']));
+    // Opened from the spouse card (?relationship=SPOUSE locks the field): the
+    // next person is a child, so drop the lock.
+    if (paramRel || paramGender) router.replace(`/dashboard/households/${household.id}/add-member`, { scroll: false });
+    requestAnimationFrame(() => focusFirstInvalid(['am-gender']));
+  };
+  const clearError = (key: keyof FormErrors) =>
+    setErrors((p) => (p[key] ? { ...p, [key]: undefined } : p));
+
+  const validate = (): FormErrors => {
     const newErrors: FormErrors = {};
-    if (!formData.is_non_catholic && !formData.christian_name.trim()) {
-      newErrors.christian_name = 'Tên Thánh là bắt buộc đối với Giáo dân';
+    // Text typed without picking a suggestion links nobody: say so instead of dropping it.
+    const unpicked = 'Chưa chọn từ danh sách gợi ý';
+    if (formData.existing_parishioner_id) {
+      // Linking an existing parishioner: only the relationship is asked.
+    } else {
+      if (showSearch && existingText.trim()) newErrors.existing_parishioner_id = unpicked;
+      if (!formData.gender) newErrors.gender = 'Vui lòng chọn giới tính';
+      if (!formData.is_non_catholic && !formData.christian_name.trim()) {
+        newErrors.christian_name = 'Tên Thánh là bắt buộc đối với Giáo dân';
+      }
+      if (!formData.full_name.trim()) newErrors.full_name = 'Họ và tên là bắt buộc';
+      if (!formData.birth_date) newErrors.birth_date = 'Ngày sinh là bắt buộc';
     }
-    if (!formData.full_name.trim()) newErrors.full_name = 'Họ và tên là bắt buộc';
-    if (!formData.gender) newErrors.gender = 'Vui lòng chọn giới tính';
-    if (!formData.birth_date) newErrors.birth_date = 'Ngày sinh là bắt buộc';
+    if (formData.relationship_to_head === 'SPOUSE') {
+      if (originText.trim() && !formData.origin_household_id) newErrors.origin_household_id = unpicked;
+    } else {
+      if (fatherText.trim() && !formData.father_id) newErrors.father_id = unpicked;
+      if (motherText.trim() && !formData.mother_id) newErrors.mother_id = unpicked;
+    }
     setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
+    return newErrors;
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!validate()) {
-      toast.error('Vui lòng kiểm tra lại thông tin');
+    // "Lưu và thêm người khác" stays on the form for the next family member.
+    const again = (e.nativeEvent as SubmitEvent).submitter?.getAttribute('data-again') === 'true';
+    const found = validate();
+    const invalid = FIELD_ORDER.filter((f) => found[f.key]);
+    if (invalid.length > 0) {
+      toast.error(`Vui lòng kiểm tra: ${invalid.map((f) => f.name).join(', ')}`);
+      focusFirstInvalid(invalid.map((f) => f.id));
       return;
     }
 
@@ -262,7 +204,7 @@ export function AddMemberForm({ household }: { household: Household }) {
         christian_name: formData.christian_name || undefined,
         full_name: formData.full_name,
         nick_name: formData.nick_name || undefined,
-        gender: formData.gender,
+        gender: (formData.gender as ParishionerGender) || undefined,
         birth_date: formData.birth_date || undefined,
         father_id: formData.father_id || undefined,
         mother_id: formData.mother_id || undefined,
@@ -279,9 +221,19 @@ export function AddMemberForm({ household }: { household: Household }) {
         origin_household_id: formData.origin_household_id || undefined,
       };
 
-      await addMemberMutation.mutateAsync(payload);
-      toast.success('Thêm thành viên mới thành công');
-      router.push(`/dashboard/households/${household.id}`);
+      const result = await addMemberMutation.mutateAsync(payload);
+      const message = result?.linked_only
+        ? 'Đã gắn quan hệ. Người này vẫn ở hộ của mình.'
+        : formData.existing_parishioner_id ? 'Đã thêm giáo dân vào hộ' : 'Thêm thành viên mới thành công';
+      if (again) {
+        toast.success(message, { description: 'Nhập tiếp người khác.' });
+        setAddedNames((n) => [...n, formData.full_name || existingText]);
+        startNext();
+        return;
+      }
+      setSaved(true);
+      toast.success(message);
+      router.push(detailHref);
       router.refresh();
     } catch (err: unknown) {
       const error = err as Error;
@@ -296,42 +248,47 @@ export function AddMemberForm({ household }: { household: Household }) {
 
   const mapParishioner = (p: ParishionerLookup): TypeaheadResult => ({
     id: p.id,
-    label: [p.christian_name, p.full_name].filter(Boolean).join(' ') + (p.nick_name ? ` (${p.nick_name})` : ''),
-    sub: p.birth_date
-      ? `Ngày sinh: ${new Date(p.birth_date).toLocaleDateString('vi-VN')}`
-      : undefined,
-    meta: { 
+    label: personName(p),
+    sub: personDetails(p),
+    meta: {
       role: p.relationship_to_head,
-      birth_date: p.birth_date
+      birth_date: p.birth_date,
+      household_id: p.household_id ?? null,
+      marital_status: p.marital_status ?? null,
+      gender: p.gender ?? null,
     }
   });
   
   const householdFetchUrl = (q: string) =>
     `/api/v1/households?search=${encodeURIComponent(q)}&limit=8&exclude_ids=${household.id}`;
 
-  const mapHouseholdResult = (h: {
+  const mapHouseholdResult = (h: HouseholdLike & {
     id: string;
-    household_code: string;
-    head?: { id: string; full_name: string };
-    spouse?: { id: string };
-  }): TypeaheadResult => ({
-    id: h.id,
-    label: `Hộ giáo: ${h.household_code}`,
-    sub: h.head ? `Chủ hộ: ${h.head.full_name}` : 'Không rõ chủ hộ',
-    meta: {
-      head_id: h.head?.id,
-      spouse_id: h.spouse?.id
-    }
-  });
+    head?: HouseholdLike['head'] & { id: string };
+    spouse?: HouseholdLike['spouse'] & { id: string };
+  }): TypeaheadResult => {
+    // The couple's father and mother by gender (the head is not always the man).
+    const couple = [h.head, h.spouse].filter((p): p is NonNullable<typeof p> => !!p);
+    return {
+      id: h.id,
+      label: `Hộ giáo: ${h.household_code}`,
+      sub: householdDetails(h),
+      meta: {
+        father_id: couple.find((p) => p.gender === 'MALE')?.id,
+        mother_id: couple.find((p) => p.gender === 'FEMALE')?.id,
+      },
+    };
+  };
 
   const handleSelectHousehold = (item: TypeaheadResult) => {
-    const meta = item.meta as { head_id?: string; spouse_id?: string } | undefined;
+    const meta = item.meta as { father_id?: string; mother_id?: string } | undefined;
     setFormData(p => ({
       ...p,
       origin_household_id: item.id,
-      father_id: meta?.head_id || p.father_id,
-      mother_id: meta?.spouse_id || p.mother_id
+      father_id: meta?.father_id || p.father_id,
+      mother_id: meta?.mother_id || p.mother_id
     }));
+    clearError('origin_household_id');
   };
 
   const handleClearParent = (type: 'FATHER' | 'MOTHER') => {
@@ -375,8 +332,12 @@ export function AddMemberForm({ household }: { household: Household }) {
     }
   }
 
-  const hideSpouseOption = !!household.spouse || isSelectedUserHead || isSelectedUserSpouse || isPersonAlreadyAuthoritative;
-  const hideChildOption = isPersonAlreadyChild || isPersonOlderThanHead;
+  // A spouse is of the other gender (the API also checks kinship and marriages).
+  const isSameGenderAsHead = !!selectedGender && !!head?.gender && selectedGender === head.gender;
+  const hideSpouseOption = !!household.spouse || isSelectedUserHead || isSelectedUserSpouse || isPersonAlreadyAuthoritative || isSameGenderAsHead;
+  // A married person without a household cannot move in as a child (domain.md, "Family links").
+  const selectedLivesElsewhere = !!selectedHouseholdId && selectedHouseholdId !== household.id;
+  const hideChildOption = isPersonAlreadyChild || isPersonOlderThanHead || (selectedMarried && !selectedHouseholdId);
 
   // Auto-correct relationship if CHILD is currently selected but no longer valid.
   // Adjusted during render (not in an effect); the guard makes it converge in
@@ -387,10 +348,11 @@ export function AddMemberForm({ household }: { household: Household }) {
 
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-8 pb-20">
+      {leaveDialog}
       <div className="mb-8 md:mb-10 text-center">
-        <h2 className="text-xl md:text-3xl font-display font-bold text-[#1C1917] mb-3">Thêm thành viên Hộ giáo</h2>
-        <div className="inline-flex items-center justify-center gap-2 text-[#78716C] bg-[#F5F5F4] px-4 py-2 rounded-full border border-[#E7E5E4]">
-          <span className="material-symbols-outlined text-lg text-primary">family_history</span>
+        <h2 className="text-xl md:text-3xl font-display font-bold text-on-surface mb-3">Thêm thành viên Hộ giáo</h2>
+        <div className="inline-flex items-center justify-center gap-2 text-on-surface-variant bg-surface-container px-4 py-2 rounded-full border border-outline">
+          <span className="material-symbols-outlined text-lg text-primary" aria-hidden="true">family_history</span>
           <span className="text-sm font-medium font-body">Hộ giáo: {household.head?.full_name || 'Không rõ chủ hộ'}</span>
         </div>
       </div>
@@ -399,6 +361,8 @@ export function AddMemberForm({ household }: { household: Household }) {
       <div className="flex flex-col items-center">
         <button
           type="button"
+          aria-expanded={showSearch}
+          aria-controls="am-existing-panel"
           onClick={() => {
               const nextShow = !showSearch;
               setShowSearch(nextShow);
@@ -408,15 +372,16 @@ export function AddMemberForm({ household }: { household: Household }) {
                 setExistingText('');
                 setSelectedParishionerRole(null);
                 setSelectedParishionerBirthDate(null);
+                clearError('existing_parishioner_id');
               }
             }}
-          className={`flex items-center gap-2 px-4 py-2 rounded-full transition-all duration-300 ${
+          className={`flex min-h-11 items-center gap-2 px-4 py-2 rounded-full transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
             showSearch 
               ? 'bg-primary text-white shadow-md' 
-              : 'text-[#78716C] bg-[#F5F5F4] hover:bg-[#E7E5E4] border border-[#E7E5E4]'
+              : 'text-on-surface-variant bg-surface-container hover:bg-hover-bg border border-outline'
           }`}
         >
-          <span className="material-symbols-outlined text-lg">
+          <span className="material-symbols-outlined text-lg" aria-hidden="true">
             {showSearch ? 'keyboard_arrow_up' : 'person_search'}
           </span>
           <span className="text-sm font-semibold font-body">
@@ -425,26 +390,35 @@ export function AddMemberForm({ household }: { household: Household }) {
         </button>
         
         {showSearch && (
-          <div className="w-full mt-6 bg-[#FAF9F6] border-2 border-dashed border-[#E7E5E4] rounded-xl p-6 animate-in fade-in slide-in-from-top-4 duration-300">
+          <div id="am-existing-panel" className="w-full mt-6 bg-surface-container-low border-2 border-dashed border-outline rounded-md p-4 sm:p-6 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-top-4 duration-300">
             <div className="flex flex-col md:flex-row gap-6 items-end">
               <div className="flex-1">
                 <TypeaheadInput
+                  id="am-existing"
                   label="Tìm giáo dân đã có sẵn trong hệ thống"
                   value={formData.existing_parishioner_id}
                   displayText={existingText}
                   onDisplayTextChange={setExistingText}
+                  error={errors.existing_parishioner_id}
                   onSelect={(item) => {
                     set('existing_parishioner_id', item.id);
+                    clearError('existing_parishioner_id');
                     const role = item.meta?.role as string | null;
                     const bDate = item.meta?.birth_date as string | null;
                     setSelectedParishionerRole(role);
                     setSelectedParishionerBirthDate(bDate);
+                    setSelectedHouseholdId((item.meta?.household_id as string | null) ?? null);
+                    setSelectedMarried(item.meta?.marital_status === 'MARRIED');
+                    setSelectedGender((item.meta?.gender as string | null) ?? null);
                   }}
                   onClear={() => {
                     set('existing_parishioner_id', '');
                     setExistingText('');
                     setSelectedParishionerRole(null);
                     setSelectedParishionerBirthDate(null);
+                    setSelectedHouseholdId(null);
+                    setSelectedMarried(false);
+                    setSelectedGender(null);
                   }}
                   fetchUrl={parishionerFetchUrlAll}
                   mapResult={mapParishioner}
@@ -455,9 +429,11 @@ export function AddMemberForm({ household }: { household: Household }) {
               {formData.existing_parishioner_id && (
                 <div className="w-full md:w-64">
                    <div className="space-y-1.5">
-                      <FieldLabel required>Quan hệ với Chủ hộ</FieldLabel>
+                      <FieldLabel htmlFor="am-existing-relationship" required>Quan hệ với Chủ hộ</FieldLabel>
                       <div className="relative">
                         <select
+                          id="am-existing-relationship"
+                          aria-required="true"
                           value={formData.relationship_to_head}
                           onChange={(e) => {
                             const rel = e.target.value;
@@ -477,32 +453,62 @@ export function AddMemberForm({ household }: { household: Household }) {
                           {!hideSpouseOption && <option value="SPOUSE">Vợ/Chồng</option>}
                           <option value="PARENT">Cha mẹ</option>
                         </select>
-                        <span className="absolute right-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-[#78716C] text-lg pointer-events-none">expand_more</span>
+                        <span aria-hidden="true" className="absolute right-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-lg pointer-events-none">expand_more</span>
                       </div>
                     </div>
                 </div>
               )}
             </div>
-            {!formData.existing_parishioner_id && (
-              <p className="mt-3 text-[11px] text-[#78716C] italic font-body">
-                * Sử dụng tính năng này để liên kết giáo dân đã có hộ riêng về hộ gốc (genealogy link).
+            {!formData.existing_parishioner_id ? (
+              <p className="mt-3 text-sm text-on-surface-variant">
+                Dùng khi người con đã lập gia đình và có hộ riêng: người đó vẫn ở hộ của mình và được ghi là con đã tách hộ của hộ này.
               </p>
-            )}
+            ) : selectedLivesElsewhere ? (
+              <p role="status" className="mt-4 flex items-start gap-2 rounded-sm border border-outline-variant bg-surface px-3 py-2 text-sm text-on-surface">
+                <span className="material-symbols-outlined text-lg leading-none text-secondary" aria-hidden="true">info</span>
+                <span>
+                  {formData.relationship_to_head === 'PARENT'
+                    ? 'Người này đang ở một hộ khác và sẽ giữ nguyên hộ đó. Chủ hộ được ghi là con của người này, và hộ gốc của chủ hộ là hộ của cha mẹ.'
+                    : 'Người này đã có hộ riêng và sẽ giữ nguyên hộ đó. Người này được ghi là con của hộ này, hiện ở mục Thành viên đã tách hộ.'}
+                </span>
+              </p>
+            ) : selectedMarried && !selectedHouseholdId ? (
+              <p className="mt-4 text-sm text-on-surface-variant">
+                Người này đã kết hôn nên không thể vào hộ làm con: người đã kết hôn phải có hộ riêng.
+              </p>
+            ) : null}
           </div>
         )}
       </div>
 
       {!formData.existing_parishioner_id && (
-        <div className="bg-surface border border-[#E7E5E4] rounded p-6">
+        <div className="bg-surface border border-outline rounded p-4 sm:p-6">
           <SectionHeader
             icon="person"
             title="Thông tin cá nhân"
             subtitle="Tên Thánh, họ tên, ngày sinh và giới tính"
           />
 
+          {/* Gender first: it decides which saints' names are offered. */}
+          <GenderSelect
+            id="am-gender"
+            value={formData.gender}
+            onChange={(g) => { set('gender', g); clearError('gender'); }}
+            disabled={isSubmitting || formData.relationship_to_head === 'SPOUSE'}
+            required
+            error={errors.gender}
+            className="mb-6"
+          />
+          {formData.relationship_to_head === 'SPOUSE' && (
+            <p className="-mt-4 mb-6 text-xs text-on-surface-variant font-body">
+              Giới tính được xác định tự động theo phối ngẫu của Chủ hộ.
+            </p>
+          )}
+
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
              {!formData.is_non_catholic && (
                <SaintNameSelect
+                  id="am-christian-name"
                   value={formData.christian_name}
                   onChange={(val) => {
                   set('christian_name', val);
@@ -516,30 +522,37 @@ export function AddMemberForm({ household }: { household: Household }) {
              )}
 
             <div className="space-y-1.5">
-              <FieldLabel required>Họ và Tên</FieldLabel>
+              <FieldLabel htmlFor="am-full-name" required>Họ và Tên</FieldLabel>
               <input
+                {...fieldA11y('am-full-name', errors.full_name)}
+                aria-required="true"
                 type="text"
+                autoComplete="off"
                 value={formData.full_name}
-                onChange={(e) => { set('full_name', e.target.value); if (errors.full_name) setErrors(p => ({ ...p, full_name: undefined })); }}
+                onChange={(e) => { set('full_name', e.target.value); clearError('full_name'); }}
                 placeholder="Nhập đầy đủ họ tên"
                 disabled={isSubmitting}
                 className={getInputCls(isSubmitting, !!errors.full_name)}
               />
-              <FieldError message={errors.full_name} />
+              <FieldError id={errorId('am-full-name')} message={errors.full_name} />
             </div>
 
             <div className="space-y-1.5">
-              <FieldLabel>Bí danh</FieldLabel>
+              <FieldLabel htmlFor="am-nick-name">Bí danh</FieldLabel>
               <input
+                id="am-nick-name"
                 type="text"
+                autoComplete="off"
                 value={formData.nick_name}
                 onChange={(e) => set('nick_name', e.target.value)}
                 placeholder="Tên thường gọi (nếu có)"
+                disabled={isSubmitting}
                 className={getInputCls(isSubmitting)}
               />
             </div>
 
             <DatePicker
+              id="am-birth-date"
               label="Ngày sinh"
               required
               value={formData.birth_date}
@@ -553,9 +566,10 @@ export function AddMemberForm({ household }: { household: Household }) {
             />
 
             <div className="space-y-1.5">
-              <FieldLabel required>Trạng thái sinh hoạt</FieldLabel>
+              <FieldLabel htmlFor="am-status" required>Trạng thái</FieldLabel>
               <div className="relative">
                 <select
+                  id="am-status"
                   value={formData.status}
                   onChange={(e) => set('status', e.target.value)}
                   disabled={isSubmitting}
@@ -566,12 +580,13 @@ export function AddMemberForm({ household }: { household: Household }) {
                   <option value="MOVED">Chuyển xứ</option>
                   <option value="DECEASED">Đã qua đời</option>
                 </select>
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-[#78716C] text-lg pointer-events-none">expand_more</span>
+                <span aria-hidden="true" className="absolute right-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-lg pointer-events-none">expand_more</span>
               </div>
             </div>
 
             {formData.status === 'DECEASED' && (
                <DatePicker
+                  id="am-date-of-death"
                   label="Ngày qua đời"
                   value={formData.date_of_death}
                   onChange={(val) => set('date_of_death', val)}
@@ -583,37 +598,40 @@ export function AddMemberForm({ household }: { household: Household }) {
             {/* -- Marital status (hidden for SPOUSE as they inherit MARRIED status) -- */}
             {formData.relationship_to_head !== 'SPOUSE' && (
               <div className="space-y-1.5">
-                <FieldLabel>Tình trạng hôn nhân</FieldLabel>
+                <FieldLabel htmlFor="am-marital-status">Tình trạng hôn nhân</FieldLabel>
                 <div className="relative">
                   <select
+                    id="am-marital-status"
                     value={formData.marital_status}
                     onChange={(e) => set('marital_status', e.target.value)}
                     disabled={isSubmitting}
                     className={`${getInputCls(isSubmitting)} appearance-none pr-10`}
                   >
-                    <option value="SINGLE">Độc thân</option>
-                    <option value="MARRIED">Đã kết hôn</option>
-                    <option value="RELIGIOUS">Tu sĩ</option>
-                    <option value="PRIEST">Linh mục</option>
+                    {/* A child in a household is never married (a married person gets their own household), but may be widowed or separated. */}
+                    {maritalOptions({ allowMarried: formData.relationship_to_head !== 'CHILD' }).map((o) => (
+                      <option key={o.value} value={o.value}>{o.label}</option>
+                    ))}
                   </select>
-                  <span className="absolute right-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-[#78716C] text-lg pointer-events-none">expand_more</span>
+                  <span aria-hidden="true" className="absolute right-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-lg pointer-events-none">expand_more</span>
                 </div>
               </div>
             )}
 
             {!formData.existing_parishioner_id && (
               <div className="space-y-1.5">
-                <FieldLabel required>Quan hệ với Chủ hộ</FieldLabel>
+                <FieldLabel htmlFor="am-relationship" required>Quan hệ với Chủ hộ</FieldLabel>
                 {paramRel === 'SPOUSE' ? (
                   // Coming from the spouse card — lock the relationship, no changing allowed
-                  <div className={`${getInputCls(false)} flex items-center gap-2 bg-surface-container cursor-not-allowed opacity-80`}>
-                    <span className="material-symbols-outlined text-primary text-sm">favorite</span>
+                  <div id="am-relationship" className={`${getInputCls(false)} flex items-center gap-2 bg-surface-container cursor-not-allowed opacity-80`}>
+                    <span className="material-symbols-outlined text-primary text-sm" aria-hidden="true">favorite</span>
                     <span className="font-medium">{head?.gender === 'MALE' ? 'Vợ' : 'Chồng'}</span>
-                    <span className="material-symbols-outlined text-muted text-sm ml-auto">lock</span>
+                    <span className="material-symbols-outlined text-muted text-sm ml-auto" aria-hidden="true">lock</span>
                   </div>
                 ) : (
                   <div className="relative">
                     <select
+                      id="am-relationship"
+                      aria-required="true"
                       value={formData.relationship_to_head}
                       onChange={(e) => {
                         const rel = e.target.value;
@@ -634,18 +652,18 @@ export function AddMemberForm({ household }: { household: Household }) {
                       <option value="PARENT">Cha mẹ</option>
                       <option value="GRANDCHILD">Cháu</option>
                     </select>
-                    <span className="absolute right-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-[#78716C] text-lg pointer-events-none">expand_more</span>
+                    <span aria-hidden="true" className="absolute right-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-lg pointer-events-none">expand_more</span>
                   </div>
                 )}
                 {formData.relationship_to_head === 'PARENT' && (
-                  <p className="flex items-start gap-1.5 text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded px-3 py-2 mt-1 font-body">
-                    <span className="material-symbols-outlined text-sm flex-shrink-0 mt-0.5">info</span>
+                  <p className="flex items-start gap-1.5 text-xs text-secondary bg-secondary-container border border-secondary/20 rounded px-3 py-2 mt-1 font-body">
+                    <span className="material-symbols-outlined text-sm flex-shrink-0 mt-0.5" aria-hidden="true">info</span>
                     <span>Chỉ thêm <strong>Cha/Mẹ</strong> vào hộ này nếu họ không có sổ hộ giáo riêng. Nếu có, hãy dùng tính năng “Tìm giáo dân có sẵn” để gắn kết quan hệ.</span>
                   </p>
                 )}
                 {formData.relationship_to_head === 'GRANDCHILD' && (
-                  <p className="flex items-start gap-1.5 text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded px-3 py-2 mt-1 font-body">
-                    <span className="material-symbols-outlined text-sm flex-shrink-0 mt-0.5">info</span>
+                  <p className="flex items-start gap-1.5 text-xs text-secondary bg-secondary-container border border-secondary/20 rounded px-3 py-2 mt-1 font-body">
+                    <span className="material-symbols-outlined text-sm flex-shrink-0 mt-0.5" aria-hidden="true">info</span>
                     <span>Chỉ thêm <strong>Cháu</strong> vào hộ này nếu cha mẹ cháu chưa có sổ hộ giáo. Nếu có, hãy thêm <strong>Cháu</strong> vào sổ đó.</span>
                   </p>
                 )}
@@ -653,43 +671,25 @@ export function AddMemberForm({ household }: { household: Household }) {
             )}
           </div>
 
-          <GenderSelect
-            value={formData.gender}
-            onChange={(g) => { set('gender', g); if (errors.gender) setErrors(p => ({ ...p, gender: undefined })); }}
-            disabled={isSubmitting || formData.relationship_to_head === 'SPOUSE'}
-            required
-            error={errors.gender}
-            className="mt-6"
-          />
-          {formData.relationship_to_head === 'SPOUSE' && (
-            <p className="mt-1 text-xs text-on-surface-variant font-body">
-              * Giới tính được xác định tự động theo phối ngẫu của Chủ hộ.
-            </p>
-          )}
-
           {formData.relationship_to_head === 'SPOUSE' && (
             <div className="mt-4">
-              <label className="flex items-center gap-3 cursor-pointer group w-fit">
-                <div
-                  className={`w-5 h-5 rounded border-2 flex items-center justify-center transition-all ${
-                    formData.is_non_catholic
-                      ? 'bg-primary border-primary'
-                      : 'border-[#E7E5E4] group-hover:border-primary/50'
-                  }`}
-                  onClick={() => {
-                    const newVal = !formData.is_non_catholic;
+              <label className="inline-flex min-h-11 items-center gap-3 cursor-pointer w-fit">
+                <input
+                  type="checkbox"
+                  checked={formData.is_non_catholic}
+                  disabled={isSubmitting}
+                  onChange={(e) => {
+                    const newVal = e.target.checked;
                     setFormData(p => ({
                       ...p,
                       is_non_catholic: newVal,
                       christian_name: newVal ? '' : p.christian_name
                     }));
+                    if (newVal) clearError('christian_name');
                   }}
-                >
-                  {formData.is_non_catholic && (
-                    <span className="material-symbols-outlined text-white text-xs">check</span>
-                  )}
-                </div>
-                <span className="text-sm font-body text-[#1C1917]">
+                  className="h-5 w-5 shrink-0 cursor-pointer rounded-sm accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                />
+                <span className="text-sm font-body text-on-surface">
                   Không phải Công giáo (vợ/chồng khác đạo)
                 </span>
               </label>
@@ -699,7 +699,7 @@ export function AddMemberForm({ household }: { household: Household }) {
       )}
 
       {formData.relationship_to_head === 'SPOUSE' && head && !formData.existing_parishioner_id && (
-        <div className="bg-surface border border-[#E7E5E4] rounded p-6">
+        <div className="bg-surface border border-outline rounded p-4 sm:p-6">
           <SectionHeader
             icon="favorite"
             title="Thông tin Vợ / Chồng"
@@ -707,13 +707,13 @@ export function AddMemberForm({ household }: { household: Household }) {
           />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-1.5">
-                <FieldLabel>Phối ngẫu (Chủ hộ)</FieldLabel>
-                <div className="p-3 border border-[#E7E5E4] bg-[#F5F5F4] rounded flex items-center justify-between">
+                <p className="block text-[11px] font-bold text-on-surface-variant uppercase tracking-[0.12em] font-body mb-2">Phối ngẫu (Chủ hộ)</p>
+                <div className="p-3 border border-outline bg-surface-container rounded flex items-center justify-between">
                   <div>
-                    <p className="text-sm font-semibold text-[#1C1917] font-body">{[head.christian_name, head.full_name].filter(Boolean).join(' ')}</p>
-                    <p className="text-xs text-[#78716C] font-body">Vai trò: Chủ hộ</p>
+                    <p className="text-sm font-semibold text-on-surface font-body">{[head.christian_name, head.full_name].filter(Boolean).join(' ')}</p>
+                    <p className="text-xs text-on-surface-variant font-body">Vai trò: Chủ hộ</p>
                   </div>
-                  <span className="material-symbols-outlined text-[#8B2635] text-xl">favorite</span>
+                  <span className="material-symbols-outlined text-primary text-xl" aria-hidden="true">favorite</span>
                 </div>
               </div>
           </div>
@@ -721,7 +721,7 @@ export function AddMemberForm({ household }: { household: Household }) {
       )}
 
       {/* ── SECTION: FAMILY (Genealogy) ── */}
-      <div className="bg-surface border border-[#E7E5E4] rounded p-6">
+      <div className="bg-surface border border-outline rounded p-4 sm:p-6">
         <SectionHeader
           icon="family_restroom"
           title="Thân phụ và Thân mẫu"
@@ -731,10 +731,12 @@ export function AddMemberForm({ household }: { household: Household }) {
         {formData.relationship_to_head === 'SPOUSE' ? (
           <div className="md:col-span-2">
             <TypeaheadInput
+              id="am-origin-household"
               label="Hộ giáo của Phụ mẫu (Hộ gốc)"
               value={formData.origin_household_id}
               displayText={originText}
               onDisplayTextChange={setOriginText}
+              error={errors.origin_household_id}
               onSelect={handleSelectHousehold}
               onClear={() => {
                 set('origin_household_id', '');
@@ -746,7 +748,7 @@ export function AddMemberForm({ household }: { household: Household }) {
               placeholder="Nhập mã hộ hoặc tên chủ hộ của gia đình cha mẹ..."
               disabled={isSubmitting}
             />
-            <p className="mt-2 text-[10px] text-[#78716C] italic font-body">
+            <p className="mt-2 text-[11px] text-on-surface-variant italic font-body">
               * Hệ thống sẽ tự động liên kết thành viên này là con cái trong hộ giáo được chọn.
             </p>
           </div>
@@ -754,22 +756,24 @@ export function AddMemberForm({ household }: { household: Household }) {
           <>
             {inferredFather ? (
               <div className="space-y-1.5">
-                <FieldLabel>Thân phụ (Cha)</FieldLabel>
-                <div className="p-3 border border-[#E7E5E4] bg-[#F5F5F4] rounded flex items-center justify-between">
+                <p className="block text-[11px] font-bold text-on-surface-variant uppercase tracking-[0.12em] font-body mb-2">Thân phụ (Cha)</p>
+                <div className="p-3 border border-outline bg-surface-container rounded flex items-center justify-between">
                   <div>
-                    <p className="text-sm font-semibold text-[#1C1917] font-body">{[inferredFather.christian_name, inferredFather.full_name].filter(Boolean).join(' ')}</p>
-                    <p className="text-xs text-[#78716C] font-body">Đã nhận diện từ Hộ giáo</p>
+                    <p className="text-sm font-semibold text-on-surface font-body">{[inferredFather.christian_name, inferredFather.full_name].filter(Boolean).join(' ')}</p>
+                    <p className="text-xs text-on-surface-variant font-body">Đã nhận diện từ Hộ giáo</p>
                   </div>
-                  <span className="material-symbols-outlined text-[#78716C] text-xl">shield_person</span>
+                  <span className="material-symbols-outlined text-on-surface-variant text-xl" aria-hidden="true">shield_person</span>
                 </div>
               </div>
             ) : (
               <TypeaheadInput
+                id="am-father"
                 label="Thân phụ (Cha)"
                 value={formData.father_id}
                 displayText={fatherText}
                 onDisplayTextChange={setFatherText}
-                onSelect={(item) => set('father_id', item.id)}
+                error={errors.father_id}
+                onSelect={(item) => { set('father_id', item.id); clearError('father_id'); }}
                 onClear={() => handleClearParent('FATHER')}
                 fetchUrl={parishionerFetchUrlAll}
                 mapResult={mapParishioner}
@@ -781,22 +785,24 @@ export function AddMemberForm({ household }: { household: Household }) {
 
             {inferredMother ? (
               <div className="space-y-1.5">
-                <FieldLabel>Thân mẫu (Mẹ)</FieldLabel>
-                <div className="p-3 border border-[#E7E5E4] bg-[#F5F5F4] rounded flex items-center justify-between">
+                <p className="block text-[11px] font-bold text-on-surface-variant uppercase tracking-[0.12em] font-body mb-2">Thân mẫu (Mẹ)</p>
+                <div className="p-3 border border-outline bg-surface-container rounded flex items-center justify-between">
                   <div>
-                    <p className="text-sm font-semibold text-[#1C1917] font-body">{[inferredMother.christian_name, inferredMother.full_name].filter(Boolean).join(' ')}</p>
-                    <p className="text-xs text-[#78716C] font-body">Đã nhận diện từ Hộ giáo</p>
+                    <p className="text-sm font-semibold text-on-surface font-body">{[inferredMother.christian_name, inferredMother.full_name].filter(Boolean).join(' ')}</p>
+                    <p className="text-xs text-on-surface-variant font-body">Đã nhận diện từ Hộ giáo</p>
                   </div>
-                  <span className="material-symbols-outlined text-[#78716C] text-xl">pregnant_woman</span>
+                  <span className="material-symbols-outlined text-on-surface-variant text-xl" aria-hidden="true">pregnant_woman</span>
                 </div>
               </div>
             ) : (
               <TypeaheadInput
+                id="am-mother"
                 label="Thân mẫu (Mẹ)"
                 value={formData.mother_id}
                 displayText={motherText}
                 onDisplayTextChange={setMotherText}
-                onSelect={(item) => set('mother_id', item.id)}
+                error={errors.mother_id}
+                onSelect={(item) => { set('mother_id', item.id); clearError('mother_id'); }}
                 onClear={() => handleClearParent('MOTHER')}
                 fetchUrl={parishionerFetchUrlAll}
                 mapResult={mapParishioner}
@@ -811,7 +817,7 @@ export function AddMemberForm({ household }: { household: Household }) {
       </div>
 
       {!formData.existing_parishioner_id && (
-        <div className="bg-surface border border-[#E7E5E4] rounded p-6">
+        <div className="bg-surface border border-outline rounded p-4 sm:p-6">
           <SectionHeader
             icon="contact_phone"
             title="Thông tin liên hệ"
@@ -819,11 +825,14 @@ export function AddMemberForm({ household }: { household: Household }) {
           />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-1.5">
-              <FieldLabel>Số điện thoại</FieldLabel>
+              <FieldLabel htmlFor="am-phone">Số điện thoại</FieldLabel>
               <div className="relative">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-[#78716C] text-lg pointer-events-none">phone</span>
+                <span aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-lg pointer-events-none">phone</span>
                 <input
+                  id="am-phone"
                   type="tel"
+                  inputMode="tel"
+                  autoComplete="off"
                   value={formData.phone_number}
                   onChange={(e) => set('phone_number', e.target.value)}
                   placeholder="09xxx..."
@@ -833,10 +842,11 @@ export function AddMemberForm({ household }: { household: Household }) {
               </div>
             </div>
             <div className="space-y-1.5">
-              <FieldLabel>Nghề nghiệp</FieldLabel>
+              <FieldLabel htmlFor="am-occupation">Nghề nghiệp</FieldLabel>
               <div className="relative">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-[#78716C] text-lg pointer-events-none">work</span>
+                <span aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-lg pointer-events-none">work</span>
                 <input
+                  id="am-occupation"
                   type="text"
                   value={formData.occupation}
                   onChange={(e) => set('occupation', e.target.value)}
@@ -850,15 +860,31 @@ export function AddMemberForm({ household }: { household: Household }) {
         </div>
       )}
 
+      {addedNames.length > 0 && (
+        <p role="status" className="flex items-start gap-2 rounded-sm border border-success/20 bg-success-bg px-4 py-3 text-sm text-success">
+          <span className="material-symbols-outlined text-lg leading-none" aria-hidden="true">check_circle</span>
+          <span>Đã lưu {addedNames.length} người trong lượt này: {addedNames.join(', ')}.</span>
+        </p>
+      )}
+
       {/* SUBMIT BUTTONS */}
-      <div className="flex flex-col-reverse sm:flex-row items-center justify-end gap-3 pt-6 border-t border-[#E7E5E4]">
+      <div className="flex flex-col-reverse sm:flex-row items-center justify-end gap-3 pt-6 border-t border-outline">
         <button
           type="button"
-          onClick={() => router.back()}
+          onClick={() => requestLeave(() => router.push(detailHref))}
           disabled={isSubmitting}
-          className="w-full sm:w-auto h-12 px-6 border border-[#E7E5E4] text-[#1C1917] text-sm font-medium rounded hover:bg-[#F5F5F4] transition-all active:scale-95 disabled:opacity-50"
+          className="w-full sm:w-auto h-12 px-6 border border-outline text-on-surface text-sm font-medium rounded hover:bg-hover-bg transition-all active:scale-95 disabled:opacity-50"
         >
           Hủy
+        </button>
+        <button
+          type="submit"
+          data-again="true"
+          disabled={isSubmitting}
+          className="w-full sm:w-auto h-12 px-6 border border-primary text-primary text-sm font-bold rounded hover:bg-hover-bg transition-all active:scale-95 disabled:opacity-50 flex items-center justify-center gap-2"
+        >
+          <span className="material-symbols-outlined text-lg" aria-hidden="true">person_add</span>
+          <span>Lưu và thêm người khác</span>
         </button>
         <button
           type="submit"
@@ -867,12 +893,12 @@ export function AddMemberForm({ household }: { household: Household }) {
         >
           {isSubmitting ? (
             <>
-              <Loader2 className="h-4 w-4 animate-spin text-current shrink-0" />
+              <Loader2 className="h-4 w-4 animate-spin text-current shrink-0" aria-hidden="true" />
               <span>Đang lưu...</span>
             </>
           ) : (
             <>
-              <span className="material-symbols-outlined text-lg">save</span>
+              <span className="material-symbols-outlined text-lg" aria-hidden="true">save</span>
               <span>Lưu thông tin</span>
             </>
           )}

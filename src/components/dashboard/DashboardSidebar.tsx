@@ -60,7 +60,7 @@ export default function DashboardSidebar({ isOpen, onClose, onOpenAccountPanel }
           <Church className="h-6 w-6" />
         </div>
         <div>
-          <h1 className="font-serif text-xl font-bold text-primary">Sổ Giáo Dân</h1>
+          <p className="font-serif text-xl font-bold text-primary">Sổ Giáo Dân</p>
           <p className="text-xs text-muted">Hệ thống quản trị</p>
         </div>
       </div>
@@ -153,6 +153,7 @@ export default function DashboardSidebar({ isOpen, onClose, onOpenAccountPanel }
         <div className="absolute top-4 right-4 lg:hidden">
           <button 
             type="button" 
+            aria-label="Đóng menu"
             className="p-2 min-h-[48px] min-w-[48px] inline-flex items-center justify-center text-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
             onClick={onClose}
           >

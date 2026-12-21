@@ -108,16 +108,14 @@ export function MembersTable({ group, canEdit }: Props) {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-1.5">
-              <label className="text-[10px] uppercase tracking-widest font-bold text-on-surface-variant ml-1">
-                Tìm kiếm giáo dân
-              </label>
-              <ParishionerSearchCombobox label="" placeholder="Tìm tên hoặc mã giáo dân..." value={newMemberId} onChange={(id) => setNewMemberId(id || '')} />
+              <ParishionerSearchCombobox id="member-add-parishioner" label="Tìm kiếm giáo dân" placeholder="Tìm tên hoặc mã giáo dân..." value={newMemberId} onChange={(id) => setNewMemberId(id || '')} />
             </div>
             <div className="space-y-1.5">
-              <label className="text-[10px] uppercase tracking-widest font-bold text-on-surface-variant ml-1">
+              <label htmlFor="member-add-role" className="block text-[11px] uppercase tracking-widest font-bold text-on-surface-variant ml-1">
                 Chức vụ / Vai trò
               </label>
               <input
+                id="member-add-role"
                 type="text"
                 placeholder="VD: Ca trưởng, Thủ quỹ..."
                 value={newMemberRole}
@@ -154,7 +152,7 @@ export function MembersTable({ group, canEdit }: Props) {
             return (
               <div key={m.id} className={`p-5 rounded-2xl border transition-all ${isLeader ? 'border-primary bg-primary/5 ring-1 ring-primary/20 shadow-md' : 'border-outline bg-surface hover:shadow-sm'} flex flex-col gap-4 relative overflow-hidden group/card`}>
                 {isLeader && (
-                  <div className="absolute top-0 right-0 bg-primary text-white text-[10px] font-black uppercase tracking-widest px-3 py-1.5 rounded-bl-2xl flex items-center gap-1.5 shadow-sm">
+                  <div className="absolute top-0 right-0 bg-primary text-white text-[11px] font-black uppercase tracking-widest px-3 py-1.5 rounded-bl-2xl flex items-center gap-1.5 shadow-sm">
                     <Star className="w-3 h-3 fill-current" />
                     Trưởng nhóm
                   </div>
@@ -182,15 +180,16 @@ export function MembersTable({ group, canEdit }: Props) {
                       type="text"
                       value={editRole}
                       onChange={(e) => setEditRole(e.target.value)}
+                      aria-label={`Chức vụ của ${m.parishioner.full_name}`}
                       className="flex-1 px-3 py-2 border border-outline rounded-lg text-sm bg-surface min-h-[44px] focus:outline-none focus:ring-2 focus:ring-primary/20"
                       placeholder="Chức vụ..."
                       autoFocus
                     />
                     <div className="flex gap-1">
-                      <button onClick={handleUpdateRole} className="p-2.5 bg-primary text-white rounded-lg transition-transform active:scale-90">
+                      <button type="button" onClick={handleUpdateRole} aria-label="Lưu chức vụ" className="p-2.5 bg-primary text-white rounded-lg transition-transform active:scale-90">
                         <Check className="w-4 h-4" />
                       </button>
-                      <button onClick={() => setEditingId(null)} className="p-2.5 bg-surface border border-outline text-on-surface rounded-lg">
+                      <button type="button" onClick={() => setEditingId(null)} aria-label="Hủy sửa chức vụ" className="p-2.5 bg-surface border border-outline text-on-surface rounded-lg">
                         <X className="w-4 h-4" />
                       </button>
                     </div>
@@ -202,18 +201,20 @@ export function MembersTable({ group, canEdit }: Props) {
                     </div>
                     
                     {canEdit && (
-                      <div className="flex items-center gap-1 opacity-100 lg:opacity-0 lg:group-hover/card:opacity-100 transition-opacity">
+                      <div className="flex items-center gap-1 opacity-100 lg:opacity-0 lg:group-hover/card:opacity-100 lg:focus-within:opacity-100 transition-opacity">
                         <button 
                           onClick={() => startEdit(m.id, m.role)} 
                           className="p-3 text-primary hover:bg-primary/10 rounded-xl transition-all border border-transparent active:scale-95"
                           title="Sửa chức danh"
+                          aria-label={`Sửa chức danh của ${m.parishioner.full_name}`}
                         >
                           <Edit2 className="w-4 h-4" />
                         </button>
                         <button 
                           onClick={() => handleRemove(m.id, isLeader)} 
-                          className="p-3 text-red-600 hover:bg-red-50 rounded-xl transition-all border border-transparent active:scale-95"
+                          className="p-3 text-error hover:bg-error-bg rounded-xl transition-all border border-transparent active:scale-95"
                           title="Xóa thành viên"
+                          aria-label={`Xóa ${m.parishioner.full_name} khỏi hội đoàn`}
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -229,7 +230,7 @@ export function MembersTable({ group, canEdit }: Props) {
               <div className="w-16 h-16 bg-surface-variant/30 rounded-full flex items-center justify-center mx-auto mb-4">
                 <Users className="w-8 h-8 text-on-surface-variant/40" />
               </div>
-              <h4 className="font-bold text-on-surface">Chưa có thành viên</h4>
+              <h3 className="font-bold text-on-surface">Chưa có thành viên</h3>
               <p className="text-sm text-on-surface-variant mt-1 max-w-[240px] mx-auto">
                 Bắt đầu xây dựng hội đoàn bằng cách thêm thành viên đầu tiên.
               </p>
@@ -242,10 +243,10 @@ export function MembersTable({ group, canEdit }: Props) {
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-surface-variant/20 border-b border-outline">
-                <th className="py-5 px-6 text-[10px] font-black text-on-surface-variant uppercase tracking-[0.2em] w-[40%]">Họ và tên</th>
-                <th className="py-5 px-6 text-[10px] font-black text-on-surface-variant uppercase tracking-[0.2em]">Chức vụ / Vai trò</th>
-                <th className="py-5 px-6 text-[10px] font-black text-on-surface-variant uppercase tracking-[0.2em]">Ngày gia nhập</th>
-                {canEdit && <th className="py-5 px-6 text-[10px] font-black text-on-surface-variant uppercase tracking-[0.2em] text-right">Hành động</th>}
+                <th className="py-5 px-6 text-[11px] font-black text-on-surface-variant uppercase tracking-[0.2em] w-[40%]">Họ và tên</th>
+                <th className="py-5 px-6 text-[11px] font-black text-on-surface-variant uppercase tracking-[0.2em]">Chức vụ / Vai trò</th>
+                <th className="py-5 px-6 text-[11px] font-black text-on-surface-variant uppercase tracking-[0.2em]">Ngày gia nhập</th>
+                {canEdit && <th className="py-5 px-6 text-[11px] font-black text-on-surface-variant uppercase tracking-[0.2em] text-right">Hành động</th>}
               </tr>
             </thead>
             <tbody className="divide-y divide-outline/50">
@@ -265,12 +266,12 @@ export function MembersTable({ group, canEdit }: Props) {
                               {m.parishioner.full_name}
                             </span>
                             {isLeader && (
-                              <span className="inline-flex items-center gap-1 bg-primary text-white text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full shadow-sm">
-                                <Star className="w-2.5 h-2.5 fill-current" /> Leader
+                              <span className="inline-flex items-center gap-1 bg-primary text-white text-[11px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full shadow-sm">
+                                <Star className="w-2.5 h-2.5 fill-current" /> Trưởng nhóm
                               </span>
                             )}
                           </div>
-                          {isLeader && <span className="text-[10px] text-primary font-medium uppercase tracking-tighter">Trưởng ban quản trị</span>}
+                          {isLeader && <span className="text-[11px] text-primary font-medium uppercase tracking-tighter">Trưởng ban quản trị</span>}
                         </div>
                       </div>
                     </td>
@@ -281,15 +282,16 @@ export function MembersTable({ group, canEdit }: Props) {
                             type="text"
                             value={editRole}
                             onChange={(e) => setEditRole(e.target.value)}
+                            aria-label={`Chức vụ của ${m.parishioner.full_name}`}
                             className="px-3 py-1.5 border border-outline rounded-lg text-sm bg-surface w-40 focus:ring-2 focus:ring-primary/20 focus:border-primary focus:outline-none shadow-sm transition-all"
                             autoFocus
                             onKeyDown={(e) => e.key === 'Enter' && handleUpdateRole()}
                           />
                           <div className="flex gap-1">
-                            <button onClick={handleUpdateRole} className="p-1.5 bg-primary text-white rounded-md hover:shadow-md transition-all shadow-sm">
+                            <button type="button" onClick={handleUpdateRole} aria-label="Lưu chức vụ" className="p-1.5 bg-primary text-white rounded-md hover:shadow-md transition-all shadow-sm">
                               <Check className="w-4 h-4" />
                             </button>
-                            <button onClick={() => setEditingId(null)} className="p-1.5 bg-surface border border-outline text-on-surface rounded-md hover:bg-surface-variant">
+                            <button type="button" onClick={() => setEditingId(null)} aria-label="Hủy sửa chức vụ" className="p-1.5 bg-surface border border-outline text-on-surface rounded-md hover:bg-surface-variant">
                               <X className="w-4 h-4" />
                             </button>
                           </div>
@@ -312,18 +314,20 @@ export function MembersTable({ group, canEdit }: Props) {
                     </td>
                     {canEdit && (
                       <td className="py-4 px-6 text-right">
-                        <div className="flex items-center justify-end gap-1 opacity-0 group-hover/row:opacity-100 transition-opacity">
+                        <div className="flex items-center justify-end gap-1 opacity-0 group-hover/row:opacity-100 focus-within:opacity-100 transition-opacity">
                           <button
                             onClick={() => startEdit(m.id, m.role)}
                             className="p-3 text-primary hover:bg-primary/5 rounded-xl transition-all active:scale-90"
                             title="Chỉnh sửa chức vụ"
+                            aria-label={`Sửa chức vụ của ${m.parishioner.full_name}`}
                           >
                             <Edit2 className="w-4 h-4" />
                           </button>
                           <button
                             onClick={() => handleRemove(m.id, isLeader)}
-                            className="p-3 text-red-600 hover:bg-red-50 rounded-xl transition-all active:scale-90"
+                            className="p-3 text-error hover:bg-error-bg rounded-xl transition-all active:scale-90"
                             title="Xóa ra khỏi nhóm"
+                            aria-label={`Xóa ${m.parishioner.full_name} khỏi hội đoàn`}
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>

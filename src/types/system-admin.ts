@@ -263,3 +263,40 @@ export interface StorageOverview {
   churches: ChurchStorageRow[];
   errors: { section: 'database' | 'files' | 'backups'; code: string }[];
 }
+
+// ─── Infrastructure (GET/PATCH /system-admin/infrastructure) ─────────────────
+
+export type InfraExpiryKey = 'ghcr_token' | 'domain';
+export type InfraExpiryLevel = 'ok' | 'warning' | 'expired';
+
+/** Something that lapses; its date is kept in the DB and moved after a renewal. */
+export interface InfraExpiry {
+  key: InfraExpiryKey;
+  name: string;
+  provider: string;
+  account: string;
+  renewUrl: string;
+  howToRenew: string[];
+  impact: string;
+  /** YYYY-MM-DD */
+  expiresAt: string;
+  daysLeft: number;
+  level: InfraExpiryLevel;
+  updatedAt: string;
+  updatedBy: string | null;
+}
+
+/** External service with no expiry date. */
+export interface InfraService {
+  name: string;
+  usedFor: string;
+  account: string | null;
+}
+
+export interface InfraOverview {
+  /** Vietnam date the levels were computed for, YYYY-MM-DD */
+  today: string;
+  warnMonths: number;
+  expiries: InfraExpiry[];
+  services: InfraService[];
+}

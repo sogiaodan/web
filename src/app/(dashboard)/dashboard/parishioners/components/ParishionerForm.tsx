@@ -1,176 +1,29 @@
 'use client';
 
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { Loader2 } from 'lucide-react';
 import { ParishionerDetail, ParishionerLookup, ParishionerGender } from '@/types/parishioner';
 import { SaintNameSelect } from '@/components/dashboard/shared/SaintNameSelect';
-import { FieldLabel, FieldError, SectionHeader, getInputCls } from '@/components/dashboard/shared/FormPrimitives';
+import { FieldLabel, FieldError, SectionHeader, getInputCls, errorId, fieldA11y, focusFirstInvalid } from '@/components/dashboard/shared/FormPrimitives';
+import { useLeaveGuard } from '@/components/dashboard/shared/UnsavedChanges';
 import { GenderSelect } from '@/components/dashboard/shared/GenderSelect';
 import { DatePicker } from '@/components/dashboard/shared/DatePicker';
-// ─── Typeahead Lookup ─────────────────────────────────────────────────────────
-
-interface TypeaheadResult {
-  id: string;
-  label: string;
-  sub?: string;
-}
-
-function TypeaheadInput<T>({
-  label,
-  required,
-  value,
-  displayText,
-  onDisplayTextChange,
-  onSelect,
-  onClear,
-  fetchUrl,
-  mapResult,
-  placeholder,
-  disabled,
-  error,
-  gender,
-}: {
-  label: string;
-  required?: boolean;
-  value: string;
-  displayText: string;
-  onDisplayTextChange: (v: string) => void;
-  onSelect: (item: TypeaheadResult) => void;
-  onClear: () => void;
-  fetchUrl: (q: string) => string;
-  mapResult: (data: T) => TypeaheadResult;
-  placeholder: string;
-  disabled?: boolean;
-  error?: string;
-  gender?: 'MALE' | 'FEMALE';
-}) {
-  const [results, setResults] = useState<TypeaheadResult[]>([]);
-  const [open, setOpen] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const debounceRef = useRef<NodeJS.Timeout | null>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const handler = (e: MouseEvent) => {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
-        setOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handler);
-    return () => document.removeEventListener('mousedown', handler);
-  }, []);
-
-  const search = useCallback(
-    (q: string) => {
-      if (!q.trim() || q.trim().length < 1) {
-        setResults([]);
-        setOpen(false);
-        return;
-      }
-      if (debounceRef.current) clearTimeout(debounceRef.current);
-      setLoading(true);
-      setOpen(true);
-      debounceRef.current = setTimeout(async () => {
-        try {
-          let url = fetchUrl(q);
-          if (gender) url += `&gender=${gender}`;
-          const res = await fetch(url, { credentials: 'include' });
-          if (res.ok) {
-            const body = await res.json() as { data?: { items?: unknown[] } | unknown[] };
-            const data = (body.data && !Array.isArray(body.data) ? (body.data.items || []) : (body.data || [])).map((item) => mapResult(item as T));
-            setResults(data);
-          }
-        } catch {
-          setResults([]);
-        } finally {
-          setLoading(false);
-        }
-      }, 600);
-    },
-    [fetchUrl, mapResult, gender]
-  );
-
-  const handleChange = (v: string) => {
-    onDisplayTextChange(v);
-    if (!v) {
-      onClear();
-      setResults([]);
-      setOpen(false);
-      return;
-    }
-    search(v);
-  };
-
-  return (
-    <div className="space-y-1.5 relative" ref={containerRef}>
-      <FieldLabel required={required}>{label}</FieldLabel>
-      <div className="relative">
-        <span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-[#78716C] text-lg pointer-events-none">
-          person_search
-        </span>
-        <input
-          type="text"
-          value={displayText}
-          onChange={(e) => handleChange(e.target.value)}
-          placeholder={placeholder}
-          disabled={disabled}
-          className={`${getInputCls(disabled, !!error)} pl-10 pr-10`}
-        />
-        {value && (
-          <button
-            type="button"
-            onClick={() => { onClear(); onDisplayTextChange(''); setResults([]); setOpen(false); }}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-[#78716C] hover:text-primary transition-colors"
-          >
-            <span className="material-symbols-outlined text-lg">close</span>
-          </button>
-        )}
-      </div>
-      <FieldError message={error} />
-
-      {/* Dropdown */}
-      {open && displayText && (
-        <div className="absolute left-0 right-0 top-full mt-1 bg-surface border border-[#E7E5E4] rounded shadow-lg z-30 max-h-52 overflow-y-auto">
-          {loading ? (
-            <div className="p-4 text-center text-sm text-[#78716C] font-body">Đang tìm kiếm...</div>
-          ) : results.length > 0 ? (
-            <ul>
-              {results.map((r) => (
-                <li
-                  key={r.id}
-                  onClick={() => { onSelect(r); onDisplayTextChange(r.label); setOpen(false); }}
-                  className="px-4 py-3 hover:bg-[#F5F5F4] cursor-pointer flex items-start justify-between gap-2 border-b border-[#E7E5E4] last:border-0 transition-colors"
-                >
-                  <div>
-                    <p className="text-sm font-semibold text-[#1C1917] font-body">{r.label}</p>
-                    {r.sub && <p className="text-xs text-[#78716C] font-body">{r.sub}</p>}
-                  </div>
-                  <span className="material-symbols-outlined text-sm text-[#78716C] shrink-0 mt-0.5">check_circle</span>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <div className="p-4 text-center text-sm text-[#78716C] font-body italic">Không tìm thấy kết quả</div>
-          )}
-        </div>
-      )}
-    </div>
-  );
-}
-
+import { TypeaheadInput, type TypeaheadResult } from '@/components/dashboard/shared/TypeaheadInput';
+import Link from 'next/link';
+import { apiFetch } from '@/lib/api-client';
+import { formatDate } from '@/lib/utils';
 // ─── Form state ───────────────────────────────────────────────────────────────
 
 interface FormData {
   christian_name: string;
   full_name: string;
   nick_name: string;
-  gender: ParishionerGender;
+  gender: ParishionerGender | '';
   birth_date: string;
   father_id: string;
   mother_id: string;
-  household_id: string;
   phone_number: string;
   occupation: string;
   is_non_catholic: boolean;
@@ -184,7 +37,30 @@ interface FormErrors {
   full_name?: string;
   gender?: string;
   birth_date?: string;
+  father_id?: string;
+  mother_id?: string;
 }
+
+// On-screen order of the validated fields, with the id each control carries
+// and the name used in the "please check" toast.
+const FIELD_ORDER: { key: keyof FormErrors; id: string; name: string }[] = [
+  { key: 'gender', id: 'pf-gender', name: 'Giới tính' },
+  { key: 'christian_name', id: 'pf-christian-name', name: 'Tên Thánh' },
+  { key: 'full_name', id: 'pf-full-name', name: 'Họ và tên' },
+  { key: 'birth_date', id: 'pf-birth-date', name: 'Ngày sinh' },
+  { key: 'father_id', id: 'pf-father', name: 'Thân phụ' },
+  { key: 'mother_id', id: 'pf-mother', name: 'Thân mẫu' },
+];
+
+interface DuplicateMatch {
+  id: string;
+  christian_name: string | null;
+  full_name: string;
+  birth_date: string | null;
+}
+
+const normalizeName = (v: string) =>
+  v.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'd').toLowerCase().replace(/\s+/g, ' ').trim();
 
 // ─── Main Component ───────────────────────────────────────────────────────────
 
@@ -194,6 +70,8 @@ interface Props {
 }
 
 import { useCreateParishioner, useUpdateParishioner } from '../queries/useParishionerMutations';
+import { personDetails, personName } from '@/lib/person-label';
+import { maritalOptions } from '@/lib/marital-status';
 
 export function ParishionerForm({ initialData, isEdit = false }: Props) {
   const router = useRouter();
@@ -203,22 +81,22 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
 
   const [errors, setErrors] = useState<FormErrors>({});
 
-  const [formData, setFormData] = useState<FormData>({
+  const [formData, setFormData] = useState<FormData>(() => ({
     christian_name: initialData?.christian_name ?? '',
     full_name: initialData?.full_name ?? '',
     nick_name: initialData?.nick_name ?? '',
-    gender: initialData?.gender ?? 'MALE',
+    // No default: a skipped choice must not silently save a woman as Nam.
+    gender: initialData?.gender ?? '',
     birth_date: initialData?.birth_date ? initialData.birth_date.split('T')[0] : '',
     father_id: initialData?.father?.id ?? '',
     mother_id: initialData?.mother?.id ?? '',
-    household_id: initialData?.household?.id ?? '',
     phone_number: initialData?.phone_number ?? '',
     occupation: initialData?.occupation ?? '',
     is_non_catholic: initialData?.is_non_catholic ?? false,
     status: initialData?.status ?? 'RESIDING',
     marital_status: initialData?.marital_status ?? 'SINGLE',
     date_of_death: initialData?.date_of_death ? initialData.date_of_death.split('T')[0] : '',
-  });
+  }));
 
   // Typeahead display texts
   const [fatherText, setFatherText] = useState(
@@ -231,15 +109,23 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
       ? [initialData.mother.christian_name, initialData.mother.full_name].filter(Boolean).join(' ')
       : ''
   );
-  const [householdText, setHouseholdText] = useState(
-    initialData?.household?.household_code ?? ''
-  );
+
+  const [duplicates, setDuplicates] = useState<DuplicateMatch[] | null>(null);
+  const [saved, setSaved] = useState(false);
+
+  // What the form held when it opened, to tell whether anything was typed.
+  const snapshot = JSON.stringify([formData, fatherText, motherText]);
+  const [initialSnapshot] = useState(snapshot);
+  const isDirty = !saved && snapshot !== initialSnapshot;
+  const { requestLeave, dialog: leaveDialog } = useLeaveGuard(isDirty);
+  const isChildAtHome = isEdit && !!initialData?.household?.id && initialData?.relationship_to_head === 'CHILD' && initialData?.marital_status !== 'MARRIED';
+  const exitHref = isEdit && initialData?.id ? `/dashboard/parishioners/${initialData.id}` : '/dashboard/parishioners';
 
   const set = (key: keyof FormData, value: FormData[keyof FormData]) =>
     setFormData((p) => ({ ...p, [key]: value }));
 
   // ── Validation ────────────────────────────────────────────────────────────
-  const validate = (): boolean => {
+  const validate = (): FormErrors => {
     const newErrors: FormErrors = {};
     if (!formData.is_non_catholic && !formData.christian_name.trim()) {
       newErrors.christian_name = 'Tên Thánh là bắt buộc đối với Giáo dân';
@@ -247,28 +133,57 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
     if (!formData.full_name.trim()) newErrors.full_name = 'Họ và tên là bắt buộc';
     if (!formData.gender) newErrors.gender = 'Vui lòng chọn giới tính';
     if (!formData.birth_date) newErrors.birth_date = 'Ngày sinh là bắt buộc';
+    // Text typed without picking a suggestion links nobody: say so instead of dropping it.
+    if (fatherText.trim() && !formData.father_id) newErrors.father_id = 'Chưa chọn giáo dân từ danh sách gợi ý';
+    if (motherText.trim() && !formData.mother_id) newErrors.mother_id = 'Chưa chọn giáo dân từ danh sách gợi ý';
     setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
+    return newErrors;
   };
 
   // ── Submit ────────────────────────────────────────────────────────────────
-  const handleSubmit = async (e: React.FormEvent) => {
+  // Same name and birth date already in the parish: show them before creating.
+  const findDuplicates = async (): Promise<DuplicateMatch[]> => {
+    try {
+      const found = await apiFetch<DuplicateMatch[]>(
+        `/api/v1/parishioners/search?q=${encodeURIComponent(formData.full_name.trim())}&limit=20`,
+      );
+      const name = normalizeName(formData.full_name);
+      return (found || []).filter((p) =>
+        normalizeName(p.full_name) === name && (p.birth_date || '').slice(0, 10) === formData.birth_date,
+      );
+    } catch {
+      return []; // the check is a help, not a gate: never block saving on it
+    }
+  };
+
+  const handleSubmit = async (e: React.SyntheticEvent, confirmedDuplicate = false) => {
     e.preventDefault();
-    if (!validate()) {
-      toast.error('Vui lòng kiểm tra lại thông tin');
+    const found = validate();
+    const invalid = FIELD_ORDER.filter((f) => found[f.key]);
+    if (invalid.length > 0) {
+      toast.error(`Vui lòng kiểm tra: ${invalid.map((f) => f.name).join(', ')}`);
+      focusFirstInvalid(invalid.map((f) => f.id));
       return;
     }
+
+    if (!isEdit && !confirmedDuplicate) {
+      const matches = await findDuplicates();
+      if (matches.length > 0) {
+        setDuplicates(matches);
+        return;
+      }
+    }
+    setDuplicates(null);
 
     try {
       const payload = {
         christian_name: formData.christian_name || undefined,
         full_name: formData.full_name,
         nick_name: formData.nick_name || undefined,
-        gender: formData.gender,
+        gender: formData.gender as ParishionerGender,
         birth_date: formData.birth_date || undefined,
         father_id: formData.father_id || undefined,
         mother_id: formData.mother_id || undefined,
-        household_id: formData.household_id || undefined,
         phone_number: formData.phone_number || undefined,
         occupation: formData.occupation || undefined,
         is_non_catholic: formData.is_non_catholic,
@@ -288,19 +203,19 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
         
         if (isMaritalProtected) {
           delete updateData.marital_status;
-          // A head or spouse leaves a household only through the household screens.
-          delete updateData.household_id;
         }
 
         // A cleared link must reach the API as null: undefined (dropped from
         // the JSON) would keep the old value.
-        for (const key of ['father_id', 'mother_id', 'household_id'] as const) {
+        for (const key of ['father_id', 'mother_id'] as const) {
           if (key in updateData && !formData[key]) updateData[key] = null;
         }
         
         await updateMutation.mutateAsync(updateData);
+        setSaved(true);
       } else {
         const result = await createMutation.mutateAsync(payload);
+        setSaved(true);
         const targetId = result.id;
         router.push(`/dashboard/parishioners/${targetId}`);
         router.refresh();
@@ -328,49 +243,37 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
 
   const mapParishioner = (p: ParishionerLookup): TypeaheadResult => ({
     id: p.id,
-    label: [p.christian_name, p.full_name].filter(Boolean).join(' ') + (p.nick_name ? ` (${p.nick_name})` : ''),
-    sub: p.birth_date
-      ? `Ngày sinh: ${new Date(p.birth_date).toLocaleDateString('vi-VN')}`
-      : undefined,
+    label: personName(p),
+    sub: personDetails(p),
   });
 
-  // ── Household search factory ──────────────────────────────────────────────
-  const householdFetchUrl = (q: string) =>
-    `/api/v1/households?search=${encodeURIComponent(q)}&limit=8`;
-
-  const mapHousehold = (h: { id: string; household_code: string; head?: { full_name: string } }): TypeaheadResult => ({
-    id: h.id,
-    label: `Mã hộ: ${h.household_code}`,
-    sub: h.head ? `Chủ hộ: ${h.head.full_name}` : undefined,
-  });
-
-  const handleClearParent = (type: 'FATHER' | 'MOTHER') => {
-    set(type === 'FATHER' ? 'father_id' : 'mother_id', '');
-
-    if (formData.household_id) {
-      const parentLabel = type === 'FATHER' ? 'Thân phụ' : 'Thân mẫu';
-      toast.warning(
-        `Cảnh báo: Giáo dân sẽ tự động bị xóa khỏi Hộ giáo do mất kết nối với ${parentLabel}.`
-      );
-      set('household_id', '');
-      setHouseholdText('');
-    }
-  };
 
   return (
     <form onSubmit={handleSubmit} noValidate>
+      {leaveDialog}
       <div className="space-y-8">
         {/* ── Section 1: Personal Info ──────────────────────────────────────── */}
-        <div className="bg-surface border border-[#E7E5E4] rounded p-6">
+        <div className="bg-surface border border-outline rounded p-4 sm:p-6">
           <SectionHeader
             icon="person"
             title="Thông tin cá nhân"
             subtitle="Tên Thánh, họ tên, ngày sinh và giới tính"
           />
 
+          <GenderSelect
+            id="pf-gender"
+            value={formData.gender}
+            onChange={(g) => { set('gender', g); if (errors.gender) setErrors(p => ({ ...p, gender: undefined })); }}
+            disabled={isSubmitting}
+            required
+            error={errors.gender}
+            className="mb-6"
+          />
+
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {!formData.is_non_catholic && (
               <SaintNameSelect
+                id="pf-christian-name"
                 value={formData.christian_name}
                 onChange={(val) => {
                   set('christian_name', val);
@@ -385,32 +288,39 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
 
             {/* Full Name */}
             <div className="space-y-1.5">
-              <FieldLabel required>Họ và Tên</FieldLabel>
+              <FieldLabel htmlFor="pf-full-name" required>Họ và Tên</FieldLabel>
               <input
+                {...fieldA11y('pf-full-name', errors.full_name)}
+                aria-required="true"
                 type="text"
+                autoComplete="off"
                 value={formData.full_name}
                 onChange={(e) => { set('full_name', e.target.value); if (errors.full_name) setErrors(p => ({ ...p, full_name: undefined })); }}
                 placeholder="Nguyễn Văn An"
                 disabled={isSubmitting}
                 className={getInputCls(isSubmitting, !!errors.full_name)}
               />
-              <FieldError message={errors.full_name} />
+              <FieldError id={errorId('pf-full-name')} message={errors.full_name} />
             </div>
 
             {/* Nick Name */}
             <div className="space-y-1.5">
-              <FieldLabel>Bí danh</FieldLabel>
+              <FieldLabel htmlFor="pf-nick-name">Bí danh</FieldLabel>
               <input
+                id="pf-nick-name"
                 type="text"
+                autoComplete="off"
                 value={formData.nick_name}
                 onChange={(e) => set('nick_name', e.target.value)}
                 placeholder="Tên hay gọi (nếu có)"
+                disabled={isSubmitting}
                 className={getInputCls(isSubmitting)}
               />
             </div>
 
             {/* Birth Date */}
             <DatePicker
+              id="pf-birth-date"
               label="Ngày sinh"
               required
               value={formData.birth_date}
@@ -425,30 +335,32 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
 
             <div className="space-y-1.5">
               <div className="flex items-center gap-2 h-6 mb-2">
-                <FieldLabel required className="!mb-0">Trạng thái</FieldLabel>
+                <FieldLabel htmlFor="pf-status" required className="!mb-0">Trạng thái</FieldLabel>
               </div>
               <div className="relative">
                 <select
+                  id="pf-status"
                   value={formData.status}
                   onChange={(e) => set('status', e.target.value)}
                   disabled={isSubmitting}
                   className={`${getInputCls(isSubmitting)} appearance-none pr-10`}
                 >
-                  <option value="RESIDING">Đang sinh hoạt</option>
+                  <option value="RESIDING">Đang cư trú</option>
                   <option value="ABSENT">Vắng mặt</option>
                   <option value="MOVED">Chuyển xứ</option>
                   <option value="DECEASED">Đã qua đời</option>
                 </select>
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-[#78716C] text-lg pointer-events-none">
+                <span aria-hidden="true" className="absolute right-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-lg pointer-events-none">
                   expand_more
                 </span>
               </div>
             </div>
 
-            {/* Marital Status */}
+            {/* Marital Status. A child in a household is unmarried (domain.md,
+                "Family links"); older records already married keep the option. */}
             <div className="space-y-1.5">
               <div className="flex items-center gap-2 group/label relative h-6 mb-2">
-                <FieldLabel required className="!mb-0">Tình trạng hôn phối</FieldLabel>
+                <FieldLabel htmlFor="pf-marital-status" required className="!mb-0">Tình trạng hôn phối</FieldLabel>
                 
                 {/* Info Icon & Popover for protected status */}
                 {isEdit && !!initialData?.household?.id && (initialData?.relationship_to_head === 'HEAD' || initialData?.relationship_to_head === 'SPOUSE') && (
@@ -468,7 +380,7 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
                       <button
                         type="button"
                         onClick={() => router.push(`/dashboard/households/${initialData.household!.id}`)}
-                        className="w-full h-8 flex items-center justify-center gap-1.5 bg-[#8B2635] text-white text-[10px] font-bold rounded-sm hover:bg-[#8B2635]/90 transition-all uppercase tracking-wider"
+                        className="w-full h-8 flex items-center justify-center gap-1.5 bg-[#8B2635] text-white text-[11px] font-bold rounded-sm hover:bg-[#8B2635]/90 transition-all uppercase tracking-wider"
                       >
                         <span className="material-symbols-outlined text-[14px]">family_history</span>
                         Đi tới trang Hộ giáo
@@ -479,25 +391,32 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
               </div>
               <div className="relative">
                 <select
+                  id="pf-marital-status"
+                  aria-describedby={isChildAtHome ? 'pf-marital-hint' : undefined}
                   value={formData.marital_status}
                   onChange={(e) => set('marital_status', e.target.value)}
                   disabled={isSubmitting || (isEdit && !!initialData?.household?.id && (initialData?.relationship_to_head === 'HEAD' || initialData?.relationship_to_head === 'SPOUSE'))}
                   className={`${getInputCls(isSubmitting || (isEdit && !!initialData?.household?.id && (initialData?.relationship_to_head === 'HEAD' || initialData?.relationship_to_head === 'SPOUSE')))} appearance-none pr-10`}
                 >
-                  <option value="SINGLE">Độc Thân</option>
-                  <option value="MARRIED">Đã Kết Hôn</option>
-                  <option value="RELIGIOUS">Tu Sĩ</option>
-                  <option value="PRIEST">Linh Mục</option>
+                  {maritalOptions({ allowMarried: !isChildAtHome }).map((o) => (
+                    <option key={o.value} value={o.value}>{o.label}</option>
+                  ))}
                 </select>
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-[#78716C] text-lg pointer-events-none">
+                <span aria-hidden="true" className="absolute right-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-lg pointer-events-none">
                   expand_more
                 </span>
               </div>
+              {isChildAtHome && (
+                <p id="pf-marital-hint" className="text-sm text-on-surface-variant">
+                  Người đang là con trong hộ cha mẹ thì chưa kết hôn. Khi kết hôn, hãy ghi Hôn phối và chọn &ldquo;Tạo hộ mới&rdquo;, hoặc dùng Tách hộ ở trang hộ giáo.
+                </p>
+              )}
             </div>
 
             {/* Date of Death (Conditional) */}
             {formData.status === 'DECEASED' && (
               <DatePicker
+                id="pf-date-of-death"
                 label="Ngày qua đời"
                 value={formData.date_of_death}
                 onChange={(val) => set('date_of_death', val)}
@@ -507,38 +426,25 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
             )}
           </div>
 
-          <GenderSelect
-            value={formData.gender}
-            onChange={(g) => { set('gender', g); if (errors.gender) setErrors(p => ({ ...p, gender: undefined })); }}
-            disabled={isSubmitting}
-            required
-            error={errors.gender}
-            className="mt-6"
-          />
-
           {/* Non-Catholic checkbox */}
           <div className="mt-4">
-            <label className="flex items-center gap-3 cursor-pointer group w-fit">
-              <div
-                className={`w-5 h-5 rounded border-2 flex items-center justify-center transition-all ${
-                  formData.is_non_catholic
-                    ? 'bg-primary border-primary'
-                    : 'border-[#E7E5E4] group-hover:border-primary/50'
-                }`}
-                onClick={() => {
-                  const newVal = !formData.is_non_catholic;
+            <label className="inline-flex min-h-11 items-center gap-3 cursor-pointer w-fit">
+              <input
+                type="checkbox"
+                checked={formData.is_non_catholic}
+                disabled={isSubmitting}
+                onChange={(e) => {
+                  const newVal = e.target.checked;
                   setFormData(p => ({
                     ...p,
                     is_non_catholic: newVal,
                     christian_name: newVal ? '' : p.christian_name
                   }));
+                  if (newVal && errors.christian_name) setErrors(p => ({ ...p, christian_name: undefined }));
                 }}
-              >
-                {formData.is_non_catholic && (
-                  <span className="material-symbols-outlined text-white text-xs">check</span>
-                )}
-              </div>
-              <span className="text-sm font-body text-[#1C1917]">
+                className="h-5 w-5 shrink-0 cursor-pointer rounded-sm accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+              />
+              <span className="text-sm font-body text-on-surface">
                 Không phải Công giáo (vợ/chồng khác đạo)
               </span>
             </label>
@@ -546,7 +452,7 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
         </div>
 
         {/* ── Section 2: Family Info ────────────────────────────────────────── */}
-        <div className="bg-surface border border-[#E7E5E4] rounded p-6">
+        <div className="bg-surface border border-outline rounded p-4 sm:p-6">
           <SectionHeader
             icon="family_restroom"
             title="Thông tin gia đình"
@@ -556,12 +462,14 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Father */}
             <TypeaheadInput
+              id="pf-father"
               label="Thân phụ (Cha)"
               value={formData.father_id}
               displayText={fatherText}
               onDisplayTextChange={setFatherText}
-              onSelect={(item) => set('father_id', item.id)}
-              onClear={() => handleClearParent('FATHER')}
+              onSelect={(item) => { set('father_id', item.id); setErrors(p => ({ ...p, father_id: undefined })); }}
+              error={errors.father_id}
+              onClear={() => set('father_id', '')}
               fetchUrl={parishionerFetchUrl}
               mapResult={mapParishioner}
               placeholder="Tìm kiếm giáo dân nam..."
@@ -571,12 +479,14 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
 
             {/* Mother */}
             <TypeaheadInput
+              id="pf-mother"
               label="Thân mẫu (Mẹ)"
               value={formData.mother_id}
               displayText={motherText}
               onDisplayTextChange={setMotherText}
-              onSelect={(item) => set('mother_id', item.id)}
-              onClear={() => handleClearParent('MOTHER')}
+              onSelect={(item) => { set('mother_id', item.id); setErrors(p => ({ ...p, mother_id: undefined })); }}
+              error={errors.mother_id}
+              onClear={() => set('mother_id', '')}
               fetchUrl={parishionerFetchUrl}
               mapResult={mapParishioner}
               placeholder="Tìm kiếm giáo dân nữ..."
@@ -585,28 +495,30 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
             />
           </div>
 
-          {/* Household */}
+          {/* Household: shown only. Joining, changing or leaving a household,
+              and the role in it, go through the household screens so the
+              family links stay right (docs/domain.md, "Families"). */}
           <div className="mt-6">
-            <TypeaheadInput
-              label="Hộ giáo"
-              value={formData.household_id}
-              displayText={householdText}
-              onDisplayTextChange={setHouseholdText}
-              onSelect={(item) => set('household_id', item.id)}
-              onClear={() => set('household_id', '')}
-              fetchUrl={householdFetchUrl}
-              mapResult={mapHousehold}
-              placeholder="Tìm kiếm mã hộ giáo..."
-              disabled={isSubmitting}
-            />
-            <p className="mt-1.5 text-xs font-body text-[#78716C] italic">
-              Lưu ý: Hộ giáo xác định giáo khu và tình trạng cư trú của giáo dân.
+            <p className="block text-[11px] font-bold text-on-surface-variant uppercase tracking-[0.12em] font-body mb-2">Hộ giáo</p>
+            {initialData?.household ? (
+              <Link
+                href={`/dashboard/households/${initialData.household.id}`}
+                className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-primary underline"
+              >
+                <span className="material-symbols-outlined text-lg" aria-hidden="true">home</span>
+                Mã hộ: {initialData.household.household_code}
+              </Link>
+            ) : (
+              <p className="text-sm text-on-surface">Chưa thuộc hộ nào.</p>
+            )}
+            <p className="mt-1.5 text-sm text-on-surface-variant">
+              Thêm vào hộ, đổi hộ hoặc đổi quan hệ với chủ hộ ở trang Hộ giáo (Thêm thành viên, Tách hộ).
             </p>
           </div>
         </div>
 
         {/* ── Section 3: Contact Info ───────────────────────────────────────── */}
-        <div className="bg-surface border border-[#E7E5E4] rounded p-6">
+        <div className="bg-surface border border-outline rounded p-4 sm:p-6">
           <SectionHeader
             icon="contact_phone"
             title="Thông tin liên hệ"
@@ -615,13 +527,16 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-1.5">
-              <FieldLabel>Số điện thoại</FieldLabel>
+              <FieldLabel htmlFor="pf-phone">Số điện thoại</FieldLabel>
               <div className="relative">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-[#78716C] text-lg pointer-events-none">
+                <span aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-lg pointer-events-none">
                   phone
                 </span>
                 <input
+                  id="pf-phone"
                   type="tel"
+                  inputMode="tel"
+                  autoComplete="off"
                   value={formData.phone_number}
                   onChange={(e) => set('phone_number', e.target.value)}
                   placeholder="09xxx..."
@@ -632,12 +547,13 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
             </div>
 
             <div className="space-y-1.5">
-              <FieldLabel>Nghề nghiệp</FieldLabel>
+              <FieldLabel htmlFor="pf-occupation">Nghề nghiệp</FieldLabel>
               <div className="relative">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-[#78716C] text-lg pointer-events-none">
+                <span aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-lg pointer-events-none">
                   work
                 </span>
                 <input
+                  id="pf-occupation"
                   type="text"
                   value={formData.occupation}
                   onChange={(e) => set('occupation', e.target.value)}
@@ -653,19 +569,57 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
         {/* ── Info note ─────────────────────────────────────────────────────── */}
         <div className="flex gap-3 bg-[#F5F5F4] border border-[#E7E5E4] rounded p-4">
           <span className="material-symbols-outlined text-primary text-lg shrink-0">info</span>
-          <p className="text-xs font-body text-[#78716C] leading-relaxed">
+          <p className="text-xs font-body text-on-surface-variant leading-relaxed">
             Dữ liệu sau khi lưu sẽ tự động được đồng bộ với hệ thống Tiến trình Bí tích và Gia phả Ba đời.
             Thông tin Bí tích có thể được cập nhật riêng sau khi tạo hồ sơ.
           </p>
         </div>
 
+        {/* ── Possible duplicate ────────────────────────────────────────────── */}
+        {duplicates && duplicates.length > 0 && (
+          <div role="alert" className="rounded-sm border border-secondary/20 bg-secondary-container p-4 text-sm text-secondary">
+            <p className="flex items-center gap-2 font-semibold">
+              <span className="material-symbols-outlined text-lg leading-none" aria-hidden="true">warning</span>
+              Đã có {duplicates.length} giáo dân trùng họ tên và ngày sinh
+            </p>
+            <ul className="mt-2 space-y-1 pl-7">
+              {duplicates.map((d) => (
+                <li key={d.id}>
+                  <Link href={`/dashboard/parishioners/${d.id}`} target="_blank" className="font-semibold underline">
+                    {[d.christian_name, d.full_name].filter(Boolean).join(' ')}
+                  </Link>
+                  {d.birth_date ? `, sinh ngày ${formatDate(d.birth_date)}` : ''}
+                </li>
+              ))}
+            </ul>
+            <p className="mt-2 pl-7">Kiểm tra lại để tránh nhập một người hai lần. Nếu đây là người khác, bạn vẫn có thể lưu.</p>
+            <div className="mt-3 flex flex-col gap-2 pl-7 sm:flex-row">
+              <button
+                type="button"
+                onClick={(e) => handleSubmit(e, true)}
+                disabled={isSubmitting}
+                className="min-h-[44px] px-4 rounded-sm border border-secondary/40 bg-surface font-semibold text-secondary hover:bg-secondary-container transition-colors disabled:opacity-50"
+              >
+                Vẫn lưu giáo dân mới
+              </button>
+              <button
+                type="button"
+                onClick={() => setDuplicates(null)}
+                className="min-h-[44px] px-4 rounded-sm font-semibold text-secondary hover:underline"
+              >
+                Đóng
+              </button>
+            </div>
+          </div>
+        )}
+
         {/* ── Actions ───────────────────────────────────────────────────────── */}
         <div className="flex flex-col-reverse sm:flex-row items-center justify-end gap-3 pt-2">
           <button
             type="button"
-            onClick={() => router.back()}
+            onClick={() => requestLeave(() => router.push(exitHref))}
             disabled={isSubmitting}
-            className="w-full sm:w-auto h-12 px-6 border border-[#E7E5E4] text-[#1C1917] text-sm font-medium rounded hover:bg-[#F5F5F4] transition-all active:scale-95 disabled:opacity-50"
+            className="w-full sm:w-auto h-12 px-6 border border-outline text-on-surface text-sm font-medium rounded hover:bg-hover-bg transition-all active:scale-95 disabled:opacity-50"
           >
             Hủy
           </button>

@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/components/providers/auth-provider';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
+import { useDialogFocus } from '@/components/dashboard/shared/useDialogFocus';
 import {
   usePriestsQuery,
   useCreatePriest,
@@ -67,6 +68,7 @@ type PriestFormValues = z.infer<typeof priestSchema>;
 
 // ─── Sub-Components ───────────────────────────────────────────────────────────
 
+
 /** Individual table row action menu */
 function RowActionMenu({
   priest,
@@ -98,7 +100,9 @@ function RowActionMenu({
     <div className="relative" ref={menuRef}>
       <button
         type="button"
-        aria-label="Tùy chọn"
+        aria-label={`Tùy chọn cho ${[priest.christian_name, priest.full_name].filter(Boolean).join(' ')}`}
+        aria-haspopup="menu"
+        aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
         className={`p-2 w-[44px] h-[44px] md:w-[36px] md:h-[36px] rounded-full text-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary flex items-center justify-center ${open ? 'bg-hover-bg text-foreground' : 'hover:bg-hover-bg'}`}
       >
@@ -158,22 +162,22 @@ function PriestTable({
       <table className="w-full text-sm">
         <thead>
           <tr className="bg-surface-container border-b border-outline [&>th:first-child]:rounded-tl [&>th:last-child]:rounded-tr">
-            <th className="text-left px-4 py-3 text-[10px] font-bold uppercase tracking-widest text-on-surface-variant">
+            <th className="text-left px-4 py-3 text-[11px] font-bold uppercase tracking-widest text-on-surface-variant">
               Tên Thánh
             </th>
-            <th className="text-left px-4 py-3 text-[10px] font-bold uppercase tracking-widest text-on-surface-variant">
+            <th className="text-left px-4 py-3 text-[11px] font-bold uppercase tracking-widest text-on-surface-variant">
               Họ và Tên
             </th>
-            <th className="text-left px-4 py-3 text-[10px] font-bold uppercase tracking-widest text-on-surface-variant">
+            <th className="text-left px-4 py-3 text-[11px] font-bold uppercase tracking-widest text-on-surface-variant">
               Loại
             </th>
-            <th className="text-left px-4 py-3 text-[10px] font-bold uppercase tracking-widest text-on-surface-variant">
+            <th className="text-left px-4 py-3 text-[11px] font-bold uppercase tracking-widest text-on-surface-variant">
               Chức vụ
             </th>
-            <th className="text-left px-4 py-3 text-[10px] font-bold uppercase tracking-widest text-on-surface-variant">
+            <th className="text-left px-4 py-3 text-[11px] font-bold uppercase tracking-widest text-on-surface-variant">
               Giáo xứ HT
             </th>
-            <th className="text-left px-4 py-3 text-[10px] font-bold uppercase tracking-widest text-on-surface-variant">
+            <th className="text-left px-4 py-3 text-[11px] font-bold uppercase tracking-widest text-on-surface-variant">
               Trạng thái
             </th>
             {canEdit && (
@@ -198,12 +202,12 @@ function PriestTable({
                 {priest.full_name}
               </td>
               <td className="px-4 py-3">
-                <span className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wide ${TYPE_BADGE_CLASSES[priest.type]}`}>
+                <span className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold uppercase tracking-wide ${TYPE_BADGE_CLASSES[priest.type]}`}>
                   {PRIEST_TYPE_LABELS[priest.type]}
                 </span>
               </td>
               <td className="px-4 py-3">
-                <span className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wide ${POSITION_BADGE_CLASSES[priest.position]}`}>
+                <span className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold uppercase tracking-wide ${POSITION_BADGE_CLASSES[priest.position]}`}>
                   {PRIEST_POSITION_LABELS[priest.position]}
                 </span>
               </td>
@@ -275,18 +279,18 @@ function PriestCardList({
               <span className="font-serif font-bold text-[17px] text-foreground">{priest.full_name}</span>
             </div>
             <div className="flex flex-wrap gap-1.5 mt-2">
-              <span className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wide ${TYPE_BADGE_CLASSES[priest.type]}`}>
+              <span className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold uppercase tracking-wide ${TYPE_BADGE_CLASSES[priest.type]}`}>
                 {PRIEST_TYPE_LABELS[priest.type]}
               </span>
-              <span className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wide ${POSITION_BADGE_CLASSES[priest.position]}`}>
+              <span className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold uppercase tracking-wide ${POSITION_BADGE_CLASSES[priest.position]}`}>
                 {PRIEST_POSITION_LABELS[priest.position]}
               </span>
               {priest.is_active ? (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold uppercase text-emerald-700 bg-emerald-100">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold uppercase text-emerald-700 bg-emerald-100">
                   Đương nhiệm
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold uppercase text-muted bg-surface-container">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold uppercase text-muted bg-surface-container">
                   Đã chuyển xứ
                 </span>
               )}
@@ -398,6 +402,7 @@ function PriestFormDialog({
     } focus:outline-none text-sm text-foreground transition-all disabled:opacity-60 disabled:cursor-not-allowed`;
 
   const isPending = isSubmitting || createMutation.isPending || updateMutation.isPending;
+  const dialogRef = useDialogFocus(true, onClose, isPending);
 
   return (
     <>
@@ -408,14 +413,21 @@ function PriestFormDialog({
       />
 
       {/* Dialog: bottom sheet on mobile, centered on desktop */}
-      <div className="fixed inset-x-0 bottom-0 md:inset-auto md:top-1/2 md:left-1/2 z-50 w-full md:max-w-lg md:-translate-x-1/2 md:-translate-y-1/2">
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="priest-form-title"
+        tabIndex={-1}
+        className="fixed inset-x-0 bottom-0 md:inset-auto md:top-1/2 md:left-1/2 z-50 w-full md:max-w-lg md:-translate-x-1/2 md:-translate-y-1/2 outline-none"
+      >
         <form
           onSubmit={handleSubmit(onSubmit)}
           className="bg-background rounded-t-2xl md:rounded-xl shadow-xl overflow-hidden flex flex-col max-h-[92dvh] md:max-h-[90vh]"
         >
           {/* Header */}
           <div className="px-6 py-5 border-b border-outline flex items-center justify-between bg-surface shrink-0">
-            <h2 className="font-serif text-xl font-bold text-foreground">
+            <h2 id="priest-form-title" className="font-serif text-xl font-bold text-foreground">
               {mode === 'CREATE' ? 'Thêm Linh mục' : 'Chỉnh sửa Linh mục'}
             </h2>
             <button
@@ -433,44 +445,51 @@ function PriestFormDialog({
           <div className="p-6 overflow-y-auto flex-1 space-y-5">
             {/* Christian Name */}
             <div>
-              <label className="block text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mb-1.5">
+              <label htmlFor="priest-christian-name" className="block text-[11px] font-bold text-on-surface-variant uppercase tracking-widest mb-1.5">
                 Tên Thánh
               </label>
               <input
                 {...register('christian_name')}
+                id="priest-christian-name"
+                aria-invalid={errors.christian_name ? true : undefined}
+                aria-describedby={errors.christian_name ? 'priest-christian-name-error' : undefined}
                 disabled={isPending}
                 placeholder="VD: Phêrô, Giuse, Maria..."
                 className={inputCls(!!errors.christian_name)}
               />
               {errors.christian_name && (
-                <p className="mt-1 text-xs text-error">{errors.christian_name.message}</p>
+                <p id="priest-christian-name-error" className="mt-1 text-xs text-error">{errors.christian_name.message}</p>
               )}
             </div>
 
             {/* Full Name */}
             <div>
-              <label className="block text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mb-1.5">
-                Họ và Tên <span className="text-error">*</span>
+              <label htmlFor="priest-full-name" className="block text-[11px] font-bold text-on-surface-variant uppercase tracking-widest mb-1.5">
+                Họ và Tên <span className="text-error" aria-hidden="true">*</span>
               </label>
               <input
                 {...register('full_name')}
+                id="priest-full-name"
+                aria-required="true"
+                aria-invalid={errors.full_name ? true : undefined}
+                aria-describedby={errors.full_name ? 'priest-full-name-error' : undefined}
                 disabled={isPending}
                 placeholder="VD: Nguyễn Văn An"
                 className={inputCls(!!errors.full_name)}
               />
               {errors.full_name && (
-                <p className="mt-1 text-xs text-error">{errors.full_name.message}</p>
+                <p id="priest-full-name-error" className="mt-1 text-xs text-error">{errors.full_name.message}</p>
               )}
             </div>
 
             {/* Type + Position (2-column on desktop) */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mb-1.5">
-                  Loại <span className="text-error">*</span>
+                <label htmlFor="priest-type" className="block text-[11px] font-bold text-on-surface-variant uppercase tracking-widest mb-1.5">
+                  Loại <span className="text-error" aria-hidden="true">*</span>
                 </label>
                 <div className="relative">
-                  <select {...register('type')} disabled={isPending} className={selectCls(!!errors.type)}>
+                  <select {...register('type')} id="priest-type" aria-required="true" disabled={isPending} className={selectCls(!!errors.type)}>
                     <option value="INTERNAL">Trong xứ</option>
                     <option value="EXTERNAL">Ngoài xứ</option>
                   </select>
@@ -479,11 +498,11 @@ function PriestFormDialog({
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mb-1.5">
-                  Chức vụ <span className="text-error">*</span>
+                <label htmlFor="priest-position" className="block text-[11px] font-bold text-on-surface-variant uppercase tracking-widest mb-1.5">
+                  Chức vụ <span className="text-error" aria-hidden="true">*</span>
                 </label>
                 <div className="relative">
-                  <select {...register('position')} disabled={isPending} className={selectCls(!!errors.position)}>
+                  <select {...register('position')} id="priest-position" aria-required="true" disabled={isPending} className={selectCls(!!errors.position)}>
                     <option value="PARISH_PRIEST">Chánh xứ</option>
                     <option value="ASSISTANT_PRIEST">Phó xứ</option>
                     <option value="GUEST">Cha Khách</option>
@@ -496,30 +515,35 @@ function PriestFormDialog({
             {/* Current Parish — only shown for Cha Khách */}
             {position === 'GUEST' && (
               <div>
-                <label className="block text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mb-1.5">
+                <label htmlFor="priest-current-parish" className="block text-[11px] font-bold text-on-surface-variant uppercase tracking-widest mb-1.5">
                   Giáo xứ hiện tại
                 </label>
                 <input
                   {...register('current_parish')}
+                  id="priest-current-parish"
+                  aria-invalid={errors.current_parish ? true : undefined}
+                  aria-describedby={errors.current_parish ? 'priest-current-parish-error' : undefined}
                   disabled={isPending}
                   placeholder="VD: Giáo xứ Thị Nghè"
                   className={inputCls(!!errors.current_parish)}
                 />
                 {errors.current_parish && (
-                  <p className="mt-1 text-xs text-error">{errors.current_parish.message}</p>
+                  <p id="priest-current-parish-error" className="mt-1 text-xs text-error">{errors.current_parish.message}</p>
                 )}
               </div>
             )}
 
             {/* Active Status Toggle */}
             <div>
-              <label className="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mb-1.5 block">
+              <p id="priest-status-label" className="text-[11px] font-bold text-on-surface-variant uppercase tracking-widest mb-1.5 block">
                 Trạng thái
-              </label>
+              </p>
               <button
                 type="button"
                 role="switch"
                 aria-checked={isActive}
+                aria-labelledby="priest-status-label priest-status-value"
+                aria-describedby="priest-status-hint"
                 onClick={() => setValue('is_active', !isActive, { shouldValidate: true })}
                 disabled={isPending}
                 className={`flex items-center gap-3 w-full p-4 border rounded transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary min-h-[48px] ${
@@ -539,10 +563,10 @@ function PriestFormDialog({
                   />
                 </span>
                 <span className="flex flex-col items-start">
-                  <span className="text-sm font-semibold text-foreground">
+                  <span id="priest-status-value" className="text-sm font-semibold text-foreground">
                     {isActive ? 'Đương nhiệm' : 'Đã chuyển xứ'}
                   </span>
-                  <span className="text-xs text-muted">
+                  <span id="priest-status-hint" className="text-xs text-muted">
                     {isActive
                       ? 'Linh mục sẽ xuất hiện trong danh sách chọn khi lập hồ sơ bí tích.'
                       : 'Linh mục sẽ được ẩn khỏi danh sách chọn mới.'}
@@ -598,6 +622,7 @@ function DeleteConfirmationDialog({
   };
 
   const displayName = [priest.christian_name, priest.full_name].filter(Boolean).join(' ');
+  const dialogRef = useDialogFocus(true, onClose, deleteMutation.isPending);
 
   return (
     <>
@@ -605,15 +630,22 @@ function DeleteConfirmationDialog({
         className="fixed inset-0 z-50 bg-foreground/50 transition-opacity"
         onClick={() => !deleteMutation.isPending && onClose()}
       />
-      <div className="fixed inset-x-4 bottom-4 md:inset-auto md:top-1/2 md:left-1/2 z-50 md:w-full md:max-w-md md:-translate-x-1/2 md:-translate-y-1/2">
+      <div
+        ref={dialogRef}
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="priest-delete-title"
+        tabIndex={-1}
+        className="fixed inset-x-4 bottom-4 md:inset-auto md:top-1/2 md:left-1/2 z-50 md:w-full md:max-w-md md:-translate-x-1/2 md:-translate-y-1/2 outline-none"
+      >
         <div className="bg-background rounded-xl shadow-xl overflow-hidden flex flex-col">
           <div className="p-6 pb-4">
             <div className="w-12 h-12 rounded-full bg-error/10 flex items-center justify-center mb-4">
               <Trash2 className="h-6 w-6 text-error" />
             </div>
-            <h3 className="font-serif text-[20px] font-bold text-foreground mb-2">
+            <h2 id="priest-delete-title" className="font-serif text-[20px] font-bold text-foreground mb-2">
               Xóa Linh mục
-            </h3>
+            </h2>
             <p className="text-sm text-foreground">
               Bạn có chắc muốn xóa linh mục{' '}
               <strong className="font-serif text-primary">{displayName}</strong>?
@@ -630,6 +662,7 @@ function DeleteConfirmationDialog({
               type="button"
               onClick={onClose}
               disabled={deleteMutation.isPending}
+              data-autofocus
               className="w-full md:w-auto px-5 py-2 text-sm font-medium text-foreground hover:bg-hover-bg border border-outline rounded min-h-[48px] transition-colors disabled:opacity-50"
             >
               Hủy
@@ -677,6 +710,7 @@ function FilterBar({
             key={opt}
             type="button"
             onClick={() => onChange(opt)}
+            aria-pressed={value === opt}
             className={`px-3 py-1.5 rounded text-xs font-bold uppercase tracking-wide min-h-[36px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
               value === opt
                 ? 'bg-primary text-white'
@@ -717,7 +751,7 @@ export default function PriestsClientPage() {
   return (
     <div className="flex-1 p-4 md:p-6 lg:p-8 lg:max-w-6xl lg:mx-auto">
       {/* Breadcrumb */}
-      <nav className="flex items-center text-sm font-medium text-muted mb-6">
+      <nav aria-label="Đường dẫn" className="flex items-center text-sm font-medium text-muted mb-6">
         <Link href="/settings" className="hover:text-primary transition-colors">
           Cài đặt
         </Link>

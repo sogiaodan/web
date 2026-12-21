@@ -27,7 +27,7 @@ export default function DashboardOverviewPage() {
     return (
       <div className="flex h-full flex-col items-center justify-center p-6 text-center">
         <div className="rounded-full bg-red-50 p-4 mb-4">
-          <RefreshCcw className="h-8 w-8 text-red-600" />
+          <RefreshCcw className="h-8 w-8 text-error" />
         </div>
         <h2 className="text-xl font-serif font-bold text-foreground mb-2">Không thể tải dữ liệu</h2>
         <p className="text-muted text-sm max-w-md mb-6">

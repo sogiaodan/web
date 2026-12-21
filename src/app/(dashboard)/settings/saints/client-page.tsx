@@ -16,6 +16,8 @@ import { useAuth } from '@/components/providers/auth-provider';
 import { SettingsSaintsAPI, SaintName } from '@/lib/api/settings';
 import { toast } from 'sonner';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
+import { useDialogFocus } from '@/components/dashboard/shared/useDialogFocus';
+
 
 export default function SaintsPage() {
   const { user } = useAuth();
@@ -65,7 +67,7 @@ export default function SaintsPage() {
   return (
     <div className="flex-1 p-4 md:p-6 lg:p-8 lg:max-w-5xl lg:mx-auto">
       {/* Breadcrumb */}
-      <nav className="flex items-center text-sm font-medium text-muted mb-6">
+      <nav aria-label="Đường dẫn" className="flex items-center text-sm font-medium text-muted mb-6">
         <Link href="/settings" className="hover:text-primary transition-colors">
           Cài đặt
         </Link>
@@ -101,6 +103,7 @@ export default function SaintsPage() {
           <input
             type="text"
             placeholder="Tìm kiếm tên thánh (Giuse, Maria...)"
+            aria-label="Tìm kiếm tên thánh"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="w-full h-12 pl-12 pr-4 rounded bg-white border border-outline focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary text-base text-foreground transition-all"
@@ -265,11 +268,11 @@ function SaintCard({
         </h3>
         <div className="mt-2 text-sm font-bold">
           {saint.gender === 'MALE' ? (
-            <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] uppercase bg-blue-100 text-blue-700">
+            <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] uppercase bg-blue-100 text-blue-700">
               NAM
             </span>
           ) : (
-            <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] uppercase bg-pink-100 text-pink-700">
+            <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] uppercase bg-pink-100 text-pink-700">
               NỮ
             </span>
           )}
@@ -282,6 +285,9 @@ function SaintCard({
             type="button"
             onClick={() => setMenuOpen(!menuOpen)}
             onBlur={() => setTimeout(() => setMenuOpen(false), 200)}
+            aria-label={`Tùy chọn cho ${saint.name}`}
+            aria-haspopup="menu"
+            aria-expanded={menuOpen}
             className="p-2 rounded-full hover:bg-hover-bg text-muted transition-colors focus:outline-none focus:ring-2 focus:ring-primary min-h-[48px] min-w-[48px] flex items-center justify-center -mr-2 md:mr-0"
           >
             <MoreVertical className="h-5 w-5" />
@@ -329,6 +335,7 @@ function SaintFormModal({
   const [isPopular, setIsPopular] = useState(saint?.is_popular || false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorName, setErrorName] = useState('');
+  const dialogRef = useDialogFocus(true, onClose, isSubmitting);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -371,44 +378,55 @@ function SaintFormModal({
   return (
     <>
       <div className="fixed inset-0 z-50 bg-foreground/50 transition-opacity" onClick={() => !isSubmitting && onClose()} />
-      <div className="fixed inset-x-0 bottom-0 md:bottom-auto md:top-1/2 md:left-1/2 z-50 w-full md:max-w-[480px] md:-translate-x-1/2 md:-translate-y-1/2">
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="saint-form-title"
+        tabIndex={-1}
+        className="fixed inset-x-0 bottom-0 md:bottom-auto md:top-1/2 md:left-1/2 z-50 w-full md:max-w-[480px] md:-translate-x-1/2 md:-translate-y-1/2 outline-none"
+      >
         <form onSubmit={handleSubmit} className="bg-background rounded-t-xl md:rounded-xl shadow-xl overflow-hidden flex flex-col max-h-[90vh]">
           <div className="px-6 py-5 border-b border-outline flex items-center justify-between bg-surface">
-            <h3 className="font-serif text-[20px] font-bold text-foreground">
+            <h2 id="saint-form-title" className="font-serif text-[20px] font-bold text-foreground">
               {mode === 'ADD' ? 'Thêm Tên Thánh' : 'Chỉnh sửa Tên Thánh'}
-            </h3>
+            </h2>
             <button 
               type="button" 
               onClick={onClose}
               disabled={isSubmitting}
-              className="p-2 rounded-full hover:bg-hover-bg text-muted min-h-[48px] min-w-[48px] flex items-center justify-center -mr-2"
+              aria-label="Đóng"
+              className="p-2 rounded-full hover:bg-hover-bg text-muted min-h-[48px] min-w-[48px] flex items-center justify-center -mr-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+              <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
             </button>
           </div>
           
           <div className="p-6 overflow-y-auto space-y-6">
             <div>
-              <label className="block text-sm font-semibold text-foreground mb-2">
-                TÊN THÁNH <span className="text-error">*</span>
+              <label htmlFor="saint-name" className="block text-sm font-semibold text-foreground mb-2">
+                TÊN THÁNH <span className="text-error" aria-hidden="true">*</span>
               </label>
               <input
+                id="saint-name"
                 type="text"
                 required
+                aria-invalid={errorName ? true : undefined}
+                aria-describedby={errorName ? 'saint-name-error' : undefined}
                 value={name}
                 onChange={e => setName(e.target.value)}
                 placeholder="VD: Giuse, Maria"
                 className={`w-full h-12 px-4 rounded bg-white border ${errorName ? 'border-error ring-1 ring-error' : 'border-outline focus:border-primary focus:ring-1 focus:ring-primary'} focus:outline-none transition-all`}
                 disabled={isSubmitting}
               />
-              {errorName && <p className="mt-1 text-sm text-error">{errorName}</p>}
+              {errorName && <p id="saint-name-error" className="mt-1 text-sm text-error">{errorName}</p>}
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-foreground mb-3">
-                GIỚI TÍNH <span className="text-error">*</span>
-              </label>
-              <div className="flex gap-6">
+              <p id="saint-gender-label" className="block text-sm font-semibold text-foreground mb-3">
+                GIỚI TÍNH <span className="text-error" aria-hidden="true">*</span>
+              </p>
+              <div role="radiogroup" aria-labelledby="saint-gender-label" aria-required="true" className="flex gap-6">
                 <label className="flex items-center gap-3 cursor-pointer select-none">
                   <div className="relative flex items-center justify-center w-6 h-6">
                     <input
@@ -420,7 +438,7 @@ function SaintFormModal({
                       disabled={isSubmitting}
                       className="peer sr-only"
                     />
-                    <div className="w-5 h-5 rounded-full border-2 border-outline peer-checked:border-primary transition-colors"></div>
+                    <div className="w-5 h-5 rounded-full border-2 border-outline peer-checked:border-primary peer-focus-visible:ring-2 peer-focus-visible:ring-primary peer-focus-visible:ring-offset-2 transition-colors"></div>
                     <div className="absolute w-2.5 h-2.5 rounded-full bg-primary scale-0 peer-checked:scale-100 transition-transform"></div>
                   </div>
                   <span className="text-base text-foreground font-medium">Nam (Ông Thánh)</span>
@@ -436,7 +454,7 @@ function SaintFormModal({
                       disabled={isSubmitting}
                       className="peer sr-only"
                     />
-                    <div className="w-5 h-5 rounded-full border-2 border-outline peer-checked:border-primary transition-colors"></div>
+                    <div className="w-5 h-5 rounded-full border-2 border-outline peer-checked:border-primary peer-focus-visible:ring-2 peer-focus-visible:ring-primary peer-focus-visible:ring-offset-2 transition-colors"></div>
                     <div className="absolute w-2.5 h-2.5 rounded-full bg-primary scale-0 peer-checked:scale-100 transition-transform"></div>
                   </div>
                   <span className="text-base text-foreground font-medium">Nữ (Bà Thánh)</span>
@@ -454,8 +472,8 @@ function SaintFormModal({
                     disabled={isSubmitting}
                     className="peer sr-only"
                   />
-                  <div className="w-5 h-5 rounded border-2 border-outline peer-checked:bg-primary peer-checked:border-primary transition-colors flex items-center justify-center">
-                    <svg className="w-3 h-3 text-white scale-0 peer-checked:scale-100 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>
+                  <div className="w-5 h-5 rounded border-2 border-outline peer-checked:bg-primary peer-checked:border-primary peer-focus-visible:ring-2 peer-focus-visible:ring-primary peer-focus-visible:ring-offset-2 transition-colors flex items-center justify-center">
+                    <svg aria-hidden="true" className="w-3 h-3 text-white scale-0 peer-checked:scale-100 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>
                   </div>
                 </div>
                 <div className="flex-1">
@@ -500,6 +518,7 @@ function DeleteConfirmationModal({
   onSuccess: () => void 
 }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const dialogRef = useDialogFocus(true, onClose, isSubmitting);
 
   const handleDelete = async () => {
     setIsSubmitting(true);
@@ -518,15 +537,22 @@ function DeleteConfirmationModal({
   return (
     <>
       <div className="fixed inset-0 z-50 bg-foreground/50 transition-opacity" onClick={() => !isSubmitting && onClose()} />
-      <div className="fixed left-1/2 top-1/2 z-50 w-full max-w-[calc(100vw-32px)] md:max-w-md -translate-x-1/2 -translate-y-1/2">
+      <div
+        ref={dialogRef}
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="saint-delete-title"
+        tabIndex={-1}
+        className="fixed left-1/2 top-1/2 z-50 w-full max-w-[calc(100vw-32px)] md:max-w-md -translate-x-1/2 -translate-y-1/2 outline-none"
+      >
         <div className="bg-background rounded-xl shadow-xl overflow-hidden flex flex-col">
           <div className="p-6 pb-4">
             <div className="w-12 h-12 rounded-full bg-error/10 flex items-center justify-center mb-4 mx-auto md:mx-0">
               <Trash2 className="h-6 w-6 text-error" />
             </div>
-            <h3 className="font-serif text-[20px] font-bold text-foreground text-center md:text-left mb-2">
+            <h2 id="saint-delete-title" className="font-serif text-[20px] font-bold text-foreground text-center md:text-left mb-2">
               Xóa Tên Thánh
-            </h3>
+            </h2>
             <p className="text-base text-foreground text-center md:text-left mt-2">
               Bạn có chắc chắn muốn xóa tên thánh <strong className="font-serif text-primary">{saint.name}</strong> không?
             </p>
@@ -540,6 +566,7 @@ function DeleteConfirmationModal({
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
+              data-autofocus
               className="w-full md:w-auto px-4 py-2 text-sm font-medium text-foreground hover:bg-hover-bg border border-outline rounded min-h-[48px] transition-colors disabled:opacity-50"
             >
               Hủy
@@ -553,7 +580,7 @@ function DeleteConfirmationModal({
               {isSubmitting ? (
                 <LoadingSpinner className="h-4 w-4 text-white" />
               ) : (
-                <span className="material-symbols-outlined text-lg">delete_forever</span>
+                <span className="material-symbols-outlined text-lg" aria-hidden="true">delete_forever</span>
               )}
               Xóa tên thánh
             </button>
