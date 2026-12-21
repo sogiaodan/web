@@ -123,6 +123,7 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
   const [initialSnapshot] = useState(snapshot);
   const isDirty = !saved && snapshot !== initialSnapshot;
   const { requestLeave, dialog: leaveDialog } = useLeaveGuard(isDirty);
+  const isChildAtHome = isEdit && !!initialData?.household?.id && initialData?.relationship_to_head === 'CHILD' && initialData?.marital_status !== 'MARRIED';
   const exitHref = isEdit && initialData?.id ? `/dashboard/parishioners/${initialData.id}` : '/dashboard/parishioners';
 
   const set = (key: keyof FormData, value: FormData[keyof FormData]) =>
@@ -388,7 +389,8 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
               </div>
             </div>
 
-            {/* Marital Status */}
+            {/* Marital Status. A child in a household is unmarried (domain.md,
+                "Family links"); older records already married keep the option. */}
             <div className="space-y-1.5">
               <div className="flex items-center gap-2 group/label relative h-6 mb-2">
                 <FieldLabel htmlFor="pf-marital-status" required className="!mb-0">Tình trạng hôn phối</FieldLabel>
@@ -423,13 +425,14 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
               <div className="relative">
                 <select
                   id="pf-marital-status"
+                  aria-describedby={isChildAtHome ? 'pf-marital-hint' : undefined}
                   value={formData.marital_status}
                   onChange={(e) => set('marital_status', e.target.value)}
                   disabled={isSubmitting || (isEdit && !!initialData?.household?.id && (initialData?.relationship_to_head === 'HEAD' || initialData?.relationship_to_head === 'SPOUSE'))}
                   className={`${getInputCls(isSubmitting || (isEdit && !!initialData?.household?.id && (initialData?.relationship_to_head === 'HEAD' || initialData?.relationship_to_head === 'SPOUSE')))} appearance-none pr-10`}
                 >
                   <option value="SINGLE">Độc Thân</option>
-                  <option value="MARRIED">Đã Kết Hôn</option>
+                  {!isChildAtHome && <option value="MARRIED">Đã Kết Hôn</option>}
                   <option value="RELIGIOUS">Tu Sĩ</option>
                   <option value="PRIEST">Linh Mục</option>
                 </select>
@@ -437,6 +440,11 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
                   expand_more
                 </span>
               </div>
+              {isChildAtHome && (
+                <p id="pf-marital-hint" className="text-sm text-on-surface-variant">
+                  Người đang là con trong hộ cha mẹ thì chưa kết hôn. Khi kết hôn, hãy ghi Hôn phối và chọn &ldquo;Tạo hộ mới&rdquo;, hoặc dùng Tách hộ ở trang hộ giáo.
+                </p>
+              )}
             </div>
 
             {/* Date of Death (Conditional) */}

@@ -63,6 +63,7 @@ export function MarriageForm({ id, initialData, initialHusband, initialWife, rea
     register,
     handleSubmit,
     watch,
+    setValue,
     formState: { errors, isDirty },
   } = useForm<MarriageFormValues>({
     resolver: zodResolver(marriageSchema),
@@ -96,12 +97,25 @@ export function MarriageForm({ id, initialData, initialHusband, initialWife, rea
   // eslint-disable-next-line react-hooks/incompatible-library
   const isMixedReligion = watch('is_mixed_religion');
 
+  // A married couple gets its own household (domain.md, "Family links"): a
+  // party living as a child in a household must leave it, so the new
+  // household is required; a party who already heads one cannot be moved.
+  const [parties, setParties] = useState<{ husband: ParishionerLookup | null; wife: ParishionerLookup | null }>({ husband: null, wife: null });
+  const status = watch('status');
+  const partyList = [parties.husband, parties.wife].filter((p): p is ParishionerLookup => !!p);
+  const childParty = partyList.find((p) => p.household_id && p.relationship_to_head === 'CHILD');
+  const coupleParty = partyList.find((p) => p.household_id && (p.relationship_to_head === 'HEAD' || p.relationship_to_head === 'SPOUSE'));
+  const householdRequired = !isEdit && status !== 'DRAFT' && !!childParty && !coupleParty;
+  const householdBlocked = !isEdit && !!coupleParty;
+  const createHouseholdChecked = householdRequired || (!householdBlocked && !!watch('create_household'));
+  const partyName = (p: ParishionerLookup) => [p.christian_name, p.full_name].filter(Boolean).join(' ');
+
   const onSubmit = async (data: MarriageFormValues) => {
     if (readOnly) return;
     try {
       // Create a clean payload object from data
       const { non_catholic_name, non_catholic_gender, ...cleanData } = data;
-      const payload: Record<string, unknown> = { ...cleanData };
+      const payload: Record<string, unknown> = { ...cleanData, create_household: createHouseholdChecked };
 
       // Map non_catholic_party if mixed religion
       if (data.is_mixed_religion && non_catholic_name && non_catholic_gender) {
@@ -200,7 +214,10 @@ export function MarriageForm({ id, initialData, initialHusband, initialWife, rea
                     required
                     emptyAction={addParishionerLink}
                     value={field.value}
-                    onChange={(id) => field.onChange(id || '')}
+                    onChange={(id, person) => {
+                      field.onChange(id || '');
+                      setParties((p) => ({ ...p, husband: person ?? null }));
+                    }}
                     error={errors.husband_id?.message}
                     disabled={readOnly || isEdit}
                     initialSelected={initialHusband}
@@ -217,7 +234,10 @@ export function MarriageForm({ id, initialData, initialHusband, initialWife, rea
                     required
                     emptyAction={addParishionerLink}
                     value={field.value}
-                    onChange={(id) => field.onChange(id || '')}
+                    onChange={(id, person) => {
+                      field.onChange(id || '');
+                      setParties((p) => ({ ...p, wife: person ?? null }));
+                    }}
                     error={errors.wife_id?.message}
                     disabled={readOnly || isEdit}
                     initialSelected={initialWife}
@@ -239,9 +259,9 @@ export function MarriageForm({ id, initialData, initialHusband, initialWife, rea
                       id="mf-husband"
                       label="Người Công giáo"
                       value={field.value}
-                      onChange={(id) => {
+                      onChange={(id, person) => {
                         field.onChange(id || '');
-                        // If they select husband, we should clear wife_id and vice versa, but we keep it simple for now
+                        setParties({ husband: person ?? null, wife: null });
                       }}
                     />
                   )}
@@ -430,7 +450,11 @@ export function MarriageForm({ id, initialData, initialHusband, initialWife, rea
               Tạo Sổ Gia đình mới
             </h2>
             <p id="mf-create-household-desc" className="text-sm font-body text-primary">
-              Tự động khởi tạo sổ gia đình cho đôi tân hôn trong cơ sở dữ liệu giáo xứ.
+              {householdRequired && childParty
+                ? `Bắt buộc: ${partyName(childParty)} đang là con trong hộ cha mẹ. Người đã kết hôn phải có sổ gia đình riêng; hộ cha mẹ vẫn được ghi là hộ gốc.`
+                : householdBlocked && coupleParty
+                  ? `Không áp dụng: ${partyName(coupleParty)} đang là chủ hộ hoặc vợ/chồng của một hộ.`
+                  : 'Chuyển đôi tân hôn sang sổ gia đình mới, làm chủ hộ và vợ/chồng. Hộ của cha mẹ mỗi người được giữ làm hộ gốc.'}
             </p>
           </div>
         </div>
@@ -439,8 +463,9 @@ export function MarriageForm({ id, initialData, initialHusband, initialWife, rea
             type="checkbox"
             aria-labelledby="mf-create-household-title"
             aria-describedby="mf-create-household-desc"
-            disabled={readOnly}
-            {...register('create_household')}
+            disabled={readOnly || householdRequired || householdBlocked}
+            checked={createHouseholdChecked}
+            onChange={(e) => setValue('create_household', e.target.checked, { shouldDirty: true })}
             className="w-6 h-6 cursor-pointer rounded-sm accent-primary disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           />
         </label>

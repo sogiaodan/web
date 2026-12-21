@@ -105,6 +105,8 @@ export function AddMemberForm({ household }: { household: Household }) {
   const [showSearch, setShowSearch] = useState(false);
   const [selectedParishionerRole, setSelectedParishionerRole] = useState<string | null>(null);
   const [selectedParishionerBirthDate, setSelectedParishionerBirthDate] = useState<string | null>(null);
+  const [selectedHouseholdId, setSelectedHouseholdId] = useState<string | null>(null);
+  const [selectedMarried, setSelectedMarried] = useState(false);
 
   const [saved, setSaved] = useState(false);
   // What the form held when it opened, to tell whether anything was typed.
@@ -176,9 +178,11 @@ export function AddMemberForm({ household }: { household: Household }) {
         origin_household_id: formData.origin_household_id || undefined,
       };
 
-      await addMemberMutation.mutateAsync(payload);
+      const result = await addMemberMutation.mutateAsync(payload);
       setSaved(true);
-      toast.success('Thêm thành viên mới thành công');
+      toast.success(result?.linked_only
+        ? 'Đã gắn quan hệ. Người này vẫn ở hộ của mình.'
+        : formData.existing_parishioner_id ? 'Đã thêm giáo dân vào hộ' : 'Thêm thành viên mới thành công');
       router.push(detailHref);
       router.refresh();
     } catch (err: unknown) {
@@ -196,9 +200,11 @@ export function AddMemberForm({ household }: { household: Household }) {
     id: p.id,
     label: [p.christian_name, p.full_name].filter(Boolean).join(' ') + (p.nick_name ? ` (${p.nick_name})` : ''),
     sub: p.birth_date ? `Ngày sinh: ${formatDate(p.birth_date)}` : undefined,
-    meta: { 
+    meta: {
       role: p.relationship_to_head,
-      birth_date: p.birth_date
+      birth_date: p.birth_date,
+      household_id: p.household_id ?? null,
+      marital_status: p.marital_status ?? null,
     }
   });
   
@@ -273,7 +279,9 @@ export function AddMemberForm({ household }: { household: Household }) {
   }
 
   const hideSpouseOption = !!household.spouse || isSelectedUserHead || isSelectedUserSpouse || isPersonAlreadyAuthoritative;
-  const hideChildOption = isPersonAlreadyChild || isPersonOlderThanHead;
+  // A married person without a household cannot move in as a child (domain.md, "Family links").
+  const selectedLivesElsewhere = !!selectedHouseholdId && selectedHouseholdId !== household.id;
+  const hideChildOption = isPersonAlreadyChild || isPersonOlderThanHead || (selectedMarried && !selectedHouseholdId);
 
   // Auto-correct relationship if CHILD is currently selected but no longer valid.
   // Adjusted during render (not in an effect); the guard makes it converge in
@@ -343,12 +351,16 @@ export function AddMemberForm({ household }: { household: Household }) {
                     const bDate = item.meta?.birth_date as string | null;
                     setSelectedParishionerRole(role);
                     setSelectedParishionerBirthDate(bDate);
+                    setSelectedHouseholdId((item.meta?.household_id as string | null) ?? null);
+                    setSelectedMarried(item.meta?.marital_status === 'MARRIED');
                   }}
                   onClear={() => {
                     set('existing_parishioner_id', '');
                     setExistingText('');
                     setSelectedParishionerRole(null);
                     setSelectedParishionerBirthDate(null);
+                    setSelectedHouseholdId(null);
+                    setSelectedMarried(false);
                   }}
                   fetchUrl={parishionerFetchUrlAll}
                   mapResult={mapParishioner}
@@ -389,11 +401,24 @@ export function AddMemberForm({ household }: { household: Household }) {
                 </div>
               )}
             </div>
-            {!formData.existing_parishioner_id && (
-              <p className="mt-3 text-[11px] text-on-surface-variant italic font-body">
-                * Sử dụng tính năng này để liên kết giáo dân đã có hộ riêng về hộ gốc (genealogy link).
+            {!formData.existing_parishioner_id ? (
+              <p className="mt-3 text-sm text-on-surface-variant">
+                Dùng khi người con đã lập gia đình và có hộ riêng: người đó vẫn ở hộ của mình và được ghi là con đã tách hộ của hộ này.
               </p>
-            )}
+            ) : selectedLivesElsewhere ? (
+              <p role="status" className="mt-4 flex items-start gap-2 rounded-sm border border-outline-variant bg-surface px-3 py-2 text-sm text-on-surface">
+                <span className="material-symbols-outlined text-lg leading-none text-secondary" aria-hidden="true">info</span>
+                <span>
+                  {formData.relationship_to_head === 'PARENT'
+                    ? 'Người này đang ở một hộ khác và sẽ giữ nguyên hộ đó. Chủ hộ được ghi là con của người này, và hộ gốc của chủ hộ là hộ của cha mẹ.'
+                    : 'Người này đã có hộ riêng và sẽ giữ nguyên hộ đó. Người này được ghi là con của hộ này, hiện ở mục Đã tách hộ.'}
+                </span>
+              </p>
+            ) : selectedMarried && !selectedHouseholdId ? (
+              <p className="mt-4 text-sm text-on-surface-variant">
+                Người này đã kết hôn nên không thể vào hộ làm con: người đã kết hôn phải có hộ riêng.
+              </p>
+            ) : null}
           </div>
         )}
       </div>
@@ -525,7 +550,8 @@ export function AddMemberForm({ household }: { household: Household }) {
                     className={`${getInputCls(isSubmitting)} appearance-none pr-10`}
                   >
                     <option value="SINGLE">Độc thân</option>
-                    <option value="MARRIED">Đã kết hôn</option>
+                    {/* A child in a household is unmarried: a married person gets their own household. */}
+                    {formData.relationship_to_head !== 'CHILD' && <option value="MARRIED">Đã kết hôn</option>}
                     <option value="RELIGIOUS">Tu sĩ</option>
                     <option value="PRIEST">Linh mục</option>
                   </select>
