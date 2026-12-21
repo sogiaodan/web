@@ -15,6 +15,7 @@ import { useLeaveGuard } from '@/components/dashboard/shared/UnsavedChanges';
 import { ApiError } from '@/lib/api-client';
 import { useCreateHousehold } from '../queries/useHouseholdMutations';
 import { householdDetails, type HouseholdLike } from '@/lib/person-label';
+import { householdMaritalOptions } from '@/lib/marital-status';
 
 interface FormErrors {
   household_code?: string;
@@ -301,10 +302,9 @@ export default function AddHouseholdPage() {
                   className={getInputCls(isSubmitting) + selectCls}
                   style={selectArrow}
                 >
-                  <option value="MARRIED">Đã kết hôn</option>
-                  <option value="SINGLE">Độc thân</option>
-                  <option value="RELIGIOUS">Tu sĩ</option>
-                  <option value="PRIEST">Linh mục</option>
+                  {householdMaritalOptions(false).map((o) => (
+                    <option key={o.value} value={o.value}>{o.label}</option>
+                  ))}
                 </select>
               </div>
             </div>

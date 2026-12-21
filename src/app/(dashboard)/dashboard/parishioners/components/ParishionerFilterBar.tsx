@@ -5,6 +5,7 @@ import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { Zone } from '@/types/zone';
 import { toast } from 'sonner';
 import { Loader2 } from 'lucide-react';
+import { MARITAL_LABELS } from '@/lib/marital-status';
 
 interface Props {
   zones: Zone[];
@@ -232,12 +233,6 @@ const GENDER_LABELS: Record<string, string> = {
   FEMALE: 'Nữ',
 };
 
-const MARITAL_LABELS: Record<string, string> = {
-  SINGLE: 'Độc thân',
-  MARRIED: 'Đã kết hôn',
-  RELIGIOUS: 'Tu sĩ',
-  PRIEST: 'Linh mục',
-};
 
 function ActiveFilterChips({
   searchParams,

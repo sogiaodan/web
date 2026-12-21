@@ -10,6 +10,7 @@ import { Loader2, Save, X } from 'lucide-react';
 import { DatePicker } from '@/components/dashboard/shared/DatePicker';
 import { ApiError } from '@/lib/api-client';
 import { useDialogFocus } from '@/components/dashboard/shared/useDialogFocus';
+import { householdMaritalOptions } from '@/lib/marital-status';
 
 interface HouseholdEditModalProps {
   household: Household;
@@ -171,10 +172,9 @@ export function HouseholdEditModal({ household, isOpen, onClose }: HouseholdEdit
                 disabled={isSubmitting}
                 className={`${getInputCls(isSubmitting)} appearance-none pr-10`}
               >
-                <option value="MARRIED">Đã kết hôn</option>
-                <option value="SINGLE">Độc thân</option>
-                <option value="RELIGIOUS">Tu sĩ</option>
-                <option value="PRIEST">Linh mục</option>
+                {householdMaritalOptions(!!household.spouse).map((o) => (
+                  <option key={o.value} value={o.value}>{o.label}</option>
+                ))}
               </select>
             </div>
 

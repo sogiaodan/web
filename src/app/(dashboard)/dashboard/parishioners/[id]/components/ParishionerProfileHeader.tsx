@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { ParishionerDetail, ParishionerStatus } from '@/types/parishioner';
+import { maritalLabel } from '@/lib/marital-status';
 
 // ─── Status label/color helpers ───────────────────────────────────────────────
 
@@ -47,17 +48,6 @@ function formatDate(dateStr: string | null | undefined): string {
   }
 }
 
-function formatMaritalStatus(status: string | null | undefined): string {
-  if (!status) return '—';
-  const mapping: Record<string, string> = {
-    'SINGLE': 'Độc thân',
-    'MARRIED': 'Đã kết hôn',
-    'RELIGIOUS': 'Tu sĩ',
-    'PRIEST': 'Linh mục',
-  };
-  return mapping[status] || status;
-}
-
 // ─── Component ────────────────────────────────────────────────────────────────
 
 interface Props {
@@ -83,7 +73,7 @@ export function ParishionerProfileHeader({ parishioner, canEdit }: Props) {
     },
     {
       label: 'TÌNH TRẠNG',
-      value: formatMaritalStatus(parishioner.marital_status),
+      value: maritalLabel(parishioner.marital_status, parishioner.widowed),
       icon: 'favorite',
     },
     {
