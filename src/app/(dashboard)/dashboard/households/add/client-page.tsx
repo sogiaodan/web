@@ -232,7 +232,7 @@ export default function AddHouseholdPage() {
       <form onSubmit={handleSubmit} noValidate className="space-y-8 pb-28 md:pb-20">
         {leaveDialog}
         {error && (
-          <div ref={errorBoxRef} role="alert" className="bg-error-bg border-l-4 border-error p-4 rounded-r-md flex items-start">
+          <div ref={errorBoxRef} role="alert" className="bg-error-bg border border-error/30 p-4 rounded-sm flex items-start">
             <AlertCircle className="w-5 h-5 text-error mr-3 mt-0.5 shrink-0" aria-hidden="true" />
             <p className="text-sm text-error font-medium">{error}</p>
           </div>
