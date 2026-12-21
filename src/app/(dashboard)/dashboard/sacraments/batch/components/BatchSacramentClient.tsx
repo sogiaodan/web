@@ -365,6 +365,11 @@ export function BatchSacramentClient() {
                  {/* Household */}
                  <div>
                    <HouseholdSearchCombobox id="bs-household" label="Hộ giáo" value={bHouseholdId} onChange={(id) => setBHouseholdId(id || '')} placeholder="Nhập mã hộ giáo (nếu có)" />
+                   {bHouseholdId && (
+                     <p className="mt-1.5 text-sm text-on-surface-variant">
+                       Em được ghi là Con của hộ (cha mẹ để trống thì lấy theo chủ hộ và vợ/chồng). Nếu cha mẹ là người khác, em được ghi là Cháu.
+                     </p>
+                   )}
                  </div>
 
                  {/* Father & Mother */}

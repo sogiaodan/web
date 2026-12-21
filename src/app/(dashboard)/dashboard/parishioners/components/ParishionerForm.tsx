@@ -24,7 +24,6 @@ interface FormData {
   birth_date: string;
   father_id: string;
   mother_id: string;
-  household_id: string;
   phone_number: string;
   occupation: string;
   is_non_catholic: boolean;
@@ -40,7 +39,6 @@ interface FormErrors {
   birth_date?: string;
   father_id?: string;
   mother_id?: string;
-  household_id?: string;
 }
 
 // On-screen order of the validated fields, with the id each control carries
@@ -52,7 +50,6 @@ const FIELD_ORDER: { key: keyof FormErrors; id: string; name: string }[] = [
   { key: 'birth_date', id: 'pf-birth-date', name: 'Ngày sinh' },
   { key: 'father_id', id: 'pf-father', name: 'Thân phụ' },
   { key: 'mother_id', id: 'pf-mother', name: 'Thân mẫu' },
-  { key: 'household_id', id: 'pf-household', name: 'Hộ giáo' },
 ];
 
 interface DuplicateMatch {
@@ -91,7 +88,6 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
     birth_date: initialData?.birth_date ? initialData.birth_date.split('T')[0] : '',
     father_id: initialData?.father?.id ?? '',
     mother_id: initialData?.mother?.id ?? '',
-    household_id: initialData?.household?.id ?? '',
     phone_number: initialData?.phone_number ?? '',
     occupation: initialData?.occupation ?? '',
     is_non_catholic: initialData?.is_non_catholic ?? false,
@@ -111,15 +107,12 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
       ? [initialData.mother.christian_name, initialData.mother.full_name].filter(Boolean).join(' ')
       : ''
   );
-  const [householdText, setHouseholdText] = useState(
-    initialData?.household?.household_code ?? ''
-  );
 
   const [duplicates, setDuplicates] = useState<DuplicateMatch[] | null>(null);
   const [saved, setSaved] = useState(false);
 
   // What the form held when it opened, to tell whether anything was typed.
-  const snapshot = JSON.stringify([formData, fatherText, motherText, householdText]);
+  const snapshot = JSON.stringify([formData, fatherText, motherText]);
   const [initialSnapshot] = useState(snapshot);
   const isDirty = !saved && snapshot !== initialSnapshot;
   const { requestLeave, dialog: leaveDialog } = useLeaveGuard(isDirty);
@@ -141,7 +134,6 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
     // Text typed without picking a suggestion links nobody: say so instead of dropping it.
     if (fatherText.trim() && !formData.father_id) newErrors.father_id = 'Chưa chọn giáo dân từ danh sách gợi ý';
     if (motherText.trim() && !formData.mother_id) newErrors.mother_id = 'Chưa chọn giáo dân từ danh sách gợi ý';
-    if (householdText.trim() && !formData.household_id) newErrors.household_id = 'Chưa chọn hộ giáo từ danh sách gợi ý';
     setErrors(newErrors);
     return newErrors;
   };
@@ -190,7 +182,6 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
         birth_date: formData.birth_date || undefined,
         father_id: formData.father_id || undefined,
         mother_id: formData.mother_id || undefined,
-        household_id: formData.household_id || undefined,
         phone_number: formData.phone_number || undefined,
         occupation: formData.occupation || undefined,
         is_non_catholic: formData.is_non_catholic,
@@ -210,13 +201,11 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
         
         if (isMaritalProtected) {
           delete updateData.marital_status;
-          // A head or spouse leaves a household only through the household screens.
-          delete updateData.household_id;
         }
 
         // A cleared link must reach the API as null: undefined (dropped from
         // the JSON) would keep the old value.
-        for (const key of ['father_id', 'mother_id', 'household_id'] as const) {
+        for (const key of ['father_id', 'mother_id'] as const) {
           if (key in updateData && !formData[key]) updateData[key] = null;
         }
         
@@ -258,28 +247,6 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
       : undefined,
   });
 
-  // ── Household search factory ──────────────────────────────────────────────
-  const householdFetchUrl = (q: string) =>
-    `/api/v1/households?search=${encodeURIComponent(q)}&limit=8`;
-
-  const mapHousehold = (h: { id: string; household_code: string; head?: { full_name: string } }): TypeaheadResult => ({
-    id: h.id,
-    label: `Mã hộ: ${h.household_code}`,
-    sub: h.head ? `Chủ hộ: ${h.head.full_name}` : undefined,
-  });
-
-  const handleClearParent = (type: 'FATHER' | 'MOTHER') => {
-    set(type === 'FATHER' ? 'father_id' : 'mother_id', '');
-
-    if (formData.household_id) {
-      const parentLabel = type === 'FATHER' ? 'Thân phụ' : 'Thân mẫu';
-      toast.warning(
-        `Cảnh báo: Giáo dân sẽ tự động bị xóa khỏi Hộ giáo do mất kết nối với ${parentLabel}.`
-      );
-      set('household_id', '');
-      setHouseholdText('');
-    }
-  };
 
   return (
     <form onSubmit={handleSubmit} noValidate>
@@ -503,7 +470,7 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
               onDisplayTextChange={setFatherText}
               onSelect={(item) => { set('father_id', item.id); setErrors(p => ({ ...p, father_id: undefined })); }}
               error={errors.father_id}
-              onClear={() => handleClearParent('FATHER')}
+              onClear={() => set('father_id', '')}
               fetchUrl={parishionerFetchUrl}
               mapResult={mapParishioner}
               placeholder="Tìm kiếm giáo dân nam..."
@@ -520,7 +487,7 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
               onDisplayTextChange={setMotherText}
               onSelect={(item) => { set('mother_id', item.id); setErrors(p => ({ ...p, mother_id: undefined })); }}
               error={errors.mother_id}
-              onClear={() => handleClearParent('MOTHER')}
+              onClear={() => set('mother_id', '')}
               fetchUrl={parishionerFetchUrl}
               mapResult={mapParishioner}
               placeholder="Tìm kiếm giáo dân nữ..."
@@ -529,24 +496,24 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
             />
           </div>
 
-          {/* Household */}
+          {/* Household: shown only. Joining, changing or leaving a household,
+              and the role in it, go through the household screens so the
+              family links stay right (docs/domain.md, "Families"). */}
           <div className="mt-6">
-            <TypeaheadInput
-              id="pf-household"
-              label="Hộ giáo"
-              value={formData.household_id}
-              displayText={householdText}
-              onDisplayTextChange={setHouseholdText}
-              onSelect={(item) => { set('household_id', item.id); setErrors(p => ({ ...p, household_id: undefined })); }}
-              error={errors.household_id}
-              onClear={() => set('household_id', '')}
-              fetchUrl={householdFetchUrl}
-              mapResult={mapHousehold}
-              placeholder="Tìm kiếm mã hộ giáo..."
-              disabled={isSubmitting}
-            />
-            <p className="mt-1.5 text-xs font-body text-on-surface-variant italic">
-              Lưu ý: Hộ giáo xác định giáo khu và tình trạng cư trú của giáo dân.
+            <p className="block text-[11px] font-bold text-on-surface-variant uppercase tracking-[0.12em] font-body mb-2">Hộ giáo</p>
+            {initialData?.household ? (
+              <Link
+                href={`/dashboard/households/${initialData.household.id}`}
+                className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-primary underline"
+              >
+                <span className="material-symbols-outlined text-lg" aria-hidden="true">home</span>
+                Mã hộ: {initialData.household.household_code}
+              </Link>
+            ) : (
+              <p className="text-sm text-on-surface">Chưa thuộc hộ nào.</p>
+            )}
+            <p className="mt-1.5 text-sm text-on-surface-variant">
+              Thêm vào hộ, đổi hộ hoặc đổi quan hệ với chủ hộ ở trang Hộ giáo (Thêm thành viên, Tách hộ).
             </p>
           </div>
         </div>
