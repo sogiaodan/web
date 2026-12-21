@@ -223,7 +223,7 @@ export function AddMemberForm({ household }: { household: Household }) {
         ? 'Đã gắn quan hệ. Người này vẫn ở hộ của mình.'
         : formData.existing_parishioner_id ? 'Đã thêm giáo dân vào hộ' : 'Thêm thành viên mới thành công';
       if (again) {
-        toast.success(`${message} Nhập tiếp người khác.`);
+        toast.success(message, { description: 'Nhập tiếp người khác.' });
         setAddedNames((n) => [...n, formData.full_name || existingText]);
         startNext();
         return;
