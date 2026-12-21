@@ -411,7 +411,7 @@ export function AddMemberForm({ household }: { household: Household }) {
                 <span>
                   {formData.relationship_to_head === 'PARENT'
                     ? 'Người này đang ở một hộ khác và sẽ giữ nguyên hộ đó. Chủ hộ được ghi là con của người này, và hộ gốc của chủ hộ là hộ của cha mẹ.'
-                    : 'Người này đã có hộ riêng và sẽ giữ nguyên hộ đó. Người này được ghi là con của hộ này, hiện ở mục Đã tách hộ.'}
+                    : 'Người này đã có hộ riêng và sẽ giữ nguyên hộ đó. Người này được ghi là con của hộ này, hiện ở mục Thành viên đã tách hộ.'}
                 </span>
               </p>
             ) : selectedMarried && !selectedHouseholdId ? (
