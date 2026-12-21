@@ -71,6 +71,7 @@ interface Props {
 
 import { useCreateParishioner, useUpdateParishioner } from '../queries/useParishionerMutations';
 import { personDetails, personName } from '@/lib/person-label';
+import { maritalOptions } from '@/lib/marital-status';
 
 export function ParishionerForm({ initialData, isEdit = false }: Props) {
   const router = useRouter();
@@ -397,10 +398,9 @@ export function ParishionerForm({ initialData, isEdit = false }: Props) {
                   disabled={isSubmitting || (isEdit && !!initialData?.household?.id && (initialData?.relationship_to_head === 'HEAD' || initialData?.relationship_to_head === 'SPOUSE'))}
                   className={`${getInputCls(isSubmitting || (isEdit && !!initialData?.household?.id && (initialData?.relationship_to_head === 'HEAD' || initialData?.relationship_to_head === 'SPOUSE')))} appearance-none pr-10`}
                 >
-                  <option value="SINGLE">Độc Thân</option>
-                  {!isChildAtHome && <option value="MARRIED">Đã Kết Hôn</option>}
-                  <option value="RELIGIOUS">Tu Sĩ</option>
-                  <option value="PRIEST">Linh Mục</option>
+                  {maritalOptions({ allowMarried: !isChildAtHome }).map((o) => (
+                    <option key={o.value} value={o.value}>{o.label}</option>
+                  ))}
                 </select>
                 <span aria-hidden="true" className="absolute right-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-lg pointer-events-none">
                   expand_more

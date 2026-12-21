@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Household } from '@/types/household';
 import { useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
+import { MARITAL_LABELS, householdMaritalOptions } from '@/lib/marital-status';
 
 export function StatusSyncAlert({ household }: { household: Household }) {
   const router = useRouter();
@@ -16,24 +17,12 @@ export function StatusSyncAlert({ household }: { household: Household }) {
   // Chỉ hiển thị nếu có cả 2 người và trạng thái khác nhau
   const hasConflict = household.head && household.spouse && headStatus !== spouseStatus;
 
-  const maritalStatusMap: Record<string, string> = {
-    'SINGLE': 'Độc Thân',
-    'MARRIED': 'Đã Kết Hôn',
-    'MIXED_RELIGION': 'Đã Kết Hôn (Khác Đạo)',
-    'SEPARATED': 'Ly Thân',
-    'IRREGULAR': 'Kết Hôn (Mắc Ngăn Trở)',
-    'WIDOWED': 'Góa',
-    'DIVORCED': 'Ly Dị'
-  };
+  const maritalStatusMap = MARITAL_LABELS;
 
   if (!hasConflict) return null;
 
-  const maritalStatusOptions = [
-    { value: 'MARRIED', label: 'Đã Kết Hôn' },
-    { value: 'MIXED_RELIGION', label: 'Đã Kết Hôn (Khác Đạo)' },
-    { value: 'SEPARATED', label: 'Ly Thân' },
-    { value: 'IRREGULAR', label: 'Kết Hôn (Mắc Ngăn Trở)' },
-  ];
+  // A household with a spouse is MARRIED (the API refuses anything else).
+  const maritalStatusOptions = householdMaritalOptions(true);
 
   const handleSync = async (status: string) => {
     setIsSyncing(true);

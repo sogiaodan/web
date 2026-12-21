@@ -4,6 +4,7 @@ import React, { useRef, useTransition } from 'react';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { ZoneAdvancedFilterDrawer } from './ZoneAdvancedFilterDrawer';
 import { Loader2 } from 'lucide-react';
+import { MARITAL_LABELS } from '@/lib/marital-status';
 
 export function ZoneParishionerFilterBar() {
   const router = useRouter();
@@ -84,10 +85,6 @@ const GENDER_LABELS: Record<string, string> = {
   FEMALE: 'Nữ',
 };
 
-const MARITAL_LABELS: Record<string, string> = {
-  SINGLE: 'Độc thân',
-  MARRIED: 'Đã kết hôn',
-};
 
 function ActiveFilterChips({
   searchParams,

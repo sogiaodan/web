@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState, useTransition } from 'react';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { SaintNameSelect } from '@/components/dashboard/shared/SaintNameSelect';
+import { maritalOptions } from '@/lib/marital-status';
 
 const STATUS_OPTIONS = [
   { value: 'RESIDING', label: 'Đang cư trú' },
@@ -349,8 +350,9 @@ export function ZoneAdvancedFilterDrawer() {
                 className="w-full appearance-none bg-surface border border-outline rounded px-4 py-3 text-sm font-body text-on-surface focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all pr-10"
               >
                 <option value="">Tất cả</option>
-                <option value="SINGLE">Độc thân</option>
-                <option value="MARRIED">Đã kết hôn</option>
+                {maritalOptions().map((o) => (
+                  <option key={o.value} value={o.value}>{o.label}</option>
+                ))}
               </select>
               <span aria-hidden="true" className="absolute right-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-lg pointer-events-none">
                 expand_more
