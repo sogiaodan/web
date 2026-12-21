@@ -38,10 +38,10 @@ export function honorific(p: Pick<PersonLike, 'gender' | 'birth_date'>): string 
   return '';
 }
 
-/** "Ông Giuse Nguyễn Văn An (An Lớn)". */
-export function personName(p: PersonLike, withHonorific = true): string {
-  const name = [withHonorific ? honorific(p) : '', p.christian_name, p.full_name].filter(Boolean).join(' ');
-  return p.nick_name ? `${name} (${p.nick_name})` : name;
+/** "Ông Giuse Nguyễn Văn An (An Lớn)"; the nickname can be left out. */
+export function personName(p: PersonLike, { nickName = true }: { nickName?: boolean } = {}): string {
+  const name = [honorific(p), p.christian_name, p.full_name].filter(Boolean).join(' ');
+  return nickName && p.nick_name ? `${name} (${p.nick_name})` : name;
 }
 
 const ROLE: Record<string, [string, string]> = {
@@ -84,8 +84,8 @@ const year = (p: PersonLike) => (p.birth_date ? ` (${new Date(p.birth_date).getF
 /** "Chủ hộ: Ông Giuse Đỗ Thành Sơn (1965) · Vợ: Bà Maria Lê Thị Hoa (1968) · Giáo khu Phêrô". */
 export function householdDetails(h: HouseholdLike): string {
   const parts: string[] = [];
-  parts.push(h.head ? `Chủ hộ: ${personName(h.head, true)}${year(h.head)}` : 'Chưa có chủ hộ');
-  if (h.spouse) parts.push(`${h.spouse.gender === 'FEMALE' ? 'Vợ' : 'Chồng'}: ${personName(h.spouse, true)}${year(h.spouse)}`);
+  parts.push(h.head ? `Chủ hộ: ${personName(h.head, { nickName: false })}${year(h.head)}` : 'Chưa có chủ hộ');
+  if (h.spouse) parts.push(`${h.spouse.gender === 'FEMALE' ? 'Vợ' : 'Chồng'}: ${personName(h.spouse, { nickName: false })}${year(h.spouse)}`);
   if (h.zone?.name) parts.push(h.zone.name);
   else if (h.address) parts.push(h.address);
   return parts.join(' · ');
