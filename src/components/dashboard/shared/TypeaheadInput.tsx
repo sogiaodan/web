@@ -220,7 +220,7 @@ export function TypeaheadInput<T>({
         role="listbox"
         aria-label={`Kết quả tìm ${label.toLowerCase()}`}
         hidden={!showList}
-        className="absolute left-0 right-0 top-full mt-1 bg-surface border border-outline rounded shadow-lg z-30 max-h-52 overflow-y-auto"
+        className="absolute left-0 right-0 top-full mt-1 bg-surface border border-outline rounded shadow-lg z-45 max-h-52 overflow-y-auto"
       >
         {results.map((r, index) => (
           <li
@@ -243,7 +243,7 @@ export function TypeaheadInput<T>({
       </ul>
 
       {showPanel && !showList && (
-        <div role="status" className="absolute left-0 right-0 top-full mt-1 bg-surface border border-outline rounded shadow-lg z-30 p-4 text-center text-sm font-body">
+        <div role="status" className="absolute left-0 right-0 top-full mt-1 bg-surface border border-outline rounded shadow-lg z-45 p-4 text-center text-sm font-body">
           {loading ? (
             <span className="text-on-surface-variant">Đang tìm kiếm...</span>
           ) : failed ? (

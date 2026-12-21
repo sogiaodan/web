@@ -3,14 +3,10 @@
 import { useState, useEffect, useRef, useId } from 'react';
 import { Search, Loader2, Lock, X } from 'lucide-react';
 import { apiFetch } from '@/lib/api-client';
+import { householdDetails, type HouseholdLike } from '@/lib/person-label';
 
-interface HouseholdLookup {
+interface HouseholdLookup extends HouseholdLike {
   id: string;
-  household_code: string;
-  head?: {
-    full_name: string;
-    christian_name?: string | null;
-  };
 }
 
 interface HouseholdSearchComboboxProps {
@@ -168,10 +164,7 @@ export function HouseholdSearchCombobox({
     }
   };
 
-  const formatSub = (h: HouseholdLookup) => {
-    if (!h.head) return 'Chưa có chủ hộ';
-    return `Chủ hộ: ${h.head.christian_name ? h.head.christian_name + ' ' : ''}${h.head.full_name}`;
-  };
+  const formatSub = (h: HouseholdLookup) => householdDetails(h);
 
   return (
     <div className="relative w-full" ref={wrapperRef}>
@@ -267,7 +260,7 @@ export function HouseholdSearchCombobox({
         role="listbox"
         aria-label={label ? `Kết quả tìm ${label.toLowerCase()}` : 'Kết quả tìm hộ giáo'}
         hidden={!showPanel || visibleResults.length === 0}
-        className="absolute z-50 w-full mt-1 py-1 bg-surface border border-outline rounded-sm shadow-xl max-h-60 overflow-y-auto"
+        className="absolute z-45 w-full mt-1 py-1 bg-surface border border-outline rounded-sm shadow-xl max-h-60 overflow-y-auto"
       >
         {visibleResults.map((household, index) => (
           <li
@@ -296,7 +289,7 @@ export function HouseholdSearchCombobox({
       {showPanel && visibleResults.length === 0 && (
         <div
           role="status"
-          className="absolute z-50 w-full mt-1 bg-surface border border-outline rounded-sm shadow-xl p-4 text-center text-sm text-on-surface-variant font-body"
+          className="absolute z-45 w-full mt-1 bg-surface border border-outline rounded-sm shadow-xl p-4 text-center text-sm text-on-surface-variant font-body"
         >
           {isLoading || resultsFor !== query ? (
             'Đang tìm kiếm...'

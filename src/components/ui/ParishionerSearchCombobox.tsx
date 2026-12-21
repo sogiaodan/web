@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef, useId, type ReactNode } from 'react';
 import { Search, Loader2, Lock, X } from 'lucide-react';
 import { apiFetch } from '@/lib/api-client';
-import { formatDate } from '@/lib/utils';
+import { personDetails, personName } from '@/lib/person-label';
 
 export interface ParishionerLookup {
   id: string;
@@ -14,6 +14,9 @@ export interface ParishionerLookup {
   household_id?: string | null;
   relationship_to_head?: string | null;
   gender?: 'MALE' | 'FEMALE' | null;
+  nick_name?: string | null;
+  status?: string | null;
+  household?: { household_code?: string | null } | null;
   /** Set by a marriage search: why this person cannot be picked. */
   unavailable_reason?: string | null;
 }
@@ -198,9 +201,7 @@ export function ParishionerSearchCombobox({
     }
   };
 
-  const formatName = (p: ParishionerLookup) => {
-    return `${p.christian_name ? p.christian_name + ' ' : ''}${p.full_name}`;
-  };
+  const formatName = (p: ParishionerLookup) => personName(p);
 
   return (
     <div className="relative w-full" ref={wrapperRef}>
@@ -224,11 +225,9 @@ export function ParishionerSearchCombobox({
               <span className="font-bold text-on-surface truncate">
                 {formatName(selected)}
               </span>
-              {selected.birth_date && (
-                <span className="text-[11px] text-on-surface-variant font-medium">
-                  Sinh ngày: {formatDate(selected.birth_date)}
-                </span>
-              )}
+              <span className="text-[11px] text-on-surface-variant font-medium">
+                {personDetails(selected)}
+              </span>
             </div>
           </div>
           {!disabled && (
@@ -298,7 +297,7 @@ export function ParishionerSearchCombobox({
         role="listbox"
         aria-label={label ? `Kết quả tìm ${label.toLowerCase()}` : 'Kết quả tìm giáo dân'}
         hidden={!showPanel || visibleResults.length === 0}
-        className="absolute z-50 w-full mt-1 py-1 bg-surface border border-outline rounded-sm shadow-xl max-h-60 overflow-y-auto"
+        className="absolute z-45 w-full mt-1 py-1 bg-surface border border-outline rounded-sm shadow-xl max-h-60 overflow-y-auto"
       >
         {visibleResults.map((person, index) => (
           <li
@@ -318,11 +317,9 @@ export function ParishionerSearchCombobox({
             <span className={`font-display font-medium ${person.unavailable_reason ? 'text-on-surface-variant' : 'text-on-surface'}`}>
               {formatName(person)}
             </span>
-            {person.birth_date && (
-              <span className="text-xs text-on-surface-variant font-body">
-                Sinh ngày: {formatDate(person.birth_date)}
-              </span>
-            )}
+            <span className="text-xs text-on-surface-variant font-body">
+              {personDetails(person)}
+            </span>
             {person.unavailable_reason && (
               <span className="text-xs text-error font-body">Không chọn được: {person.unavailable_reason}</span>
             )}
@@ -333,7 +330,7 @@ export function ParishionerSearchCombobox({
       {showPanel && visibleResults.length === 0 && (
         <div
           role="status"
-          className="absolute z-50 w-full mt-1 bg-surface border border-outline rounded-sm shadow-xl p-4 text-center text-sm text-on-surface-variant"
+          className="absolute z-45 w-full mt-1 bg-surface border border-outline rounded-sm shadow-xl p-4 text-center text-sm text-on-surface-variant"
         >
           {isLoading || resultsFor !== query ? (
             'Đang tìm kiếm...'

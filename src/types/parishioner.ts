@@ -147,6 +147,8 @@ export interface ParishionerLookup {
   relationship_to_head?: string | null;
   marital_status?: string | null;
   gender?: ParishionerGender | null;
+  status?: ParishionerStatus | null;
+  household?: { id: string; household_code: string } | null;
   /** Set by a marriage search (for_marriage / spouse_for): why this person cannot be picked. */
   unavailable_reason?: string | null;
 }
