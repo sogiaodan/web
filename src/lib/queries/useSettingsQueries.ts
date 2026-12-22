@@ -35,10 +35,13 @@ export function useUpdateParishMutation() {
 }
 
 export function useExportExcelMutation() {
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: () => SettingsAPI.exportExcel(),
     onSuccess: () => {
       toast.success('Xuất dữ liệu Excel thành công');
+      // The API records the export time: refresh "Lần xuất gần nhất".
+      queryClient.invalidateQueries({ queryKey: ['settings', 'backup-status'] });
     },
     onError: (err: unknown) => {
       const error = err as Error;
