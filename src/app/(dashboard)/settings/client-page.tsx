@@ -149,6 +149,13 @@ export default function SettingsPage() {
       }).format(new Date(backupStatus.last_backup_at))
     : 'Chưa có bản sao lưu';
 
+  const formattedLastExport = backupStatus?.last_excel_export_at
+    ? new Intl.DateTimeFormat('vi-VN', {
+        year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit'
+      }).format(new Date(backupStatus.last_excel_export_at))
+    : 'Chưa xuất lần nào';
+
   return (
     <div className="flex-1 p-6 md:p-8 lg:max-w-4xl lg:mx-auto">
       <div className="mb-6 lg:mb-8 flex items-center justify-between relative">
@@ -248,6 +255,9 @@ export default function SettingsPage() {
                 </span>
                 <span className="font-sans text-[13px] text-muted">
                   Tải xuống toàn bộ dữ liệu giáo xứ định dạng Excel
+                </span>
+                <span className="font-sans text-[13px] text-muted">
+                  Lần xuất gần nhất: {formattedLastExport}
                 </span>
               </div>
               <div className="flex items-center gap-3">
