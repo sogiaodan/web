@@ -26,6 +26,7 @@ export interface UpdateProfileParams {
 export interface BackupStatusResponse {
   data: {
     last_backup_at: string | null;
+    last_excel_export_at: string | null;
     system_version: string;
   };
   message: string;
