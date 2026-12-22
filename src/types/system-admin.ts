@@ -291,6 +291,10 @@ export interface InfraService {
   name: string;
   usedFor: string;
   account: string | null;
+  /** What to keep in mind while it runs. */
+  maintenance: string;
+  /** What stops if it fails or is neglected. */
+  impact: string;
 }
 
 export interface InfraOverview {

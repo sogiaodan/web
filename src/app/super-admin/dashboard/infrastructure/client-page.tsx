@@ -120,28 +120,27 @@ export default function InfrastructureClientPage() {
           <h2 className="font-serif text-lg font-bold text-primary">Dịch vụ hạ tầng đang phụ thuộc</h2>
           <p className="text-sm text-muted">Không có ngày hết hạn. Khoá của các dịch vụ này chỉ cần đổi khi nghi bị lộ.</p>
         </div>
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead className="bg-vellum/60 text-left text-muted">
-              <tr>
-                <th className="px-6 py-3 font-medium">Dịch vụ</th>
-                <th className="px-6 py-3 font-medium">Dùng cho</th>
-                <th className="px-6 py-3 font-medium">Tài khoản</th>
-                <th className="px-6 py-3 font-medium">Hết hạn</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.services.map((s) => (
-                <tr key={s.name} className="border-t border-outline">
-                  <td className="px-6 py-3 font-semibold text-foreground whitespace-nowrap">{s.name}</td>
-                  <td className="px-6 py-3 text-foreground min-w-[16rem]">{s.usedFor}</td>
-                  <td className="px-6 py-3 text-foreground whitespace-nowrap">{s.account ?? '—'}</td>
-                  <td className="px-6 py-3 text-muted whitespace-nowrap">Không</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <ul className="border-t border-outline divide-y divide-outline">
+          {data.services.map((s) => (
+            <li key={s.name} className="px-6 py-4 grid grid-cols-1 lg:grid-cols-3 gap-x-6 gap-y-3 text-sm text-foreground">
+              <div className="min-w-0">
+                <h3 className="font-semibold">{s.name}</h3>
+                <p>{s.usedFor}</p>
+                <p className="mt-1 break-words"><span className="text-muted">Tài khoản: </span>{s.account ?? 'Không cần'}</p>
+              </div>
+              <dl className="lg:col-span-2 grid grid-cols-1 lg:grid-cols-2 gap-x-6 gap-y-3">
+                <div className="min-w-0">
+                  <dt className="text-muted">Bảo trì</dt>
+                  <dd>{s.maintenance}</dd>
+                </div>
+                <div className="min-w-0">
+                  <dt className="text-muted">Nếu quên</dt>
+                  <dd>{s.impact}</dd>
+                </div>
+              </dl>
+            </li>
+          ))}
+        </ul>
       </section>
     </div>
   );
