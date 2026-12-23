@@ -36,6 +36,7 @@ const ACTION_COLORS: Record<string, string> = {
   DELETE:          'bg-red-50 text-red-700',
   SPLIT_HOUSEHOLD: 'bg-blue-50 text-blue-700',
   BATCH_CREATE:    'bg-violet-50 text-violet-700',
+  EXPORT:          'bg-orange-50 text-orange-700',
 };
 
 /** The action types church activity_logs can hold (ActionType in the API). */
@@ -45,6 +46,7 @@ const ACTION_LABELS: Record<string, string> = {
   DELETE: 'Xoá',
   SPLIT_HOUSEHOLD: 'Tách hộ',
   BATCH_CREATE: 'Tạo hàng loạt',
+  EXPORT: 'Xuất dữ liệu',
 };
 
 const ACTION_ICONS: Record<string, React.ElementType> = {

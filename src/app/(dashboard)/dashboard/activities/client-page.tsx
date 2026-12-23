@@ -110,6 +110,7 @@ export default function ActivitiesPage() {
             <option value="DELETE">Xóa</option>
             <option value="SPLIT_HOUSEHOLD">Tách hộ</option>
             <option value="BATCH_CREATE">Tạo hàng loạt</option>
+            <option value="EXPORT">Xuất dữ liệu</option>
           </select>
         </div>
 
