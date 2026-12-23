@@ -7,6 +7,7 @@ import {
   Users,
   Split,
   Clock,
+  Download,
   LucideIcon
 } from 'lucide-react';
 import clsx from 'clsx';
@@ -44,6 +45,7 @@ const getIconConfig = (actionType: string, entityType: string): { Icon: LucideIc
   if (actionType === 'UPDATE') return { Icon: Edit, bg: 'bg-blue-50', color: 'text-blue-700' };
   if (actionType === 'DELETE') return { Icon: Trash2, bg: 'bg-red-50', color: 'text-red-700' };
   if (actionType === 'BATCH_CREATE') return { Icon: Users, bg: 'bg-green-50', color: 'text-green-800' };
+  if (actionType === 'EXPORT') return { Icon: Download, bg: 'bg-orange-50', color: 'text-orange-700' };
   if (actionType === 'SPLIT_HOUSEHOLD') return { Icon: Split, bg: 'bg-amber-50', color: 'text-amber-700' };
   
   return { Icon: Edit, bg: 'bg-surface-container', color: 'text-muted' };
