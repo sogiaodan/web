@@ -16,7 +16,8 @@ import {
   useSystemAdminContactRequestsQuery,
   useUpdateContactRequestStatusMutation,
 } from '@/lib/queries/useSystemAdminQueries';
-import { ContactRequest, ContactRequestStatus } from '@/types/system-admin';
+import { ContactRequest, ContactRequestStatus, RegistrationDetails } from '@/types/system-admin';
+import { CURRENT_TOOLS, PARISHIONER_RANGES, REGISTRANT_ROLES } from '@/lib/constants/registration';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -129,6 +130,31 @@ function StatusChanger({ request }: { request: ContactRequest }) {
   );
 }
 
+// ─── Registration answers ─────────────────────────────────────────────────────
+
+function RegistrationInfo({ request, details }: { request: ContactRequest; details: RegistrationDetails }) {
+  const rows: [string, string][] = [
+    ['Giáo phận', [request.diocese, request.deanery].filter(Boolean).join(' · ')],
+    ['Địa chỉ', details.address || '—'],
+    ['Cha xứ', [details.pastor_name, details.pastor_phone].filter(Boolean).join(' · ')],
+    ['Người đăng ký', `${request.full_name} (${REGISTRANT_ROLES[details.registrant_role]})`],
+    ['Điện thoại', request.phone || '—'],
+    ['Số giáo dân', details.parishioner_range ? PARISHIONER_RANGES[details.parishioner_range] : '—'],
+    ['Đang dùng', details.current_tools.map((t) => CURRENT_TOOLS[t]).join(', ') || '—'],
+    [`Giáo khu (${details.zones.length})`, details.zones.map((z) => (z.patron_saint ? `${z.name} (${z.patron_saint})` : z.name)).join(', ') || '—'],
+  ];
+  return (
+    <dl className="divide-y divide-outline border-y border-outline text-sm">
+      {rows.map(([label, value]) => (
+        <div key={label} className="grid gap-1 py-2 sm:grid-cols-[9rem_1fr] sm:gap-4">
+          <dt className="text-muted">{label}</dt>
+          <dd className="break-words text-foreground">{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 // ─── Request Card ─────────────────────────────────────────────────────────────
 
 function RequestCard({ request }: { request: ContactRequest }) {
@@ -167,6 +193,9 @@ function RequestCard({ request }: { request: ContactRequest }) {
           <div>
             <p className="font-bold text-foreground leading-tight">{request.full_name}</p>
             <p className="text-xs text-muted mt-0.5">{request.email}</p>
+            {request.kind === 'REGISTRATION' && (
+              <p className="mt-1 text-xs font-bold text-primary">Đăng ký sử dụng: {request.parish_name}</p>
+            )}
           </div>
         </div>
         <div className="flex items-center gap-2 sm:shrink-0">
@@ -181,7 +210,7 @@ function RequestCard({ request }: { request: ContactRequest }) {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="flex items-center gap-2 text-xs text-muted">
               <Building2 className="h-3.5 w-3.5 shrink-0" />
-              <span className="font-medium text-foreground">{request.parish_name}</span>
+              <span className="font-medium text-foreground">{request.parish_name || '—'}</span>
             </div>
             <div className="flex items-center gap-2 text-xs text-muted">
               <Clock className="h-3.5 w-3.5 shrink-0" />
@@ -189,12 +218,16 @@ function RequestCard({ request }: { request: ContactRequest }) {
             </div>
           </div>
 
+          {request.details && <RegistrationInfo request={request} details={request.details} />}
+
+          {request.message && (
           <div className="bg-vellum/50 rounded-sm p-4 text-sm text-foreground leading-relaxed border border-outline/40">
             <p className="text-[11px] uppercase tracking-widest font-bold text-muted mb-2 flex items-center gap-1">
               <MessageSquare className="h-3 w-3" /> Nội dung yêu cầu
             </p>
-            <p>{request.message}</p>
+            <p className="whitespace-pre-wrap">{request.message}</p>
           </div>
+          )}
 
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-1">
             <a
@@ -293,7 +326,7 @@ export default function CrmInboxClientPage() {
       <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
         <div>
           <h1 className="font-serif text-2xl sm:text-3xl font-bold text-foreground">CRM Inbox</h1>
-          <p className="text-sm text-muted mt-1">Quản lý yêu cầu liên hệ từ trang chủ</p>
+          <p className="text-sm text-muted mt-1">Yêu cầu liên hệ và đăng ký sử dụng gửi từ trang chủ</p>
         </div>
         <button
           onClick={() => refetch()}

@@ -1,82 +1,80 @@
-import Image from 'next/image';
-import { Database, Edit, Archive } from 'lucide-react';
+import { Check } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { Shot } from './Shot';
+
+const FEATURES = [
+  {
+    title: 'Mỗi giáo dân một hồ\u00a0sơ, kèm gia\u00a0phả ba\u00a0đời',
+    text: 'Cha mẹ, bạn đời, con cháu và các bí tích đã lãnh nhận nằm trên cùng một trang. Bấm vào một người là mở hồ sơ của người đó.',
+    points: [
+      'Tìm theo tên thánh, họ tên hoặc bí danh, gõ không dấu cũng ra',
+      'Lọc theo giáo khu, giới tính, độ tuổi, tình trạng hôn nhân',
+      'Xuất danh sách ra tệp CSV để mở bằng Excel',
+    ],
+    shot: { name: 'person-family', alt: 'Hồ sơ giáo dân: cha mẹ, bạn đời, gia phả ba đời và tiến trình bí tích', width: 2100, height: 2020 },
+  },
+  {
+    title: 'Sổ gia đình đi theo từng thay đổi trong nhà',
+    text: 'Khi người con lập gia đình, tách hộ sẽ chuyển người con cùng vợ hoặc chồng và các cháu sang sổ mới. Sổ của cha mẹ vẫn ghi ai đã ra riêng và đang ở hộ nào.',
+    points: [
+      'Giữ số sổ và ngày cấp sổ như bản giấy',
+      'Ghi nhận hôn phối và lập sổ gia đình mới trong cùng một lần nhập',
+      'Theo dõi hộ đang cư trú, đã chuyển xứ hoặc đã giải thể',
+    ],
+    shot: { name: 'household-book', alt: 'Sổ gia đình: thành viên hiện tại và thành viên đã tách hộ', width: 2140, height: 2250 },
+  },
+  {
+    title: 'Ghi bí tích khớp với sổ giấy',
+    text: 'Rửa tội, Rước lễ lần đầu, Thêm sức và Hôn phối đều có số sổ, số trang, số danh bộ, linh mục cử hành và người đỡ đầu hoặc người làm chứng.',
+    points: [
+      'Nhập theo đợt cho cả lớp: ngày, nơi cử hành và linh mục chỉ điền một lần',
+      'Có mục riêng cho hôn phối khác đạo',
+      'Không cho ghi hôn phối khi hai người có họ hàng gần hoặc đang có hôn phối khác',
+    ],
+    shot: { name: 'sacraments', alt: 'Sổ Bí tích: danh sách rửa tội với cha mẹ, người đỡ đầu, linh mục và số sổ', width: 1600, height: 1000 },
+  },
+  {
+    title: 'In giấy chứng nhận từ hồ sơ đã có',
+    text: 'Giấy chứng nhận Rửa tội, Thêm sức và chứng chỉ Giáo lý được điền sẵn từ hồ sơ, theo khổ A4. Dòng chữ ký để trống cho cha xứ ký và đóng dấu.',
+    points: [
+      'Chứng chỉ Giáo lý Hôn nhân và Giáo lý Dự tòng',
+      'Cấp được cho cả người ngoài giáo xứ',
+      'Tra lại theo tên hoặc số hiệu khi có người xin cấp lại',
+    ],
+    shot: { name: 'certificate', alt: 'Giấy chứng nhận hoàn thành Giáo lý Hôn nhân, khổ A4', width: 1600, height: 2300 },
+    narrow: true,
+  },
+];
 
 export function FeaturesSection() {
-  const features = [
-    {
-      icon: <Database className="h-6 w-6 stroke-[1.5]" />,
-      title: 'Quản Lý Dữ Liệu Tập Trung',
-      description: 'Mọi thông tin về bí tích, gia đình và nhân khẩu được tổ chức khoa học và bảo mật tuyệt đối.'
-    },
-    {
-      icon: <Edit className="h-6 w-6 stroke-[1.5]" />,
-      title: 'Dễ Dàng Cập Nhật',
-      description: 'Giao diện thân thiện giúp Ban Hành Giáo dễ dàng cập nhật các thay đổi nhân sự và sự kiện giáo xứ.'
-    },
-    {
-      icon: <Archive className="h-6 w-6 stroke-[1.5]" />,
-      title: 'Lưu Trữ Bền Vững',
-      description: 'Bảo tồn hồ sơ giáo xứ qua nhiều thế hệ, tránh thất lạc do thời gian hoặc tác động môi trường.'
-    }
-  ];
-
   return (
-    <section id="ve-du-an" className="w-full py-16 md:py-24 bg-vellum">
-      <div className="container mx-auto px-4 max-w-7xl">
-        <div className="flex flex-col lg:flex-row gap-12 lg:gap-16 items-center">
-          
-          {/* Left Column: Text & Features */}
-          <div className="flex-1 w-full order-1">
-            <h2 className="font-serif text-[28px] md:text-[36px] lg:text-[40px] font-bold text-foreground mb-10 leading-[1.3]">
-              Tính Năng & Ý Nghĩa Của Hệ Thống Sổ Giáo Dân
-            </h2>
-            
-            <div className="flex flex-col gap-8">
-              {features.map((feature, index) => (
-                <div key={index} className="flex items-start gap-5">
-                  <div className="mt-1 flex-shrink-0 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
-                    {feature.icon}
-                  </div>
-                  <div>
-                    <h3 className="font-sans text-[18px] md:text-[20px] font-bold text-foreground mb-2">
-                      {feature.title}
-                    </h3>
-                    <p className="font-sans text-[15px] text-foreground/80 leading-relaxed">
-                      {feature.description}
-                    </p>
-                  </div>
-                </div>
-              ))}
+    <section id="tinh-nang" className="w-full scroll-mt-16 py-16 md:py-24">
+      <div className="mx-auto flex max-w-7xl flex-col gap-16 px-4 md:gap-28 md:px-6">
+        {FEATURES.map((feature, i) => (
+          <div key={feature.title} className="grid items-center gap-8 lg:grid-cols-12 lg:gap-14">
+            <div className={cn('lg:col-span-5', i % 2 === 1 && 'lg:order-2')}>
+              <h2 className="text-balance font-serif text-[26px] font-bold leading-[1.25] text-foreground md:text-[34px]">
+                {feature.title}
+              </h2>
+              <p className="mt-4 max-w-[60ch] text-base leading-relaxed text-foreground/85">{feature.text}</p>
+              <ul className="mt-6 divide-y divide-outline border-y border-outline">
+                {feature.points.map((point) => (
+                  <li key={point} className="flex gap-3 py-3 text-[15px] leading-relaxed text-foreground">
+                    <Check aria-hidden="true" className="mt-1 h-4 w-4 shrink-0 text-primary" />
+                    {point}
+                  </li>
+                ))}
+              </ul>
             </div>
-          </div>
-
-          {/* Right Column: Image & Badge */}
-          <div className="flex-1 w-full order-2 relative">
-            <div className="relative w-full aspect-[4/3] rounded shadow-2xl overflow-hidden group">
-              <Image
-                src="/images/features-image.webp"
-                alt="Open book in a library setting representing system features"
-                fill
-                className="object-cover transition-transform duration-700 group-hover:scale-105"
-                sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 800px"
+            <div className="lg:col-span-7">
+              <Shot
+                {...feature.shot}
+                sizes="(max-width: 1024px) 100vw, 700px"
+                className={feature.narrow ? 'mx-auto max-w-[460px]' : undefined}
               />
-              <div className="absolute inset-0 bg-primary/10 mix-blend-multiply" />
-            </div>
-
-            {/* Stats Badge */}
-            <div className="mt-6 lg:mt-0 lg:absolute lg:-bottom-6 lg:-left-6 bg-primary text-white rounded p-5 shadow-xl flex items-center justify-center border border-white/10 lg:animate-in lg:fade-in lg:zoom-in duration-500 max-w-xs z-10 mx-auto lg:mx-0">
-              <div className="text-center">
-                <span className="block font-serif text-[32px] font-bold leading-none mb-1">
-                  10+
-                </span>
-                <span className="block font-sans text-[14px] font-medium opacity-90">
-                  Giáo xứ đã tin dùng hệ thống
-                </span>
-              </div>
             </div>
           </div>
-
-        </div>
+        ))}
       </div>
     </section>
   );

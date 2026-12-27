@@ -1,11 +1,12 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'sonner';
 import { X, Send } from 'lucide-react';
+import { useDialogFocus } from '@/components/dashboard/shared/useDialogFocus';
 
 // ─── Zod schema ─────────────────────────────────────────────────────────────
 const contactSchema = z.object({
@@ -41,9 +42,6 @@ function FieldError({ message }: { message?: string }) {
 
 // ─── Component ───────────────────────────────────────────────────────────────
 export function ContactFormModal({ isOpen, onClose }: ContactFormModalProps) {
-  const overlayRef = useRef<HTMLDivElement>(null);
-  const firstInputRef = useRef<HTMLInputElement>(null);
-
   const {
     register,
     handleSubmit,
@@ -52,23 +50,7 @@ export function ContactFormModal({ isOpen, onClose }: ContactFormModalProps) {
   } = useForm<ContactFormData>({
     resolver: zodResolver(contactSchema),
   });
-
-  // Focus first input when modal opens
-  useEffect(() => {
-    if (isOpen) {
-      setTimeout(() => firstInputRef.current?.focus(), 50);
-    }
-  }, [isOpen]);
-
-  // Close on Escape key
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    document.addEventListener('keydown', handleKey);
-    return () => document.removeEventListener('keydown', handleKey);
-  }, [isOpen, onClose]);
+  const overlayRef = useDialogFocus(isOpen, onClose, isSubmitting);
 
   // Prevent body scroll when open
   useEffect(() => {
@@ -126,7 +108,7 @@ export function ContactFormModal({ isOpen, onClose }: ContactFormModalProps) {
       aria-labelledby="contact-modal-title"
       className="fixed inset-0 z-[100] flex items-center justify-center p-4"
       onClick={(e) => {
-        if (e.target === overlayRef.current) onClose();
+        if (e.target === e.currentTarget) onClose();
       }}
     >
       {/* Backdrop */}
@@ -181,10 +163,6 @@ export function ContactFormModal({ isOpen, onClose }: ContactFormModalProps) {
               autoComplete="name"
               placeholder="Nguyễn Văn A"
               {...register('full_name')}
-              ref={(e) => {
-                register('full_name').ref(e);
-                (firstInputRef as React.MutableRefObject<HTMLInputElement | null>).current = e;
-              }}
               className="w-full h-11 px-4 font-sans text-[14px] text-foreground bg-white border border-outline-variant rounded placeholder:text-on-surface-variant hover:border-foreground/40 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/30 transition-all duration-200"
             />
             <FieldError message={errors.full_name?.message} />

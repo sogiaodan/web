@@ -5,6 +5,8 @@ import { APP_BASE_URL } from '@/lib/configs';
 import { LandingHeader } from '@/components/landing/LandingHeader';
 import { HeroSection } from '@/components/landing/HeroSection';
 import { FeaturesSection } from '@/components/landing/FeaturesSection';
+import { ScreensSection } from '@/components/landing/ScreensSection';
+import { StartSection } from '@/components/landing/StartSection';
 import { VaticanNewsSection } from '@/components/landing/VaticanNewsSection';
 import { ContactCTASection } from '@/components/landing/ContactCTASection';
 import { LandingFooter } from '@/components/landing/LandingFooter';
@@ -14,7 +16,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(APP_BASE_URL),
   title: 'Sổ Giáo Dân - Hệ thống quản lý giáo xứ hiện đại',
   description:
-    'Giải pháp số hóa công tác quản lý giáo xứ, lưu giữ truyền thống và gắn kết mọi thành viên trong đại gia đình đức tin.',
+    'Ghi và tra cứu giáo dân, sổ gia đình, bí tích, hôn phối và chứng chỉ giáo lý của giáo xứ, trên máy tính và điện thoại.',
   openGraph: {
     type: 'website',
     locale: 'vi_VN',
@@ -22,7 +24,7 @@ export const metadata: Metadata = {
     siteName: 'Sổ Giáo Dân',
     title: 'Sổ Giáo Dân - Hệ thống quản lý giáo xứ hiện đại',
     description:
-      'Giải pháp số hóa công tác quản lý giáo xứ, lưu giữ truyền thống và gắn kết mọi thành viên trong đại gia đình đức tin.',
+      'Ghi và tra cứu giáo dân, sổ gia đình, bí tích, hôn phối và chứng chỉ giáo lý của giáo xứ, trên máy tính và điện thoại.',
     images: [
       {
         url: '/images/hero-bg.webp',
@@ -36,7 +38,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Sổ Giáo Dân - Hệ thống quản lý giáo xứ hiện đại',
     description:
-      'Giải pháp số hóa công tác quản lý giáo xứ, lưu giữ truyền thống và gắn kết mọi thành viên trong đại gia đình đức tin.',
+      'Ghi và tra cứu giáo dân, sổ gia đình, bí tích, hôn phối và chứng chỉ giáo lý của giáo xứ, trên máy tính và điện thoại.',
     images: ['/images/hero-bg.webp'],
   },
   alternates: {
@@ -45,8 +47,6 @@ export const metadata: Metadata = {
 };
 
 // ─── Skeleton Loaders ─────────────────────────────────────────────────────────
-
-
 
 function VaticanNewsSkeleton() {
   return (
@@ -84,25 +84,19 @@ export const revalidate = 300;
 export default function LandingPage() {
   return (
     <main className="flex flex-col min-h-screen">
-      {/* Sticky Navigation */}
       <LandingHeader />
-
-      {/* ① Hero — static, priority image loaded immediately */}
       <HeroSection />
-
-
-      {/* ③ Features — static content, no async data */}
       <FeaturesSection />
+      <ScreensSection />
+      <StartSection />
 
-      {/* ④ Vatican News — async RSC, streams in with skeleton fallback */}
+      {/* Vatican News: async, streams in with a skeleton */}
       <Suspense fallback={<VaticanNewsSkeleton />}>
         <VaticanNewsSection />
       </Suspense>
 
-      {/* ⑤ Contact CTA Banner — client component (manages modal state) */}
       <ContactCTASection />
 
-      {/* ⑥ Footer */}
       <LandingFooter />
     </main>
   );
