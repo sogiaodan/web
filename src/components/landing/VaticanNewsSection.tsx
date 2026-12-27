@@ -63,7 +63,7 @@ export async function VaticanNewsSection() {
               {/* Content */}
               <div className="p-6 flex flex-col flex-grow">
                 {news.pub_date && (
-                  <span className="font-sans text-[12px] text-outline-variant/80 text-foreground/60 mb-2 block">
+                  <span className="font-sans text-[12px] text-on-surface-variant mb-2 block">
                     {new Date(news.pub_date).toLocaleDateString('vi-VN')}
                   </span>
                 )}

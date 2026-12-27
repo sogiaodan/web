@@ -40,8 +40,8 @@ export function LandingFooter() {
 
             {/* About */}
             <p className="font-sans text-[14px] text-white/70 leading-relaxed max-w-xs">
-              Giải pháp số hóa công tác quản lý giáo xứ, lưu giữ truyền thống và gắn kết mọi thành
-              viên trong đại gia đình đức tin.
+              Sổ bộ của giáo xứ trên máy tính và điện thoại: giáo dân, gia đình, bí tích, hôn phối và chứng
+              chỉ giáo lý.
             </p>
 
             {/* Social Icons */}
@@ -58,11 +58,11 @@ export function LandingFooter() {
 
           {/* Column 2: Quick Links */}
           <div className="flex flex-col items-center md:items-start gap-5">
-            <h3 className="font-sans text-[13px] font-bold uppercase tracking-[0.12em] text-white/50">
+            <h3 className="font-sans text-[13px] font-bold uppercase tracking-[0.12em] text-white/60">
               Liên Kết
             </h3>
             <nav className="flex flex-col items-center md:items-start gap-3">
-              {PROJECT_LINKS.map((link) => (
+              {[...PROJECT_LINKS, { name: 'Đăng ký sử dụng', href: '/register' }].map((link) => (
                 <Link
                   key={link.name}
                   href={link.href}
@@ -76,7 +76,7 @@ export function LandingFooter() {
 
           {/* Column 3: Contact Info */}
           <div className="flex flex-col items-center md:items-start gap-5">
-            <h3 className="font-sans text-[13px] font-bold uppercase tracking-[0.12em] text-white/50">
+            <h3 className="font-sans text-[13px] font-bold uppercase tracking-[0.12em] text-white/60">
               Thông Tin
             </h3>
             <ul className="flex flex-col gap-4">
@@ -98,10 +98,10 @@ export function LandingFooter() {
       {/* Copyright Bar */}
       <div className="border-t border-white/10">
         <div className="container mx-auto px-4 max-w-7xl py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-center">
-          <p className="font-sans text-[13px] text-white/40">
+          <p className="font-sans text-[13px] text-white/60">
             © {currentYear} Sổ Giáo Dân. Tất cả quyền được bảo lưu.
           </p>
-          <p className="font-sans text-[13px] text-white/30">
+          <p className="font-sans text-[13px] text-white/60">
             Phát triển với ❤️ cho Giáo Hội Việt Nam
           </p>
         </div>

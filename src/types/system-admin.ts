@@ -1,3 +1,5 @@
+import type { CurrentTool, ParishionerRange, RegistrantRole } from '@/lib/constants/registration';
+
 export interface SystemAdmin {
   id: string;
   name: string;
@@ -133,10 +135,28 @@ export interface ContactRequest {
   id: string;
   full_name: string;
   email: string;
-  parish_name: string;
+  parish_name: string | null;
+  /** The message, or a registration's note (may be empty). */
   message: string;
   status: ContactRequestStatus;
   created_at: string;
+  kind: 'CONTACT' | 'REGISTRATION';
+  phone: string | null;
+  diocese: string | null;
+  deanery: string | null;
+  details: RegistrationDetails | null;
+}
+
+/** Answers of the parish registration form (/register). */
+export interface RegistrationDetails {
+  registrant_role: RegistrantRole;
+  pastor_name: string;
+  pastor_phone: string | null;
+  address: string | null;
+  parishioner_range: ParishionerRange | null;
+  current_tools: CurrentTool[];
+  zones: { name: string; patron_saint: string | null }[];
+  consent_at: string;
 }
 
 export interface UpdateContactRequestStatusRequest {

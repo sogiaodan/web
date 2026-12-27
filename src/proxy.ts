@@ -11,7 +11,7 @@ import {
 } from '@/lib/admin-host';
 
 // Routes that do not require authentication
-const PUBLIC_ROUTES = ['/'];
+const PUBLIC_ROUTES = ['/', '/register'];
 const AUTH_ROUTES = ['/login', '/forgot-password', '/reset-password'];
 
 export function proxy(request: NextRequest) {

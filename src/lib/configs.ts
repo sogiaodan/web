@@ -20,9 +20,11 @@ export const CONTACT_INFO = {
   email: 'sogiaodan@gmail.com'
 };
 
-// 🗺️ Navigation Links (Internal)
+// 🗺️ Landing page sections; absolute so they also work from /register
 export const PROJECT_LINKS = [
-  { name: 'Về Dự Án', href: '#ve-du-an' },
-  { name: 'Liên Hệ', href: '#lien-he' },
-  { name: 'Chính Sách Bảo Mật', href: '/privacy' },
+  { name: 'Tính năng', href: '/#tinh-nang' },
+  { name: 'Màn hình', href: '/#man-hinh' },
+  { name: 'Dữ liệu', href: '/#du-lieu' },
+  { name: 'Bắt đầu', href: '/#bat-dau' },
+  { name: 'Liên hệ', href: '/#lien-he' },
 ];

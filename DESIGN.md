@@ -145,6 +145,10 @@ A warm, paper-and-ink palette with one oxblood accent and muted semantic colours
 
 A left sidebar for navigation and a content column of cards on the vellum page. Forms are grouped into cards with a `SectionHeader`, fields in one or two columns. Tables become stacked cards on mobile; every task must be completable on a phone. Spacing follows Tailwind's 4px scale: 16px inside fields horizontally, 12px vertically, 24px inside cards.
 
+### Public pages (landing, /register)
+
+The same world at reading size, because visitors read rather than operate: section headings Lora 700 at 26 to 38px (hero 34px on phones, 52px on desktop), running text 16px, form and list text 15px, notes 13px. The hero and the closing call to action are full oxblood fields; everything between stays on vellum, white or Surface Container. The product is shown, not described: real screens (`Shot`, press to enlarge) from staging with synthetic records and the parish renamed "Giáo xứ Mẫu", never from production. Claims on these pages must be true of the shipped app; no invented numbers or testimonials.
+
 ## Elevation & Depth
 
 Mostly flat with tonal layering: white cards on vellum, separated by thin Outline borders.
