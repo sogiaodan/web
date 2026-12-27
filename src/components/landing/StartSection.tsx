@@ -17,6 +17,10 @@ const STEPS = [
 
 const FAQ = [
   {
+    q: 'Giáo xứ có phải trả phí không?',
+    a: 'Không. Sổ Giáo Dân miễn phí 100% cho các giáo xứ.',
+  },
+  {
     q: 'Có phải cài phần mềm vào máy không?',
     a: 'Không. Ứng dụng chạy trong trình duyệt trên máy tính, máy tính bảng và điện thoại. Chỉ cần có mạng và tài khoản của giáo xứ.',
   },

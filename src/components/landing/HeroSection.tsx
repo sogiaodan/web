@@ -18,6 +18,7 @@ export function HeroSection() {
               Sổ Giáo Dân giúp văn phòng giáo xứ ghi và tra cứu giáo dân, sổ gia đình, bí tích, hôn phối và
               chứng chỉ giáo lý, trên máy tính lẫn điện thoại.
             </p>
+            <p className="mt-4 text-base font-bold text-white md:text-lg">Miễn phí 100% cho các giáo xứ.</p>
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
               <Link
                 id="hero-cta-btn"
